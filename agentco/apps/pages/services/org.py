@@ -60,8 +60,15 @@ class Org:
         cat, lic, info, wanted, running, whole = self._plans(data)
         systems = {cap: c.mode for cap, c in wanted.connectors.items()}
         departments = []
+        # CATALOG_DEPARTMENTS (the company's settings, a comma list): the only departments this company's catalog shows,
+        # the always-installed ones besides (City Pharm: taminot,hr,kamera — the owner, 2026-12-04); empty = every one
+        from agentco.config.settings import company_setting
+        only = {x.strip() for x in company_setting("CATALOG_DEPARTMENTS").split(",") if x.strip()}
+        hidden = {d.id for d in cat.departments.values() if not d.always_on and d.id not in only} if only else set()
         for dept in sorted(cat.departments.values(), key=lambda d: (d.number, d.id)):
             if dept.package and dept.package not in wanted.packages:       # comes with a package this company has not added
+                continue
+            if hidden and dept.id in hidden:                               # not in this company's catalog at all
                 continue
             agents = []
             for a in dept.agents:

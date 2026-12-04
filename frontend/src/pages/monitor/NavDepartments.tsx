@@ -68,7 +68,7 @@ export function NavDepartments({ flat = false }: { flat?: boolean }) {
   const { t, meta, route, can } = useMonitor();
   const numbers = useOrgNumbers();
   const conversations = can("monitor.view");
-  const all = meta?.departments ?? [];
+  const all = (meta?.departments ?? []).filter((d) => !meta?.menu || meta.menu.includes(d.id));
   const departments = conversations ? all : all.filter((d) => panelsOf(d.id, can).length > 0);
   const { dept, agent } = route.filters;
   const owner = all.find((d) => panelsOf(d.id, can).includes(route.view))?.id

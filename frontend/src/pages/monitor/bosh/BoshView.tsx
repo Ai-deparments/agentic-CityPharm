@@ -1,24 +1,27 @@
 /* City Pharm's home page (#bosh, the first page for business.view): the day in a few big numbers from the procurement
    engine (GET /api/taminot/summary), what to do today, sales by day, and every section of the platform as a large
-   button — procurement and HR in one place, one sign-in. Every number, line and day column opens what lies under it
+   button — City Pharm's three departments (procurement, HR, cameras) in one place, one sign-in. Every number, line and day column opens what lies under it
    (taminot/Drill.tsx). */
 import { Icon, type IconName } from "../../../components/Icon";
 import { useMonitor, type ViewProps } from "../context";
 import { HR_SECTIONS } from "../hr/HrView";
+import { KameraStrip } from "../kamera/KameraViews";
 import { Card, DayBars, Frame, Kpi, Plan, fmt, rows, useTm, type Row } from "../taminot/TaminotViews";
 
 const said = {
   uz: {
     hello: "Xush kelibsiz", sections: "Boʻlimlar", procurement: "Taʼminot", hr: "Xodimlar va HR",
     weOwe: "Yetkazib beruvchilarga qarz", plan: "Bugun nima qilish kerak", sales: "Kunlik savdo (60 kun)", revenue: "Tushum",
-    open: "Ochish",
+    open: "Ochish", kamera: "Kamera",
+    kam: [["kamera", "camera", "Filiallar kameralari"], ["kamera-events", "flag", "Hodisalar"]],
     tm: [["taminot", "alert", "Bugun"], ["taminot-order", "table", "Nima buyurtma qilish"], ["taminot-abc", "insights", "ABC"],
       ["taminot-dead", "clock", "Harakatsiz tovar"], ["taminot-suppliers", "route", "Yetkazib beruvchilar"]],
   },
   ru: {
     hello: "Добро пожаловать", sections: "Разделы", procurement: "Снабжение", hr: "Сотрудники и HR",
     weOwe: "Долг поставщикам", plan: "Что сделать сегодня", sales: "Продажи по дням (60 дней)", revenue: "Выручка",
-    open: "Открыть",
+    open: "Открыть", kamera: "Камеры",
+    kam: [["kamera", "camera", "Камеры филиалов"], ["kamera-events", "flag", "События"]],
     tm: [["taminot", "alert", "Сегодня"], ["taminot-order", "table", "Что заказать"], ["taminot-abc", "insights", "ABC"],
       ["taminot-dead", "clock", "Товар без движения"], ["taminot-suppliers", "route", "Поставщики"]],
   },
@@ -52,6 +55,10 @@ export function BoshView({ active, visit }: ViewProps) {
               <DayBars points={(Array.isArray(data.sales_daily) ? data.sales_daily : []) as Row[]} label={w.revenue} />
             </Card>
           </div>
+          <section className="bosh-sections bosh-kam" aria-label={w.kamera}>
+            <h2>{w.kamera} <span className="tm-badge demo">Demo</span></h2>
+            <KameraStrip active={active} visit={visit} />
+          </section>
           <section className="bosh-sections" aria-label={w.sections}>
             <h2>{w.procurement}</h2>
             <div className="bosh-tiles">
@@ -65,6 +72,12 @@ export function BoshView({ active, visit }: ViewProps) {
                 <a key={s.to} href={`#hr?page=${encodeURIComponent(s.to)}`} className="bosh-tile">
                   <Icon name={s.icon} className="i lg" /><span>{s.label[lang === "uz" ? "uz" : "en"]}</span>
                 </a>
+              ))}
+            </div>
+            <h2>{w.kamera}</h2>
+            <div className="bosh-tiles">
+              {w.kam.map(([view, icon, label]) => (
+                <a key={view} href={`#${view}`} className="bosh-tile"><Icon name={icon as IconName} className="i lg" /><span>{label}</span></a>
               ))}
             </div>
           </section>

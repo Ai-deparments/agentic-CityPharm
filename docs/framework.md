@@ -8,7 +8,7 @@ your business logic, and you have a CRM for that business. This platform works t
 | PHP | Claude models, MCP, Python | outside | nobody |
 | **Laravel** (routing, ORM, queues, auth) | **Kernel**: agent loop, org chart, delegation, approvals and spend limits, daily budget, scheduler, Telegram, MCP server, store, CLI | `agentco/` | the platform team, rarely |
 | **Libraries** (composer packages) | **Packages**: knowledge (RAG), spreadsheets, recruiting, attendance check-in, and later embeddings, DWH, web chat… Plus **connectors** to outside systems (BILLZ, 1C, iiko…) | `marketplace/packages/`, `marketplace/connectors/` | the platform team, often |
-| **Filament** (a ready admin/CRM you start from) | **Departments + industry templates**: 19 departments, 100 agent roles, and templates (retail, fast food, solar, and `general` for any other business) that preselect departments, connectors, packages, vocabulary | `marketplace/departments/`, `marketplace/packs/` | the platform team |
+| **Filament** (a ready admin/CRM you start from) | **Departments + industry templates**: 20 departments, 100 agent roles, and templates (retail, fast food, solar, and `general` for any other business) that preselect departments, connectors, packages, vocabulary | `marketplace/departments/`, `marketplace/packs/` | the platform team |
 | **Your business logic** | **The client repository**: `company.yaml` (what is on, limits, people, branches), `knowledge/` (their documents), `packages/` (code only they have) | `client-<id>/` (private, one per company) | whoever installs that company |
 | **A CRM for that business** | **Their AI company**, running on their server | `build/<id>/` → the runtime under systemd / launchd | — |
 

@@ -153,6 +153,9 @@ class Monitor:
         departments = [{"id": d, "name": v.get("name", d), "color": v.get("color")} for d, v in org["departments"].items()
                        if depts is None or d in depts]
         departments.sort(key=lambda d: (d["id"] != "leadership", d["name"].lower()))
+        # CATALOG_DEPARTMENTS (services/org.py): a company that keeps a few departments lists only them in the menu
+        from agentco.config.settings import company_setting
+        only = [x.strip() for x in company_setting("CATALOG_DEPARTMENTS").split(",") if x.strip()]
         fronts = {fid: {"label": f.get("label") or fid, "type": f.get("type", "telegram")}
                   for fid, f in (org.get("fronts") or {}).items()}
         people = {p["name"]: {"role": p.get("role", ""), "owner": bool(p.get("owner")),
@@ -163,7 +166,7 @@ class Monitor:
         llm = org.get("llm") or {}
         return {"company": org["company"]["name"], "language": org.get("language", "uz"), "timezone": self.tz_name(),
                 "provider": llm.get("provider", "anthropic"), "budget": num(llm.get("daily_budget_usd", 20)),
-                "agents": agents, "departments": departments, "fronts": fronts, "people": people, "systems": systems,
+                "agents": agents, "departments": departments, "menu": only or None, "fronts": fronts, "people": people, "systems": systems,
                 "now": iso(datetime.now(timezone.utc))}
 
     # ---------------------------------------------------------------- the feed

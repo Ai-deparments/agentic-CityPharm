@@ -1,0 +1,22 @@
+id: kamera
+number: 19
+name:
+  en: Cameras
+  uz: Kamera
+description:
+  en: The branches' cameras for a retail chain (a pharmacy chain first) — which cameras work, which are offline and since
+    when. No video or pictures of people pass through the agent; the monitor's Kamera pages show the cameras and the
+    events the video system reports.
+  uz: Doʻkonlar tarmogʻi (avvalo dorixonalar) filiallaridagi kameralar — qaysilari ishlayapti, qaysilari oʻchiq va
+    qachondan beri. Agent orqali video yoki odamlar tasviri oʻtmaydi; monitorning Kamera sahifalari kameralar va video
+    tizimi bergan hodisalarni koʻrsatadi.
+color: '#2A78D6'
+category: department
+always_on: false
+default_enabled: false
+readiness: build
+director:
+  persona: Vosiq
+  title: Kamera boshligʻi · CCTV AI
+  order: 9
+sources: []

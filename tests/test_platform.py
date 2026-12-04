@@ -55,7 +55,7 @@ def only(*on):
 
 def test_catalog_loads_with_all_departments(catalog):
     s = catalog.stats()
-    assert s["departments"] == 19 and s["agents"] >= 90 and "billz" in catalog.connectors
+    assert s["departments"] == 20 and s["agents"] >= 90 and "billz" in catalog.connectors
     assert [a.id for a in catalog.departments["leadership"].agents] == ["ceo", "coo"]
 
 

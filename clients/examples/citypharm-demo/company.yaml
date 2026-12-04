@@ -16,20 +16,35 @@ llm:
   api_key_env: ANTHROPIC_API_KEY
   daily_budget_usd: 25
 
-departments:
-  savdo: on
+departments:                                    # City Pharm's three departments (the owner, 2026-12-04)
+# the menu and the Departments page list only them with CATALOG_DEPARTMENTS=taminot,hr,kamera in the company's settings
   taminot: on
-  moliya: off
-  marketing: off
   hr: on
-  bi: on
+  kamera: on
+  leadership:                                   # always installed: the CEO is the bots' door to the three departments
+    agents: {coo: off}
+  avtomatlashtirish: off
+  bi: off
+  bilim: off
   cx: off
-  data: on
+  data: off
+  loyiha: off
+  marketing: off
+  moliya: off
+  rnd: off
+  savdo: off
+  shariat: off
+  sifat: off
+  texnologiya: off
+  workflow: off
+  xavfsizlik: off
+  yuridik: off
 
 connectors:
   pos: {use: billz, mode: mock}                 # demo until City Pharm says which system it keeps sales in
   stock: {use: billz, mode: mock}
   attendance: {use: attendance, mode: off}
+  cctv: {use: cctv, mode: mock}                 # demo until City Pharm says which video system the branches have
 
 people:
   - {name: Owner, telegram_id: null, owner: true}

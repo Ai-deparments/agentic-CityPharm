@@ -62,7 +62,7 @@ describe("an account limited to some departments", () => {
   const viewer = (p: string) => p === "monitor.view";
   it("opens its conversations but none of the whole company's views, whatever its permissions", () => {
     expect(COMPANY_WIDE).toEqual(["home", "people", "insights", "costs", "bosh", "taminot", "taminot-order", "taminot-abc",
-      "taminot-dead", "taminot-suppliers", "hr"]);
+      "taminot-dead", "taminot-suppliers", "hr", "kamera", "kamera-events"]);
     const all = () => true;                                              // holds every permission (home needs business.view)
     for (const view of COMPANY_WIDE) {
       expect(opens(view, all)).toBe(true);                               // with the permission, open when not limited

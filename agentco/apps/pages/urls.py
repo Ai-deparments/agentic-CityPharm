@@ -3,8 +3,8 @@ method and the permission it needs (`@methods`, `@requires`); an address not lis
 
 from django.urls import path, re_path
 
-from .views import (board, business, data, groups, lists, marketing, monitor, pages, people, roles, seller, setup,
-                    staff, taminot)
+from .views import (board, business, data, groups, kamera, lists, marketing, monitor, pages, people, roles, seller,
+                    setup, staff, taminot)
 
 urlpatterns = [
     # the pages and their files
@@ -85,6 +85,10 @@ urlpatterns = [
     path("api/business/stream", business.stream),
 
     # the procurement (Taʼminot) pages: the department engine's numbers (taminot/), read only
+    # the Kamera pages: the branches' cameras and the video system's events (demo until a video system is connected)
+    path("api/kamera/overview", kamera.overview),
+    path("api/kamera/events", kamera.events),
+    re_path(r"^api/kamera/drill/(?P<kind>[a-z]+)$", kamera.drill),
     re_path(r"^api/taminot/drill/(?P<kind>[a-z]+)$", taminot.drill),
     re_path(r"^api/taminot/(?P<what>[a-z]+)$", taminot.read),
     # the HR pages inside the monitor: a signed link for this account (services/hr.py)

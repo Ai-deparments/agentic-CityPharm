@@ -106,3 +106,30 @@ def test_a_product_a_supplier_a_branch_and_a_day_open_and_lead_further(tmp_path)
     for kind, key in (("item", "no such thing"), ("branch", "nope"), ("day", "yesterday"), ("kpi", "x"), ("nothing", "x")):
         with pytest.raises(taminot.TaminotError):
             drill.drill(tmp_path, kind, key, "uz")
+
+
+def test_the_camera_pages_count_the_demo_cameras_and_events_and_open_each(tmp_path):
+    from agentco.apps.pages.services import kamera
+    page = kamera.overview(tmp_path, "ru")
+    assert page["meta"]["demo"] is True
+    tiles = {k["id"]: k["v"]["raw"] for k in page["kpi"]}
+    branches = page["branches"]
+    assert len(branches) == 6 and tiles["cameras"] == sum(b["cameras"] for b in branches)
+    assert tiles["online"] + tiles["offline"] == tiles["cameras"] == sum(b["online"] + b["offline"] for b in branches)
+    assert kamera.overview(tmp_path, "ru")["events"] == page["events"]                        # the same demo every time
+    for key in ("cameras", "online", "offline", "kassa", "today"):                               # every big number opens
+        opened = kamera.drill(tmp_path, "camk", key, "ru")
+        assert opened["total"]["value"]["raw"] == tiles[key], key
+        assert len(_rows_of(opened, -1)) == tiles[key], key
+    everything = kamera.events(tmp_path, "uz")
+    assert everything["total"] == sum(k["n"] for k in everything["kinds"])
+    assert kamera.events(tmp_path, "uz", "kassa")["total"] == tiles["kassa"]
+    branch = kamera.drill(tmp_path, "camb", branches[0]["id"], "uz")                             # a branch → its cameras → one
+    camera = _rows_of(branch)[0]["_open"]
+    assert kamera.drill(tmp_path, camera["kind"], camera["key"], "uz")["subtitle"] == "Kamera"
+    cash = next(e for e in kamera.events(tmp_path, "ru", "kassa")["rows"] if e["sum"]["raw"])    # a receipt → its day of sales
+    facts = kamera.drill(tmp_path, "camev", cash["id"], "ru")["blocks"][0]["items"]
+    assert {"kind": "day", "key": cash["id"].split("-", 1)[1][:10]} in [f.get("_open") for f in facts]
+    for kind, key in (("camb", "nope"), ("cam", "nope"), ("camev", "nope"), ("camk", "x"), ("nothing", "x")):
+        with pytest.raises(taminot.TaminotError):
+            kamera.drill(tmp_path, kind, key, "uz")

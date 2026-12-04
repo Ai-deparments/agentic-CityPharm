@@ -3,7 +3,7 @@
 ## Done
 
 **v0.1**
-- Marketplace with the full reference architecture (19 departments, 100 agents), coverage status and source repository for every agent.
+- Marketplace with the full reference architecture (20 departments, 100 agents), coverage status and source repository for every agent.
 - Installer: per-company switches for departments and single agents, copies (per branch / per category), industry templates, connector modes, plan with errors and cost, deployment bundle.
 - Runtime: tool loop per agent, delegation, approvals with UZS limits, write-tool approvals, daily budget, schedules, Telegram groups with per-sender identity, MCP server for the CEO layer.
 - Framework: packages with hooks (tools, context, events, commands, schedules, tables), `agentco add/remove/make`, the knowledge (RAG) package; `agentco new` (any company from a description).

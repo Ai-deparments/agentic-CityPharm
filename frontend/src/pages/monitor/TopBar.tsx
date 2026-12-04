@@ -8,7 +8,7 @@ import { Icon } from "../../components/Icon";
 import { useMonitor } from "./context";
 import { RANGES, viewTitle } from "./route";
 
-const NO_RANGE = new Set(["bosh", "taminot", "taminot-order", "taminot-abc", "taminot-dead", "taminot-suppliers", "hr", "accounts", "botusers", "connections", "sheets", "knowledge", "departments", "marketing-analytics",
+const NO_RANGE = new Set(["bosh", "taminot", "taminot-order", "taminot-abc", "taminot-dead", "taminot-suppliers", "hr", "kamera", "kamera-events", "accounts", "botusers", "connections", "sheets", "knowledge", "departments", "marketing-analytics",
   "marketing-messages", "marketing-connections"]);
 
 interface Props {

@@ -1,6 +1,7 @@
 /* What lies under a number: a glass sheet from the right (DrillHost, mounted once by MonitorPage) that shows a product,
    a supplier, a branch, a day of sales or one big number taken apart, as the server counts them
-   (GET /api/taminot/drill/<kind>?key=, services/taminot_drill.py). Every row that leads further opens the next one
+   (GET /api/taminot/drill/<kind>?key=, services/taminot_drill.py), and the same for the cameras
+   (GET /api/kamera/drill/<kind>?key=, services/kamera.py). Every row that leads further opens the next one
    inside the sheet; «Back» goes to the one before. A number on a page opens a fresh sheet; a new page closes it. */
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
@@ -9,10 +10,12 @@ import { LoadingPanel } from "../bits";
 import { useMonitor } from "../context";
 import { DayBars, Table, fmt, type Row } from "./TaminotViews";
 
-export interface Target { kind: "item" | "supplier" | "branch" | "day" | "kpi"; key: string }
+export interface Target { kind: "item" | "supplier" | "branch" | "day" | "kpi" | "camb" | "cam" | "camev" | "camk"; key: string }
+/** The camera kinds are the Kamera pages' (services/kamera.py), the rest the procurement engine's. */
+const apiOf = (kind: Target["kind"]) => (kind.startsWith("cam") ? "/api/kamera/drill/" : "/api/taminot/drill/");
 interface Col { key: string; label: string; num?: boolean }
 interface Block { type: "facts" | "table" | "bars"; title?: string; items?: Row[]; rows?: Row[]; cols?: Col[]; points?: Row[]; links?: Record<string, string> }
-interface Answer { title: string; subtitle?: string; total?: { label: string; value: unknown }; blocks: Block[] }
+interface Answer { title: string; subtitle?: string; total?: { label: string; value: unknown }; blocks: Block[]; note?: string }
 
 const said = {
   uz: { back: "Orqaga", close: "Yopish", failed: "Maʼlumotni olib boʻlmadi.", retry: "Qayta urinish", none: "Qator yoʻq", day: "Kun" },
@@ -60,7 +63,7 @@ export function DrillHost() {
   useEffect(() => {
     if (!top) return;
     let live = true;
-    getJson<Answer>(`/api/taminot/drill/${top.kind}?${new URLSearchParams({ key: top.key, lang: l })}`)
+    getJson<Answer>(`${apiOf(top.kind)}${top.kind}?${new URLSearchParams({ key: top.key, lang: l })}`)
       .then((body) => { if (live) setGot({ id, body }); })
       .catch((e: Error) => { if (live) setGot({ id, error: e.message }); });
     return () => { live = false; };
@@ -98,6 +101,7 @@ export function DrillHost() {
                 <div className="dr-total"><b>{fmt(body.total.value)}</b><span>{body.total.label}</span></div>
               )}
               {body.blocks.map((b, i) => <DrillBlock key={i} block={b} none={w.none} />)}
+              {body.note && <p className="dr-note">{body.note}</p>}
             </>
           )}
         </div>

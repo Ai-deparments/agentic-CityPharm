@@ -50,7 +50,7 @@ database.
 
 ## What a client gets
 
-- **AI staff by department.** 19 departments and 100 agents to choose from, switched on one by one and off again on a
+- **AI staff by department.** 20 departments and 100 agents to choose from, switched on one by one and off again on a
   page: start with a few, add more later ([docs/departments.md](docs/departments.md)). Ready templates for retail, fast
   food and solar. Each agent has a role, a manager, its tools and its spending limit.
 - **Telegram first.** One bot for everyone, or a bot per department; `/hr …` goes straight to HR; staff groups; voice

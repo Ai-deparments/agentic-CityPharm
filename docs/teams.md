@@ -7,7 +7,7 @@ mistakes and the right move), and [README.md](README.md) (which page answers whi
 
 ## What it is, in one minute
 
-One platform that installs AI departments (sales, stock, HR, finance, marketing… 19 departments, 100 agent roles) into
+One platform that installs AI departments (sales, stock, HR, finance, marketing… 20 departments, 100 agent roles) into
 any business, talking to its people in Telegram and to its systems (BILLZ, MoySklad, iiko, amoCRM, 1C… 24 connectors
 ready, more in demo). Each client runs on its own server with its own database. It is built once and configured per
 client: a new client is a file and their keys, never a copy of the code.

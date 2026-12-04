@@ -6,7 +6,7 @@ import type { Permission } from "./types";
 
 export const VIEWS = ["home", "live", "people", "botusers", "roles", "groups", "staff", "insights", "costs", "departments", "accounts",
   "connections", "sheets", "knowledge", "marketing-analytics", "marketing-messages", "marketing-connections",
-  "bosh", "taminot", "taminot-order", "taminot-abc", "taminot-dead", "taminot-suppliers", "hr"] as const;
+  "bosh", "taminot", "taminot-order", "taminot-abc", "taminot-dead", "taminot-suppliers", "hr", "kamera", "kamera-events"] as const;
 export type View = (typeof VIEWS)[number];
 
 /** Who may open a view (nobody else gets it: the address falls back to home). */
@@ -19,12 +19,14 @@ export const GATES: Record<View, Permission | null> = {
   knowledge: "company.edit",
   "marketing-analytics": "marketing.view", "marketing-messages": "seller.view", "marketing-connections": "marketing.view",
   bosh: "business.view", taminot: "business.view", "taminot-order": "business.view", "taminot-abc": "business.view", "taminot-dead": "business.view",
-  "taminot-suppliers": "business.view",
+  "taminot-suppliers": "business.view", kamera: "business.view", "kamera-events": "business.view",
   hr: "staff.view",
 };
 
 /** The procurement (Taʼminot) pages, in the menu's order (taminot/TaminotViews.tsx, services/taminot.py). */
 export const TAMINOT_VIEWS: readonly View[] = ["taminot", "taminot-order", "taminot-abc", "taminot-dead", "taminot-suppliers"];
+/** The camera pages (kamera/KameraViews.tsx, services/kamera.py). */
+export const KAMERA_VIEWS: readonly View[] = ["kamera", "kamera-events"];
 
 /** The Marketing pages (docs/marketing.md → Marketing pages), under the Marketing department in the menu (panels.ts):
  *  each brand's Instagram analytics, the messages (the seller desk, docs/seller-desk.md), then its connections: the
@@ -33,7 +35,7 @@ export const MARKETING_VIEWS: readonly View[] = ["marketing-analytics", "marketi
 
 /** The views that show the whole company: closed to an account limited to some departments, whatever its role (the
  *  server answers them 403 auth.departments; docs/web-access.md → Departments). */
-export const COMPANY_WIDE: readonly View[] = ["home", "people", "insights", "costs", "bosh", ...TAMINOT_VIEWS, "hr"];
+export const COMPANY_WIDE: readonly View[] = ["home", "people", "insights", "costs", "bosh", ...TAMINOT_VIEWS, "hr", ...KAMERA_VIEWS];
 
 /** Whether this person may open a view: its permission, and for an account limited to some departments (`wide`
  *  false) not one of the whole company's. */
@@ -156,7 +158,7 @@ export function viewName(t: MonitorTexts, view: View): string {
     costs: t.costs, departments: t.structure, accounts: t.accounts, connections: t.connections, sheets: t.sheets,
     knowledge: t.knowledge, "marketing-analytics": t.marketingAnalytics, "marketing-messages": t.marketingMessages,
     "marketing-connections": t.marketingConnections, bosh: t.bosh, taminot: t.tmHome, "taminot-order": t.tmOrder, "taminot-abc": t.tmAbc,
-    "taminot-dead": t.tmDead, "taminot-suppliers": t.tmSuppliers, hr: t.hrHome }[view];
+    "taminot-dead": t.tmDead, "taminot-suppliers": t.tmSuppliers, hr: t.hrHome, kamera: t.kamHome, "kamera-events": t.kamEvents }[view];
 }
 
 /** A view's title in the bar. */
@@ -167,7 +169,7 @@ export function viewTitle(t: MonitorTexts, view: View): string {
     connections: t.titleConnections, sheets: t.titleSheets, knowledge: t.titleKnowledge,
     "marketing-analytics": t.titleMarketingAnalytics, "marketing-messages": t.titleMarketingMessages,
     "marketing-connections": t.titleMarketingConnections, bosh: t.titleBosh, taminot: t.titleTmHome, "taminot-order": t.titleTmOrder,
-    "taminot-abc": t.titleTmAbc, "taminot-dead": t.titleTmDead, "taminot-suppliers": t.titleTmSuppliers, hr: t.titleHr }[view];
+    "taminot-abc": t.titleTmAbc, "taminot-dead": t.titleTmDead, "taminot-suppliers": t.titleTmSuppliers, hr: t.titleHr, kamera: t.titleKamHome, "kamera-events": t.titleKamEvents }[view];
 }
 
 /** A view's icon in the menu. */
@@ -177,5 +179,5 @@ export const VIEW_ICONS: Record<View, IconName> = {
   departments: "org", accounts: "shield", connections: "plug", sheets: "table", knowledge: "doc",
   "marketing-analytics": "insights", "marketing-messages": "chat", "marketing-connections": "plug",
   bosh: "grid", taminot: "alert", "taminot-order": "table", "taminot-abc": "insights", "taminot-dead": "clock", "taminot-suppliers": "route",
-  hr: "people",
+  hr: "people", kamera: "camera", "kamera-events": "flag",
 };

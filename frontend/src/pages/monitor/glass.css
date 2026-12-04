@@ -395,3 +395,18 @@ select option { background: var(--bg-solid); color: var(--ink); }
 @media (max-width: 960px) {   /* the floating menu sits a gap from the edge: hidden, it moves that gap further out too */
   .app:not(.nav-open) .nav { transform: translateX(calc(-100% - 2 * var(--shell-gap))); }
 }
+
+/* ---- department groups in the menu (Taʼminot, HR, Kamera): closed until opened, unfold smoothly */
+.nav-grp { display: flex; flex-direction: column; }
+.nav-grp-head { font-weight: 600; }
+.nav-grp-head .chev { margin-left: auto; transform: rotate(-90deg); transition: transform .32s var(--ease-spring, cubic-bezier(.2,.8,.2,1)); }
+.nav-grp.open > .nav-grp-head .chev { transform: none; }
+.nav-grp.open > .nav-grp-head { color: var(--ink); }
+.nav-grp-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .34s var(--ease-spring, cubic-bezier(.2,.8,.2,1)), opacity .24s ease; }
+.nav-grp.open > .nav-grp-body { grid-template-rows: 1fr; opacity: 1; }
+.nav-grp-body > .nav-group { min-height: 0; overflow: hidden; }
+.nav-grp-body > .nav-sub { margin-left: 18px; padding-left: 8px; border-left: 1px solid transparent; }
+.nav-grp.open > .nav-grp-body > .nav-sub { border-left-color: var(--line); }
+@media (prefers-reduced-motion: reduce) { .nav-grp-body, .nav-grp-head .chev { transition: none; } }
+
+.dr-body > .dr-note { margin-top: 14px; }

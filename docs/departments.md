@@ -3,7 +3,7 @@
 A company does not have to start with every department. It can try a few AI staff first, switch more on later, and
 switch off what it does not use, which also saves its Claude usage.
 
-The catalog has 19 departments with 100 AI staff roles (`marketplace/departments`). Leadership (the CEO and the COO)
+The catalog has 20 departments with 100 AI staff roles (`marketplace/departments`). Leadership (the CEO and the COO)
 is always on. Every other department can be switched on or off, and so can each agent inside it.
 
 ## On the page

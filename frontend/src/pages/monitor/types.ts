@@ -15,6 +15,7 @@ export interface Meta {
   budget: number;
   agents: Record<string, MetaAgent>;      // by full id, "dept.agent" or "dept.agent#copy"
   departments: MetaDepartment[];          // leadership first, then by name
+  menu?: string[] | null;                 // the only departments the menu lists (CATALOG_DEPARTMENTS), else all
   fronts: Record<string, { label: string; type: string }>;
   people: Record<string, { role: string; owner: boolean; approver_for: string[] }>;   // by company.yaml name
   systems: Record<string, { connector: string | null; name: string; mode: string | null }>;   // by capability

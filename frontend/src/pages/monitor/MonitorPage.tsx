@@ -45,6 +45,7 @@ import { SellerDesk } from "./seller/SellerDesk";
 import { BoshView } from "./bosh/BoshView";
 import { HrView } from "./hr/HrView";
 import { TaminotAbc, TaminotDead, TaminotHome, TaminotOrder, TaminotSuppliers } from "./taminot/TaminotViews";
+import { KameraEvents, KameraHome } from "./kamera/KameraViews";
 
 const VIEW_COMPONENTS: Record<View, (props: ViewProps) => ReactNode> = {
   home: HomeView, live: LiveView, people: PeopleView, botusers: BotUsersView, roles: RolesView, groups: GroupsView, staff: StaffView,
@@ -54,7 +55,7 @@ const VIEW_COMPONENTS: Record<View, (props: ViewProps) => ReactNode> = {
   "marketing-analytics": MarketingAnalyticsView, "marketing-messages": SellerDesk,
   "marketing-connections": MarketingConnectionsView,
   bosh: BoshView, taminot: TaminotHome, "taminot-order": TaminotOrder, "taminot-abc": TaminotAbc, "taminot-dead": TaminotDead,
-  "taminot-suppliers": TaminotSuppliers, hr: HrView,
+  "taminot-suppliers": TaminotSuppliers, hr: HrView, kamera: KameraHome, "kamera-events": KameraEvents,
 };
 
 const RANGE_KEY = "agentco-range";

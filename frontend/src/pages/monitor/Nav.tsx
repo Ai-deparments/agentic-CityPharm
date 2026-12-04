@@ -9,7 +9,7 @@
    and the company's data), with a dot when something in it needs attention. Below: the test board and the setup
    page, who is signed in (their menu: change password, sign out), language and theme. On a narrow window it is a
    drawer (MonitorPage: .nav-open). What is unfolded is remembered by this browser, quietly (lib/storage). */
-import { Fragment, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { Fragment, useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { Icon, type IconName } from "../../components/Icon";
 import { postJson } from "../../lib/api";
 import { fill, type Lang } from "../../lib/i18n";
@@ -22,11 +22,46 @@ import { HR_SECTIONS } from "./hr/HrView";
 import { useMonitor } from "./context";
 import { DialogForm, InputRow } from "./Modal";
 import { NavAgents, NavDepartments } from "./NavDepartments";
-import { MANAGE_VIEWS, TAMINOT_VIEWS, VIEW_ICONS, viewName, type View } from "./route";
+import { KAMERA_VIEWS, MANAGE_VIEWS, TAMINOT_VIEWS, VIEW_ICONS, viewName, type View } from "./route";
 import type { MonitorTexts } from "./texts";
 
 /** This browser's choice for the Manage group: "open" or "closed" (closed until it chooses). */
 export const MANAGE_KEY = "agentco-nav-manage";
+/** The department groups this browser keeps unfolded (Taʼminot, HR, Kamera): a JSON list of their ids. */
+export const GROUPS_KEY = "agentco-nav-groups";
+
+const openGroups = (): string[] => {
+  try { const v = JSON.parse(recall(GROUPS_KEY) ?? "[]"); return Array.isArray(v) ? v.map(String) : []; } catch { return []; }
+};
+
+/** A department's group of pages in the menu: closed until opened (the browser remembers which are open), open by
+ *  itself while one of its pages is shown; it unfolds smoothly, its arrow turning. */
+function NavGroup({ id, icon, label, here, children }: { id: string; icon: IconName; label: string; here: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(() => here || openGroups().includes(id));
+  const [wasHere, setWasHere] = useState(here);
+  if (here !== wasHere) {                                  // one of its pages shown (a link, Back, the address): open
+    setWasHere(here);
+    if (here && !open) setOpen(true);
+  }
+  const toggle = () => {
+    const next = !open;
+    setOpen(next);
+    const rest = openGroups().filter((g) => g !== id);
+    remember(GROUPS_KEY, JSON.stringify(next ? [...rest, id] : rest));
+  };
+  return (
+    <div className={open ? "nav-grp open" : "nav-grp"} data-group={id}>
+      <button type="button" className="nav-head nav-grp-head" id={`nav-${id}-btn`} aria-expanded={open} aria-controls={`nav-${id}`} onClick={toggle}>
+        <Icon name={icon} />
+        <span className="txt">{label}</span>
+        <Icon name="down" className="i sm chev" />
+      </button>
+      <div className="nav-grp-body" inert={!open || undefined}>
+        <div className="nav-group nav-sub" id={`nav-${id}`}>{children}</div>
+      </div>
+    </div>
+  );
+}
 
 interface Props {
   working: number;
@@ -139,15 +174,12 @@ export function Nav({ working, waiting, groups, conn, onLang, menuOpen, setMenuO
           )}
         </div>
         {!limited && can("business.view") && (
-          <>
-            <div className="nav-label">{t.tmGroup}</div>
-            <div className="nav-group" id="nav-taminot">{TAMINOT_VIEWS.map((v) => <Fragment key={v}>{link(v)}</Fragment>)}</div>
-          </>
+          <NavGroup id="taminot" icon="table" label={t.tmGroup} here={TAMINOT_VIEWS.includes(route.view)}>
+            {TAMINOT_VIEWS.map((v) => <Fragment key={v}>{link(v)}</Fragment>)}
+          </NavGroup>
         )}
         {!limited && can("staff.view") && (
-          <>
-            <div className="nav-label">{t.hrGroup}</div>
-            <div className="nav-group" id="nav-hr">
+          <NavGroup id="hr" icon="people" label={t.hrGroup} here={route.view === "hr"}>
               {HR_SECTIONS.map((s) => {
                 const on = route.view === "hr" && (route.filters.page || "/") === s.to;
                 return (
@@ -157,8 +189,12 @@ export function Nav({ working, waiting, groups, conn, onLang, menuOpen, setMenuO
                   </a>
                 );
               })}
-            </div>
-          </>
+          </NavGroup>
+        )}
+        {!limited && can("business.view") && (
+          <NavGroup id="kamera" icon="camera" label={t.kamGroup} here={KAMERA_VIEWS.includes(route.view)}>
+            {KAMERA_VIEWS.map((v) => <Fragment key={v}>{link(v)}</Fragment>)}
+          </NavGroup>
         )}
         {wide && (
           <>
