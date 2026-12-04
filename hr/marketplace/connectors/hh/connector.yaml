@@ -1,0 +1,114 @@
+id: hh
+name: HeadHunter (hh.uz)
+capabilities:
+- jobs
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:                 # real mode: the company's hh application (dev.hh.ru) — then `hrapp hh login` on the server
+- HH_CLIENT_ID
+- HH_CLIENT_SECRET
+- HH_REDIRECT_URI
+env_optional:
+- HH_USER_AGENT_CONTACT   # hh asks for the app's contact in HH-User-Agent: "HrApp/1.0 (<this>)"; empty = none
+- HH_RATE_PER_SEC         # requests a second, all processes together (default 2, at most 5)
+- HH_DAILY_LIMIT          # requests a day (default 2000)
+- HH_AUTH_SITE            # where the sign-in page opens (default hh.ru, as hh documents; hh.uz works for the same account)
+# The tools are defined here in full (the jobs contract is not in this repository); a capabilities/jobs.yaml added
+# later takes over vacancy_search and resume_search by name, the others stay this connector's own.
+tools:
+- name: vacancy_search
+  description:
+    en: "Open vacancies on hh.uz for a role — who is hiring and what they pay."
+    uz: "hh.uz dagi lavozim bo'yicha ochiq vakansiyalar — kim yollayapti va qancha to'layapti."
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: 'role and skills, e.g. "oshpaz", "python dasturchi"'}
+      city: {type: string, description: "e.g. Toshkent, Samarqand; empty = the whole country"}
+      per_page: {type: integer}
+    required: [text]
+- name: resume_search
+  description:
+    en: "Candidates (resumes) on hh.uz for a role, work only — no names, contacts or age; needs the company's paid access to hh's resume database."
+    uz: "hh.uz dagi lavozim bo'yicha nomzodlar (rezyumelar), faqat ish tajribasi — ism, kontakt va yoshsiz; kompaniyaning hh rezyume bazasiga pullik ruxsati kerak."
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: role and skills}
+      city: {type: string, description: "e.g. Toshkent, Samarqand; empty = the whole country"}
+      experience: {type: string, enum: [noExperience, between1And3, between3And6, moreThan6], description: years of experience}
+      per_page: {type: integer}
+    required: [text]
+- name: our_vacancies
+  description:
+    en: "The company's own published vacancies on hh.uz, with how many responses each has (new ones too)."
+    uz: "Kompaniyaning hh.uz dagi o'z e'lon qilingan vakansiyalari, har biridagi otkliklar soni (yangilari ham)."
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: "part of the title; empty = all"}
+      per_page: {type: integer}
+      page: {type: integer}
+- name: vacancy_responses
+  description:
+    en: "Responses to one of the company's hh.uz vacancies, work only (no names or contacts): resume title, city, years, last job, salary asked, state, dates. HR opens the full resume in the HR cabinet."
+    uz: "Kompaniyaning hh.uz vakansiyasiga kelgan otkliklar, faqat ish tajribasi (ism va kontaktsiz): rezyume nomi, shahar, yillar, oxirgi ish, so'ralgan maosh, holat, sanalar. To'liq rezyumeni HR o'z kabinetida ochadi."
+  input_schema:
+    type: object
+    properties:
+      vacancy_id: {type: string, description: "the vacancy's id from our_vacancies"}
+      collection: {type: string, description: "response (new ones, default), consider, phone_interview, interview, offer, hired, discard_by_employer …"}
+      search_text: {type: string, description: "words in the resume"}
+      per_page: {type: integer}
+      page: {type: integer}
+    required: [vacancy_id]
+- name: resume_summary
+  description:
+    en: "One hh.uz resume, work only: title, city, years, last positions, skills, education level, languages — no person's details. A resume from the database search counts toward hh's daily view limit."
+    uz: "Bitta hh.uz rezyumesi, faqat ish: nomi, shahar, yillar, oxirgi lavozimlar, ko'nikmalar, ma'lumot darajasi, tillar — shaxsiy ma'lumotsiz. Baza qidiruvidagi rezyume hh kunlik ko'rish limitiga kiradi."
+  input_schema:
+    type: object
+    properties:
+      resume_id: {type: string, description: "resume_id from resume_search or vacancy_responses"}
+    required: [resume_id]
+data_policy:
+  copies:
+    en: "nothing — results are shown, not stored. Only the sign-in is kept: hh's tokens in the company folder (hh_tokens.json, mode 600)."
+    uz: "hech narsa — natijalar ko'rsatiladi, saqlanmaydi. Faqat kirish saqlanadi: hh tokenlari kompaniya papkasida (hh_tokens.json, 600 ruxsat)."
+  personal_data: true
+  retention_days: 0
+docs: https://api.hh.ru/openapi/redoc
+env_help:          # what the web page asks for each key (hrapp/apps/pages/services/data.py)
+  HH_CLIENT_ID:
+    label: {en: "Application Client ID", uz: "Ilova Client ID"}
+    where: {en: "dev.hh.ru → My applications → the application → Client ID", uz: "dev.hh.ru → Mening ilovalarim → ilova → Client ID"}
+    secret: false
+  HH_CLIENT_SECRET:
+    label: {en: "Application Client Secret", uz: "Ilova Client Secret"}
+    where: {en: "dev.hh.ru → My applications → the application → Client Secret", uz: "dev.hh.ru → Mening ilovalarim → ilova → Client Secret"}
+  HH_REDIRECT_URI:
+    label: {en: "Redirect URI", uz: "Redirect URI"}
+    where: {en: "the Redirect URI saved in the application's settings at dev.hh.ru, exactly", uz: "dev.hh.ru dagi ilova sozlamalarida saqlangan Redirect URI, aynan o'zi"}
+    secret: false
+    example: "https://hr.example.uz/hh/callback"
+  HH_USER_AGENT_CONTACT:
+    label: {en: "Contact for hh (e-mail)", uz: "hh uchun aloqa (e-mail)"}
+    where: {en: "a work e-mail hh may write to about this application", uz: "hh shu ilova bo'yicha yozishi mumkin bo'lgan ish e-maili"}
+    secret: false
+    example: "it@example.uz"
+  HH_RATE_PER_SEC:
+    label: {en: "Requests a second", uz: "Soniyasiga so'rovlar"}
+    secret: false
+    example: "2"
+  HH_DAILY_LIMIT:
+    label: {en: "Requests a day", uz: "Kuniga so'rovlar"}
+    secret: false
+    example: "2000"
+  HH_AUTH_SITE:
+    label: {en: "Sign-in site", uz: "Kirish sayti"}
+    secret: false
+    example: "hh.ru"

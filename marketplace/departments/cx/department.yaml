@@ -1,0 +1,14 @@
+id: cx
+number: 12
+name:
+  en: Customer experience
+  uz: Mijozlar tajribasi AI
+description: ''
+color: '#2B9BCB'
+category: ai-service
+always_on: false
+default_enabled: false
+readiness: build
+director: null
+sources:
+- internal/agents/dilnoza

@@ -1,0 +1,14 @@
+id: hr-payroll-summary
+name: HR module — payroll summary (the platform's own)
+capabilities: [payroll_summary]
+transport: python
+entry: tools.py
+modes: [mock, real]     # demo data until the owner turns it to real on the Connections page (no key: the HR tables are the company's own, so real needs no secret). It stays mock by default like every department connector — only the platform core `registry` is real by default (schema.ConnectorDef.default_mode).
+status: ready
+env: []                 # no key: the HR module's tables are in the company's own database
+tools: [payroll_period_totals, headcount_cost_by_department]   # the payroll_summary contract
+data_policy:
+  copies:
+    en: "Nothing: it sums the HR module's payroll records in the company's own database (hrapp/apps/hr/agents/data.py). Agents get a period's dates and status and totals of at least 3 people — the company's and each department's gross, net and number of people paid (smaller departments shown together) — never one person's pay, a bank account, a card or a payslip."
+    uz: "Hech narsa: kompaniyaning o'z bazasidagi HR moduli ish haqi yozuvlarini jamlaydi (hrapp/apps/hr/agents/data.py). Agentlar davr sanalari va holatini hamda kamida 3 kishining jamini oladi — kompaniya va har bir bo'lim bo'yicha hisoblangan, to'langan summa va odamlar soni (kichik bo'limlar birga ko'rsatiladi) — hech qachon bir kishining maoshi, bank hisobi, kartasi yoki hisob varaqasini emas."
+  personal_data: false

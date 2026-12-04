@@ -1,0 +1,7 @@
+# Public keys whose licenses this platform accepts: "<key id> <base64 Ed25519 public key>  # note".
+# Public halves only. Their private keys stay on our machine (~/.agentco-vendor) and never go into any repository.
+# `./bin/agentco license keygen` adds a line here. While this file has no key, no license is checked (development).
+# Removing a key makes every license it signed stop working: only for a key that leaked. docs/licenses.md
+# Switched off on 2026-10-20 (the owner's decision): protection comes from where the platform runs, not from a
+# license file, so no key is trusted and no license is checked. To switch checks back on, remove the "# " below.
+# k-005aabc0f79c jC/c6hSF7aRFgnV64Mxr05Tdky6F/Hk2TM0zRtVAIIc=  # Agent Company, 2026-10-01

@@ -1,0 +1,93 @@
+id: higgsfield-mcp
+name: Higgsfield account (image and video, by sign-in)
+capabilities:
+- creative
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready     # mapped to the account's real tools (their schemas, read after a real sign-in); answers checked against a fake
+env:
+- HIGGSFIELD_MCP_REFRESH_TOKEN
+env_optional:
+- HIGGSFIELD_MCP_CLIENT_ID
+- HIGGSFIELD_MCP_MAX_CREDITS
+- HIGGSFIELD_MCP_DAY_CREDITS
+- HIGGSFIELD_MCP_CREDIT_USD
+- HIGGSFIELD_MCP_USE_UNLIM
+- HIGGSFIELD_MCP_IMAGE_MODEL
+- HIGGSFIELD_MCP_VIDEO_MODEL
+- HIGGSFIELD_MCP_TALK_MODEL
+- HIGGSFIELD_MCP_CHARACTER_URLS
+signin: true                 # an account signed in to, not keys typed: the Connections page shows the sign-in
+tools:        # the creative contract (marketplace/capabilities)
+- get_cost
+- generate_image
+- generate_video
+- generation_status
+- recipes          # optional: Higgsfield's ready recipes and model limits, read-only and free
+- talking_video    # optional: a face speaks a voice (Higgsfield Intone), priced, within the limits
+- balance
+- film_shot            # optional: one shot of a film (the talking-film package)
+- person_video         # optional: a real person in their own cloned voice (MAGI-2), approved with its price
+- lipsync_video
+- generations
+- check_talking_video
+data_policy:
+  copies:
+    en: nothing — the prompt goes to Higgsfield and the result stays at Higgsfield; only its link comes back. A talking video sends the person's photos and recording there; a person video only once a person approved it, and its check sends three frames and photos through OpenRouter to Google
+    uz: hech narsa — prompt Higgsfield'ga boradi va natija Higgsfield'da qoladi; faqat havolasi qaytadi. Gapiruvchi video odamning rasmlari va yozuvini u yerga yuboradi; person_video buni faqat odam tasdiqlagandan keyin qiladi, uning tekshiruvi uchta kadr va rasmlarni OpenRouter orqali Google'ga yuboradi
+  personal_data: true
+notes:
+  en: "The company's own Higgsfield account through Higgsfield's official MCP server (mcp.higgsfield.ai), so generations use the account's plan credits instead of API dollars. Signed in once on the server: ./bin/agentco signin higgsfield-mcp prints a link to open on a computer, and the address the browser lands on is pasted back; --check shows the balance and what an image and a video cost (nothing is made), --tools lists the account's tools, --forget signs out. Only ten of the account's tools are used (prices, image and video jobs, their status, the balance, importing or uploading a reference picture or voice, and reading its ready recipes and model limits); buying credits, publishing, websites and the rest are never reachable. Money in code: no generation without a known price or above HIGGSFIELD_MCP_MAX_CREDITS (default 50) credits; paid from credits, never the free-trial ones unless HIGGSFIELD_MCP_USE_UNLIM=true; with HIGGSFIELD_MCP_CREDIT_USD each generation also counts in the daily budget. The other route is the `higgsfield` connector (API keys); company.yaml picks one and can switch at any time."
+  uz: "Kompaniyaning o'z Higgsfield akkaunti, Higgsfield'ning rasmiy MCP serveri (mcp.higgsfield.ai) orqali: generatsiyalar API dollari emas, akkaunt tarifining kreditlarini ishlatadi. Serverda bir marta kiriladi: ./bin/agentco signin higgsfield-mcp kompyuterda ochiladigan havola beradi, brauzer o'tgan manzil esa qaytarib qo'yiladi; --check balans va rasm hamda video narxini ko'rsatadi (hech narsa yaratilmaydi), --tools akkaunt vositalarini ko'rsatadi, --forget chiqaradi. Akkauntning faqat o'nta vositasi ishlatiladi (narx, rasm va video ishlari, ularning holati, balans, namuna rasm yoki ovozni yuklash, tayyor retseptlar va model cheklovlarini o'qish); kredit sotib olish, e'lon qilish, saytlar va boshqalarga yo'l yo'q. Pul kodda: narxi noma'lum yoki HIGGSFIELD_MCP_MAX_CREDITS dan (standart 50) qimmat generatsiya yo'q; kreditdan to'lanadi, HIGGSFIELD_MCP_USE_UNLIM=true bo'lmasa bepul sinov generatsiyalari ishlatilmaydi; HIGGSFIELD_MCP_CREDIT_USD berilsa, har bir generatsiya kunlik byudjetda ham hisoblanadi. Ikkinchi yo'l — `higgsfield` konnektori (API kalitlari); company.yaml ulardan birini tanlaydi va istalgan payt almashtiradi."
+sources:
+- https://mcp.higgsfield.ai/.well-known/oauth-protected-resource/mcp
+- https://clerk.higgsfield.ai/.well-known/oauth-authorization-server
+docs: https://higgsfield.ai/
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  HIGGSFIELD_MCP_REFRESH_TOKEN:
+    label: {en: "Higgsfield sign-in", uz: "Higgsfield'ga kirish"}
+    where: {en: "Not typed: made by signing in here, or ./bin/agentco signin higgsfield-mcp on the server", uz: "Yozilmaydi: shu yerda kirganda yoki serverda ./bin/agentco signin higgsfield-mcp bilan yaratiladi"}
+    secret: true
+    typed: false
+  HIGGSFIELD_MCP_CLIENT_ID:
+    label: {en: "Sign-in client id", uz: "Kirish mijoz ID si"}
+    where: {en: "Not typed: made by the sign-in", uz: "Yozilmaydi: kirishda yaratiladi"}
+    secret: false
+    typed: false
+  HIGGSFIELD_MCP_MAX_CREDITS:
+    label: {en: "Most credits for one generation (default 50)", uz: "Bitta generatsiya uchun eng ko'p kredit (standart 50)"}
+    where: {en: "Your choice: a longer or better video costs more", uz: "O'zingiz tanlaysiz: uzunroq yoki sifatliroq video qimmatroq"}
+    secret: false
+  HIGGSFIELD_MCP_DAY_CREDITS:
+    label: {en: "Most credits a day for all generations (default 150)", uz: "Kuniga barcha generatsiyalar uchun eng ko'p kredit (standart 150)"}
+    where: {en: "Your choice: counted on the company's clock, kept across restarts; a talking video is about 90 with its lipsync", uz: "O'zingiz tanlaysiz: kompaniya soati bo'yicha hisoblanadi, restartda saqlanadi; gapiruvchi video lipsync bilan taxminan 90"}
+    secret: false
+  HIGGSFIELD_MCP_CREDIT_USD:
+    label: {en: "What one credit costs in USD (optional)", uz: "Bitta kredit narxi, AQSh dollarida (ixtiyoriy)"}
+    where: {en: "Your plan's price divided by its credits; then generations count in the daily budget", uz: "Tarif narxi uning kreditlariga bo'lingan; shunda generatsiyalar kunlik byudjetda hisoblanadi"}
+    secret: false
+  HIGGSFIELD_MCP_USE_UNLIM:
+    label: {en: "Use free-trial unlimited generations (true/false)", uz: "Bepul sinov cheksiz generatsiyalarini ishlatish (true/false)"}
+    where: {en: "Default false: generations are paid from credits", uz: "Standart false: generatsiyalar kreditdan to'lanadi"}
+    secret: false
+  HIGGSFIELD_MCP_IMAGE_MODEL:
+    label: {en: "Image model (default gpt_image_2_5)", uz: "Rasm modeli (standart gpt_image_2_5)"}
+    where: {en: "A model id from ./bin/agentco signin higgsfield-mcp --tools (models_explore)", uz: "Model ID si: ./bin/agentco signin higgsfield-mcp --tools (models_explore)"}
+    secret: false
+  HIGGSFIELD_MCP_VIDEO_MODEL:
+    label: {en: "Video model (default seedance_2_5)", uz: "Video modeli (standart seedance_2_5)"}
+    where: {en: "A model id from Higgsfield's model catalog", uz: "Higgsfield model katalogidagi model ID si"}
+    secret: false
+  HIGGSFIELD_MCP_TALK_MODEL:
+    label: {en: "Talking-video model (default magi_2)", uz: "Gapiruvchi video modeli (standart magi_2)"}
+    where: {en: "A model that takes photos and a recording together: magi_2 (2.5 credits a second, 1080p)", uz: "Rasmlar va yozuvni birga oladigan model: magi_2 (soniyasiga 2.5 kredit, 1080p)"}
+    secret: false
+    example: magi_2
+  HIGGSFIELD_MCP_CHARACTER_URLS:
+    label: {en: "Character sheet: 6 links to the person's photos", uz: "Personaj varag'i: odamning 6 ta rasmi havolasi"}
+    where: {en: "https links with spaces between them (Higgsfield → Uploads → copy link). Or leave it empty and put the photos into data/kreator/characters/<name> on the server", uz: "https havolalar, orasida bo'sh joy (Higgsfield → Uploads → havolani nusxalash). Yoki bo'sh qoldirib, rasmlarni serverdagi data/kreator/characters/<ism> papkasiga soling"}
+    secret: false
+    example: "https://… https://…"

@@ -1,0 +1,141 @@
+id: video-studio
+name: Video studio (talking videos and montage)
+capabilities:
+- video
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready     # the steps are the ones a live bot runs; here they are checked against a fake OpenRouter and a real ffmpeg
+env: []           # OPENROUTER_API_KEY, or GEMINI_API_KEY for all but voices and AI videos: library says what is missing
+env_optional:
+- OPENROUTER_API_KEY
+- GEMINI_API_KEY
+- VIDEO_AI
+- VIDEO_GEMINI_MODEL
+- VIDEO_GEMINI_IMAGE_MODEL
+- VIDEO_GEMINI_STT_MODEL
+- VIDEO_GEMINI_STT_SECONDS
+- VIDEO_YTDLP
+- VIDEO_YTDLP_COOKIES
+- VIDEO_YTDLP_PROGRAM
+- HIGGSFIELD_KEY_ID
+- HIGGSFIELD_KEY_SECRET
+- HF_CREDENTIALS
+- VIDEO_BRAND_NAME
+- VIDEO_BRAND_HANDLE
+- VIDEO_BRAND_CTA
+- VIDEO_BRAND_PITCH
+- VIDEO_MAX_USD
+- VIDEO_TALKING_SECONDS
+- VIDEO_LANGUAGE
+- VIDEO_MODEL
+- VIDEO_RESOLUTION
+- VIDEO_TTS_VOICE
+- VIDEO_VOICEOVER_VOICE
+- VIDEO_MUSIC_MODEL
+- GEMINI_VIDEO_MODEL          # watch_video and study_video, the video-watch connector's own (through the studio)
+- GEMINI_VIDEO_DAILY_LIMIT
+- GEMINI_VIDEO_MAX_SECONDS
+- VIDEO_MAX_SECONDS
+- GROQ_API_KEY
+- ELEVENLABS_API_KEY
+- META_SYSTEM_USER_TOKEN
+- META_IG_USER_ID
+- META_BRANDS
+tools:        # the video contract (marketplace/capabilities)
+- library
+- get_cost
+- set_presenter
+- voice_sample
+- talking_video
+- photo_video
+- product_shot
+- product_ad
+- open_source
+- suggest_clips
+- cut_clip
+- ad_video
+- job_status
+- public_link
+- watch_video       # the video-watch connector's, in the studio's mode: one connector serves the capability
+- study_video
+data_policy:
+  copies:
+    en: photos and videos people sent, finished videos, opened long videos and their transcripts stay in the company's video/ folder on its own server, for a limited time; a presenter's photo and voice sample go to the video and voice models for each video, through public links on Higgsfield's CDN; a long video's sound and the frames and words of a plan go to the company's model service for that one piece of work (OpenRouter, or Google's Gemini API on its key); watch_video and study_video keep video-watch's own rules (a download 6 hours in a private temporary folder)
+    uz: odamlar yuborgan rasm va videolar, tayyor videolar, ochilgan uzun videolar va ularning matni kompaniyaning o'z serveridagi video/ papkasida cheklangan muddat turadi; boshlovchining rasmi va ovoz namunasi har bir video uchun video va ovoz modellariga, Higgsfield CDN'idagi ochiq havolalar orqali boradi; uzun videoning ovozi, reja uchun kadrlar va so'zlar shu bitta ish uchun kompaniyaning model xizmatiga boradi (OpenRouter yoki o'z kaliti bilan Google Gemini API); watch_video va study_video video-watch'ning o'z qoidalarida (yuklangan video yopiq vaqtinchalik papkada 6 soat)
+  personal_data: true
+  retention_days: 30
+notes:
+  en: "Finished videos: talking videos and videos from a photo (Wan 3.0 on Higgsfield, $0.05-0.20 a second by quality; a voice or the presenter's own clone; subtitles) adverts from videos where nobody speaks (written from the footage, AI videos from its real frames, music) and clips cut from a long video (word-by-word subtitles, cards, the brand; about $0.22 an hour to write the video down, and $0.05-0.20 a clip). A long video is a file sent in a chat or put on the server, a link to a file, parts joined into one, or a link to YouTube, Instagram, TikTok and the like through yt-dlp only where the company set VIDEO_YTDLP=on (off by default, as for watch_video: those sites' terms forbid automated downloading). Needs OpenRouter's key, or Gemini's (GEMINI_API_KEY: writing down with gemini-3.5-transcribe, plans with gemini-3.8-flash, pictures with gemini-3.1-flash-lite-image; by itself when OpenRouter's key is missing or its balance ran out, VIDEO_AI to choose) for all but voices and AI videos, Higgsfield's keys for Wan 3.0 and public links, and ffmpeg with libass on the server. watch_video and study_video come with it: they are the video-watch connector's, so a company with the studio still watches videos. Safety in code: no piece of work above VIDEO_MAX_USD (default 5), every price within the day's budget, only public links. Publishing goes through social:publish_post, approved. Checked against a fake OpenRouter and Higgsfield and a real ffmpeg and yt-dlp."
+  uz: "Tayyor videolar: gapiruvchi va rasmdan videolar (Higgsfield'dagi Wan 3.0, sifatga qarab soniyasiga $0.05-0.20; ovoz yoki boshlovchining o'z kloni; subtitr) hech kim gapirmaydigan videolardan reklama (videoga qarab yoziladi, haqiqiy kadrlaridan AI videolar, musiqa) va uzun videodan qirqilgan kliplar (so'zma-so'z subtitr, kartochkalar, brend; videoni yozib olish soatiga taxminan $0.22, klip $0.05-0.20). Uzun video bu chatda yuborilgan yoki serverga qo'yilgan fayl, faylga havola, bittaga birlashtirilgan qismlar yoki yt-dlp orqali YouTube, Instagram, TikTok va boshqalar havolasi, faqat kompaniya VIDEO_YTDLP=on qilgan bo'lsa (standart o'chiq, watch_video'dagi kabi: bu saytlar qoidalari avtomatik yuklashni taqiqlaydi). OpenRouter kaliti yoki Gemini kaliti (GEMINI_API_KEY: matnni gemini-3.5-transcribe yozadi, rejani gemini-3.8-flash, rasmlarni gemini-3.1-flash-lite-image; OpenRouter kaliti bo'lmasa yoki balansi tugasa o'zi o'tadi, VIDEO_AI bilan tanlanadi) ovoz va AI videolardan boshqa hamma narsa uchun, Wan 3.0 va ochiq havolalar uchun Higgsfield kalitlari va serverda libass'li ffmpeg kerak. watch_video va study_video ham u bilan keladi: ular video-watch konnektorniki, shuning uchun studiyasi bor kompaniya videolarni ko'rishda ham davom etadi. Xavfsizlik kodda: VIDEO_MAX_USD dan (standart 5) qimmat ish yo'q, har bir narx kunlik byudjet ichida, faqat ochiq havolalar. Joylash social:publish_post orqali, tasdiq bilan. Soxta OpenRouter va Higgsfield hamda haqiqiy ffmpeg va yt-dlp'da tekshirilgan."
+sources:
+- eat-fit/tools/higgsfield
+docs: https://openrouter.ai/docs
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  GEMINI_API_KEY:
+    label: {en: "Gemini API key (clips, adverts and pictures when OpenRouter cannot; study_video)", uz: "Gemini API kaliti (OpenRouter bo'lmasa kliplar, reklamalar va rasmlar; study_video)"}
+    where: {en: "Google AI Studio → Get API key (aistudio.google.com)", uz: "Google AI Studio → Get API key (aistudio.google.com)"}
+  VIDEO_AI:
+    label: {en: "Whose models make the videos: openrouter, gemini, or empty (OpenRouter, Gemini when its balance runs out)", uz: "Videolarni kimning modellari yasaydi: openrouter, gemini yoki bo'sh (OpenRouter, balansi tugasa Gemini)"}
+    where: {en: "Your choice; voices and AI videos are OpenRouter's alone", uz: "O'zingiz tanlaysiz; ovoz va AI videolar faqat OpenRouter'da"}
+    secret: false
+  VIDEO_YTDLP:
+    label: {en: "Open YouTube, Instagram and TikTok links with yt-dlp (on/off)", uz: "YouTube, Instagram va TikTok havolalarini yt-dlp bilan ochish (on/off)"}
+    where: {en: "on = links to those sites open; their terms forbid automated downloading: the company's own choice. Off: files and links to a file", uz: "on = bu saytlar havolalari ochiladi; ularning qoidalari avtomatik yuklashni taqiqlaydi: kompaniyaning o'z tanlovi. O'chiq: fayllar va faylga havolalar"}
+    secret: false
+  OPENROUTER_API_KEY:
+    label: {en: "OpenRouter API key", uz: "OpenRouter API kaliti"}
+    where: {en: "openrouter.ai/keys (the same key as voice messages)", uz: "openrouter.ai/keys (ovozli xabarlar bilan bir xil kalit)"}
+  HIGGSFIELD_KEY_ID:
+    label: {en: "Higgsfield key ID (Wan 3.0 and publishing)", uz: "Higgsfield kalit ID (Wan 3.0 va joylash uchun)"}
+    where: {en: "Higgsfield console → API keys", uz: "Higgsfield konsoli → API keys"}
+    secret: false
+  HIGGSFIELD_KEY_SECRET:
+    label: {en: "Higgsfield key secret (Wan 3.0 and publishing)", uz: "Higgsfield kalit siri (Wan 3.0 va joylash uchun)"}
+    where: {en: "Higgsfield console → API keys (shown once, when the key is made)", uz: "Higgsfield konsoli → API keys (kalit yaratilganda bir marta ko'rsatiladi)"}
+  VIDEO_BRAND_NAME:
+    label: {en: "Brand name on the clips", uz: "Kliplardagi brend nomi"}
+    where: {en: "Your choice. With no name and no account, clips carry no brand", uz: "O'zingiz tanlaysiz. Nom ham, akkaunt ham bo'lmasa, kliplarda brend bo'lmaydi"}
+    secret: false
+  VIDEO_BRAND_HANDLE:
+    label: {en: "Account on the clips, e.g. @yourcompany", uz: "Kliplardagi akkaunt, masalan @kompaniya"}
+    where: {en: "Your Instagram account", uz: "Instagram akkauntingiz"}
+    secret: false
+  VIDEO_BRAND_CTA:
+    label: {en: "Call to action on the clips", uz: "Kliplardagi harakatga chaqiriq"}
+    where: {en: "Your choice; by default \"Follow us\" in the company's language", uz: "O'zingiz tanlaysiz; standart: kompaniya tilida \"Obuna bo'ling\""}
+    secret: false
+  VIDEO_BRAND_PITCH:
+    label: {en: "A line under the account on the last card", uz: "Oxirgi kartochkada akkaunt ostidagi qator"}
+    where: {en: "Your choice", uz: "O'zingiz tanlaysiz"}
+    secret: false
+  VIDEO_MAX_USD:
+    label: {en: "Most one piece of work may cost, USD (default 5)", uz: "Bitta ish uchun eng ko'p narx, AQSh dollarida (standart 5)"}
+    where: {en: "Your choice: a 60-second talking video costs about $3", uz: "O'zingiz tanlaysiz: 60 soniyalik gapiruvchi video taxminan $3"}
+    secret: false
+  VIDEO_TALKING_SECONDS:
+    label: {en: "Longest talking video, seconds (default 60)", uz: "Eng uzun gapiruvchi video, soniya (standart 60)"}
+    where: {en: "Your choice", uz: "O'zingiz tanlaysiz"}
+    secret: false
+  VIDEO_LANGUAGE:
+    label: {en: "Language spoken in long videos (default the company's)", uz: "Uzun videolardagi til (standart: kompaniya tili)"}
+    where: {en: "uz, ru or en", uz: "uz, ru yoki en"}
+    secret: false
+  VIDEO_MODEL:
+    label: {en: "Video model (default wan: Wan 3.0)", uz: "Video modeli (standart wan: Wan 3.0)"}
+    where: {en: "wan, seedance or heygen", uz: "wan, seedance yoki heygen"}
+    secret: false
+  VIDEO_RESOLUTION:
+    label: {en: "Quality when none is asked for (default 480p)", uz: "Sifat aytilmasa (standart 480p)"}
+    where: {en: "480p, 720p or 1080p. Wan 3.0 costs $0.05, $0.10 or $0.20 a second", uz: "480p, 720p yoki 1080p. Wan 3.0 soniyasiga $0.05, $0.10 yoki $0.20 turadi"}
+    secret: false
+  VIDEO_TTS_VOICE:
+    label: {en: "Ready-made voice (default Puck)", uz: "Tayyor ovoz (standart Puck)"}
+    where: {en: "A voice of the voice model; a presenter with a sample speaks in their own", uz: "Ovoz modelining ovozi; namunasi bor boshlovchi o'z ovozida gapiradi"}
+    secret: false
+  VIDEO_VOICEOVER_VOICE:
+    label: {en: "The woman's voice of adverts (default Despina)", uz: "Reklamalardagi ayol ovozi (standart Despina)"}
+    where: {en: "A Gemini voice that reads an advert when a voice is asked for: Despina (smooth), Sulafat (warm), Aoede (light) or Kore (firm)", uz: "Ovoz so'ralganda reklamani o'qiydigan Gemini ovozi: Despina (mayin), Sulafat (iliq), Aoede (yengil) yoki Kore (qat'iy)"}
+    secret: false

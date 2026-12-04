@@ -1,0 +1,35 @@
+id: openrouter-images
+name: OpenRouter · ChatGPT (images)
+capabilities:
+- creative
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- OPENROUTER_API_KEY
+tools:        # the creative contract (marketplace/capabilities): pictures; the two video tools only say it makes none
+- get_cost
+- generate_image
+- generate_video
+- generation_status
+data_policy:
+  copies:
+    en: "the picture — the prompt (and a photo the customer sent, when the picture is made over it) goes through OpenRouter to OpenAI for this one request; the picture comes back as a file and is kept on this server for two days (the system's temporary folder) so the chat can send it"
+    uz: "rasm — prompt (va rasm uning ustiga yasalsa, mijoz yuborgan surat) shu bitta so'rov uchun OpenRouter orqali OpenAI'ga boradi; rasm fayl bo'lib qaytadi va chatga yuborilishi uchun shu serverda ikki kun saqlanadi (tizimning vaqtinchalik papkasi)"
+  personal_data: false
+notes:
+  en: "OpenAI's ChatGPT image models through OpenRouter (openai/gpt-5-image-mini by default), on the company's one OpenRouter key — the key its voice messages already use — paid from the OpenRouter balance in US dollars. The picture comes back as bytes, not a link: the front sends it as a picture. A photo the platform kept (a customer's shop) goes with the prompt and the picture is made over it; a link is never fetched. Safety in code: no generation above OPENROUTER_IMAGE_MAX_USD (default 0.30) or without a known price, and every price must fit in the day's budget, where it is counted (OpenRouter's own figure for what it cost). OPENROUTER_IMAGE_MODEL changes the model (openai/gpt-5-image, openai/gpt-5.4-image-2…); a model without a price here needs OPENROUTER_IMAGE_USD (its price per picture)."
+  uz: "OpenAI'ning ChatGPT rasm modellari OpenRouter orqali (standart holatda openai/gpt-5-image-mini), kompaniyaning bitta OpenRouter kaliti bilan — ovozli xabarlar ishlatadigan o'sha kalit — OpenRouter balansidan AQSh dollarida to'lanadi. Rasm havola emas, fayl bo'lib qaytadi: front uni rasm qilib yuboradi. Platforma saqlagan surat (mijozning do'koni) prompt bilan birga boradi va rasm uning ustiga yasaladi; havola hech qachon yuklab olinmaydi. Xavfsizlik kodda: OPENROUTER_IMAGE_MAX_USD dan (standart 0.30) qimmat yoki narxi noma'lum generatsiya yo'q, har bir narx kunlik byudjetga sig'ishi kerak va unda hisoblanadi (OpenRouter aytgan haqiqiy narx). OPENROUTER_IMAGE_MODEL modelni almashtiradi (openai/gpt-5-image, openai/gpt-5.4-image-2…); narxi bu yerda yo'q model uchun OPENROUTER_IMAGE_USD (bitta rasm narxi) kerak."
+sources:
+- https://openrouter.ai/docs/features/multimodal/image-generation
+- https://openrouter.ai/openai/gpt-5-image-mini
+- https://openrouter.ai/docs/use-cases/usage-accounting
+docs: https://openrouter.ai/docs/features/multimodal/image-generation
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  OPENROUTER_API_KEY:
+    label: {en: "API key", uz: "API kaliti"}
+    where: {en: "openrouter.ai → Keys → Create key (the same key voice messages use)", uz: "openrouter.ai → Keys → Create key (ovozli xabarlar ishlatadigan o'sha kalit)"}
+    example: "sk-or-v1-…"

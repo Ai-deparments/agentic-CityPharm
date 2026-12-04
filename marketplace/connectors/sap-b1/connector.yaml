@@ -1,0 +1,36 @@
+id: sap-b1
+name: SAP Business One
+capabilities: [accounting]
+transport: python
+entry: tools.py
+modes: [mock]                  # real once its _real_* calls are written and `./bin/agentco check sap-b1 --real` passes
+status: mock-only
+env:
+- SAPB1_URL
+- SAPB1_COMPANY_DB
+- SAPB1_USER
+- SAPB1_PASSWORD
+tools: [journal_export]   # the accounting contract; optional: profit_and_loss, expenses
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: false
+notes:
+  en: "SAP Business One Service Layer: journal entries, invoices, orders, payments, stock per warehouse, business partners. Real calls: batch 2."
+  uz: "SAP Business One Service Layer: provodkalar, hisob-fakturalar, buyurtmalar, to'lovlar, ombor qoldig'i, kontragentlar. Haqiqiy chaqiruvlar: 2-bosqich."
+docs: https://help.sap.com/doc/056f69366b5345a386bb8149f1700c19/10.0/en-US/Service%20Layer%20API%20Reference.html
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  SAPB1_URL:
+    label: {en: "Service Layer address", uz: "Service Layer manzili"}
+    where: {en: "Your SAP Business One Service Layer, e.g. https://server:50000/b1s/v2", uz: "SAP Business One Service Layer manzili, masalan https://server:50000/b1s/v2"}
+    secret: false
+  SAPB1_COMPANY_DB:
+    label: {en: "Company database", uz: "Kompaniya bazasi"}
+    where: {en: "The company database name in SAP Business One", uz: "SAP Business One dagi kompaniya bazasi nomi"}
+    secret: false
+  SAPB1_USER:
+    label: {en: "User", uz: "Foydalanuvchi"}
+    where: {en: "A separate SAP Business One user for the AI, with read rights", uz: "AI uchun alohida, o'qish huquqli SAP Business One foydalanuvchisi"}
+    secret: false
+  SAPB1_PASSWORD:
+    label: {en: "Password", uz: "Parol"}
+    where: {en: "That user's password", uz: "Shu foydalanuvchining paroli"}

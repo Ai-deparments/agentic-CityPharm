@@ -1,0 +1,15 @@
+id: studio
+name:
+  en: Workflow Studio (n8n)
+  uz: Workflow Studio (n8n)
+role:
+  en: Visual flow editor with our Claude, POS, Telegram and DWH nodes (self-hosted n8n)
+  uz: Bizning Claude, POS, Telegram va DWH tugunlarimiz bilan vizual oqim muharriri (o'z serverimizdagi n8n)
+kind: job
+tier: T0
+default: true
+status: none
+sources: []
+notes:
+  en: 'Nodes: AI (Claude), data (BILLZ/SQL), action (Telegram/HTTP), webhook trigger, cron trigger, if/set logic.'
+  uz: 'Tugunlar: AI (Claude), ma''lumot (BILLZ/SQL), amal (Telegram/HTTP), webhook trigger, cron trigger, if/set mantiq.'

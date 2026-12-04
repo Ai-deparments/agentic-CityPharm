@@ -1,0 +1,23 @@
+id: checkin
+name: Check-in bot (attendance without devices)
+capabilities:
+- attendance
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env: []                 # no key: the marks are in the company's own database
+tools:                  # the attendance contract, with its two optional questions
+- attendance_day
+- attendance_period
+- work_schedules
+data_policy:
+  copies:
+    en: "Nothing more: it reads the marks the attendance-checkin package keeps in the company's own database, and the schedules in company.yaml."
+    uz: "Boshqa hech narsa: attendance-checkin paketi kompaniyaning o'z bazasida saqlaydigan belgilarni va company.yaml dagi jadvallarni o'qiydi."
+  personal_data: true
+notes:
+  en: "Comes with the attendance-checkin package (docs/attendance.md). Real mode answers from the check-in marks staff make with the bot's buttons and each person's schedule in the package's settings: present, late (minutes after their own start, beyond the grace), absent, off (a day off, a holiday, leave), arrival, leaving and hours — names, branches and times only. It works inside the running company (the database is its own); `agentco check checkin --real` says so."
+  uz: "attendance-checkin paketi bilan keladi (docs/attendance.md). Real rejimda xodimlar botning tugmalari bilan qilgan belgilaridan va paket sozlamalaridagi har kimning ish jadvalidan javob beradi: keldi, kechikdi (o'z boshlanish vaqtidan, imtiyoz daqiqalaridan keyin), kelmadi, dam olishda (dam olish kuni, bayram, ta'til), kelish, ketish va soatlar — faqat ism, filial va vaqt. Ishlayotgan kompaniya ichida ishlaydi (baza uning o'zi); `agentco check checkin --real` shuni aytadi."

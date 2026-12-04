@@ -1,0 +1,13 @@
+id: general
+name: {en: HR, uz: HR}
+industry: {en: "Any business: the HR app's one template", uz: "Har qanday biznes: HR ilovasining yagona shabloni"}
+departments:
+  hr: true
+packages: [knowledge]
+connectors:
+  jobs: hh
+  attendance: attendance
+  staff: registry
+  timeoff: hr-timeoff
+  payroll_summary: hr-payroll-summary
+  candidates: hr-candidates

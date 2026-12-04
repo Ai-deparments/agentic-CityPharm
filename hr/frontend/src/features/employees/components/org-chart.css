@@ -1,0 +1,62 @@
+/* Orthogonal connectors for the ORG Chart tree (frame 31). Scoped to .hr-org; colours come from the tokens. */
+.hr-org ul {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  position: relative;
+  padding-top: 28px;
+}
+.hr-org > ul {
+  padding-top: 0;
+}
+/* Short stem from the parent node down to the siblings' rail. */
+.hr-org ul ul::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 28px;
+  border-left: 1px solid var(--color-line);
+}
+.hr-org li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 10px 0;
+  list-style: none;
+}
+.hr-org > ul > li {
+  padding-top: 0;
+}
+/* Each child: left half (::before) and right half (::after) of the rail, plus a drop line in ::after. */
+.hr-org li::before,
+.hr-org li::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 28px;
+  border-top: 1px solid var(--color-line);
+}
+.hr-org li::before {
+  right: 50%;
+}
+.hr-org li::after {
+  left: 50%;
+  border-left: 1px solid var(--color-line);
+}
+.hr-org li:first-child::before {
+  border-top: 0;
+}
+.hr-org li:last-child::after {
+  border-top: 0;
+}
+.hr-org li:only-child::before,
+.hr-org li:only-child::after {
+  border-top: 0;
+}
+.hr-org > ul > li::before,
+.hr-org > ul > li::after {
+  display: none;
+}

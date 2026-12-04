@@ -1,0 +1,192 @@
+id: seller-desk
+version: 0.1.0
+name: {en: Seller desk, uz: Sotuvchi paneli}
+description:
+  en: >-
+    The company's seller (Marketing → Seller) talks to customers on Telegram (its own bot) and Instagram Direct (each
+    brand's account), and staff watch every conversation on the Marketing department's Seller pages: they answer from
+    there, take a customer from the AI and give them back, and handle what the seller saved. These tools let the
+    seller save a confirmed order, a lead (a customer who wants to buy and left a name and phone), a handoff to a
+    person, and a product asked for that is out of stock or not sold here. They work only in a customer's
+    conversation (the desk knows the customer); asked anywhere else they say so. One more, lead_stats, is the
+    marketing team's: how many people came to the seller and from where (an ad and which ad, a post, by themselves),
+    the leads and orders they left, counted, never a name or a phone.
+  uz: >-
+    Kompaniya sotuvchisi (Marketing → Sotuvchi) mijozlar bilan Telegram (o'z boti) va Instagram Direct'da (har brend
+    akkaunti) gaplashadi, xodimlar esa har bir yozishmani Marketing bo'limining Sotuvchi sahifalarida kuzatadi: shu
+    yerdan javob yozadi, mijozni AI'dan oladi va qaytaradi, sotuvchi saqlaganlarini bajaradi. Bu vositalar bilan
+    sotuvchi tasdiqlangan buyurtmani, lidni (sotib olmoqchi bo'lib ism va telefon qoldirgan mijoz), odamga uzatishni
+    va tugagan yoki bizda yo'q mahsulot so'rovini saqlaydi. Faqat mijoz yozishmasida ishlaydi (panel mijozni biladi);
+    boshqa joyda so'ralsa, shuni aytadi. Yana biri — lead_stats — marketing jamoasiniki: sotuvchiga nechta odam va
+    qayerdan kelgani (reklama va qaysi reklama, post, o'zi), qoldirgan lid va buyurtmalari, sanab, ism yoki telefon
+    hech qachon emas.
+category: feature
+core: ">=0.4"
+provider: provider.py
+tools:
+- name: save_order
+  description:
+    en: "Save the customer's confirmed order for the sales manager. Call only after the customer confirmed the recap (items, quantities, delivery or pickup, name, phone)."
+    uz: "Mijoz tasdiqlagan buyurtmani savdo menejeri uchun saqlash. Faqat mijoz yakuniy ro'yxatni (mahsulotlar, soni, yetkazish yoki olib ketish, ism, telefon) tasdiqlagandan keyin."
+  input_schema:
+    type: object
+    properties:
+      items:
+        type: array
+        minItems: 1
+        items:
+          type: object
+          properties:
+            name: {type: string, description: "the product as the seller guide names it"}
+            quantity: {type: number}
+            unit: {type: string, description: "dona, quti, litr…"}
+            price: {type: number, description: "the unit price the guide gave in this conversation, if any"}
+          required: [name, quantity]
+      customer_name: {type: string}
+      phone: {type: string, description: "the customer's phone as they wrote it"}
+      delivery: {type: string, enum: [delivery, pickup]}
+      address: {type: string, description: "the delivery address, or the place of pickup"}
+      notes: {type: string}
+    required: [items, customer_name, phone, delivery, address]
+- name: save_lead
+  description:
+    en: "Save a customer who wants to buy as a lead, so a person contacts them: in a Telegram or Instagram chat at once, even without a phone (the chat is how to reach them; called again with a phone or a name, the same lead is filled in), elsewhere once they left a phone; with what they want, what they asked, the sum worked out with them and their name and region when given. It goes on the Leads sheet, into the company's Google Sheet when one is set, and to the managers through the company's bot. In an amoCRM chat it needs the phone and hands them to the manager whose turn it is at once: then send only the line it gives you and stop answering this customer. Not for a confirmed order (save_order)."
+    uz: "Sotib olmoqchi bo'lgan mijozni lid sifatida saqlash, unga odam bog'lanadi: Telegram yoki Instagram chatida darhol, telefonsiz ham (chat orqali bog'lanish mumkin; keyin telefon yoki ism bilan qayta chaqirilsa, o'sha lid to'ldiriladi), boshqa joyda telefon qoldirgach; nima xohlashi, nima so'ragani, u bilan chiqarilgan summa, ismi va hududi aytilgan bo'lsa ular bilan. U Lidlar jadvaliga, sozlangan bo'lsa kompaniyaning Google Sheet'iga va kompaniya boti orqali menejerlarga boradi. amoCRM chatida telefon kerak va mijozni darhol navbatdagi menejerga beradi: keyin faqat u bergan qatorni yuboring va bu mijozga boshqa javob bermang. Tasdiqlangan buyurtma uchun emas (save_order)."
+  input_schema:
+    type: object
+    properties:
+      phone: {type: string, description: "the customer's phone as they wrote it"}
+      interest: {type: string, description: "what they want, in a few words"}
+      customer_name: {type: string, description: "their name (and surname) if they gave it"}
+      region: {type: string, description: "their city or viloyat if they gave it"}
+      note: {type: string, description: "anything the manager should know"}
+      asked: {type: string, description: "what the customer asked, in a few words (the price, the timing, the size…)"}
+      amount: {type: number, description: "the sum in so'm worked out with them in this conversation (a tool's or the guide's), if any"}
+- name: not_a_customer
+  description:
+    en: "This person turned out not to be a customer (a partner: a blogger or UGC creator, someone who made content for us): the open lead you saved for them before you knew is cancelled, so managers do not call them as a buyer. Once; nothing to tell them about it."
+    uz: "Bu odam xaridor emas ekan (hamkor: bloger yoki UGC kreator, biz uchun kontent qilgan odam): uni bilishdan oldin saqlagan ochiq lidingiz bekor qilinadi, menejerlar unga xaridor deb qo'ng'iroq qilmaydi. Bir marta; unga bu haqda hech narsa aytilmaydi."
+  input_schema:
+    type: object
+    properties:
+      reason: {type: string, description: "who they are, in a few words (e.g. UGC creator)"}
+- name: handoff_to_manager
+  description:
+    en: "Pass the conversation to a person: the customer asks for a human, a complaint or return, wholesale or a price to agree, or a question the seller guide does not answer. Once per matter: while one is open, it is not passed again."
+    uz: "Yozishmani odamga uzatish: mijoz odam so'radi, shikoyat yoki qaytarish, ulgurji yoki narx kelishuvi, yoki yo'riqnoma javob bermaydigan savol. Har masala bir marta: ochiq turganida qayta uzatilmaydi."
+  input_schema:
+    type: object
+    properties:
+      reason: {type: string, description: "why a person is needed, in a few words"}
+      summary: {type: string, description: "what the customer wants, enough for the manager to act"}
+      phone: {type: string, description: "the customer's phone if they gave it"}
+      new_matter: {type: boolean, description: "true only for a different matter than the one already passed to a manager"}
+    required: [reason, summary]
+- name: look_at_post
+  description:
+    en: "What an Instagram post or reel a customer sent is about: one of our posts by its link (or media id), with its caption, type and date, so the seller answers from the caption. Not ours or older than 30 days: says so (then the customer's words, or the video only when what it shows matters)."
+    uz: "Mijoz yuborgan Instagram post yoki reels nima haqida: havolasi (yoki media id) bo'yicha bizning postimiz — matni, turi va sanasi bilan, sotuvchi matnga qarab javob beradi. Bizniki emas yoki 30 kundan eski bo'lsa, shuni aytadi (unda mijozning so'zlari yoki faqat ko'rsatgani muhim bo'lsa video)."
+  input_schema:
+    type: object
+    properties:
+      link: {type: string, description: "the post or reel link the customer sent (instagram.com/p/… or /reel/…), or a media id"}
+    required: [link]
+- name: make_designs
+  description:
+    en: "Four designs of the customer's sign at once (a shop, cafe or office sign), in four different styles, sent after your words as ONE picture numbered 1–4, and kept for the lead. `text` exactly as the sign reads; `details` what they said of colours, size, lighting, the building or what to change; `use_photo` true to draw on the photo of their place they sent. Only when the company has it switched on; at most three rounds in a conversation."
+    uz: "Mijoz vyveskasining 4 xil dizaynini birdaniga yaratish (do'kon, kafe, ofis), to'rt xil uslubda: javobingizdan keyin 1–4 raqamli BITTA rasm bo'lib boradi va lid uchun saqlanadi. `text` — vyveskadagi aynan yozuv; `details` — rang, o'lcham, yorug'lik, bino yoki nimani o'zgartirish haqida aytgani; `use_photo` — yuborgan joy rasmi ustiga chizish uchun true. Faqat kompaniyada yoqilgan bo'lsa; suhbatda ko'pi bilan uch marta."
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: "the sign's text exactly as the customer wants it written"}
+      details: {type: string, description: "colours, size, lighting, the building, or what to change from the last designs"}
+      use_photo: {type: boolean, description: "true: the designs on the photo of their place they sent"}
+    required: [text]
+- name: design_chosen
+  description:
+    en: "The customer said which of the numbered designs they like: it is noted, their lead is saved (or filled in) with it, and the managers get it as a card with that design's picture. Then send only the line it gives you."
+    uz: "Mijoz raqamlangan dizaynlardan qaysi biri yoqqanini aytdi: u belgilanadi, lid u bilan saqlanadi (yoki to'ldiriladi) va menejerlarga o'sha dizayn rasmi bilan kartochka bo'lib boradi. Keyin faqat u bergan qatorni yuboring."
+  input_schema:
+    type: object
+    properties:
+      number: {type: integer, description: "the number of the design they like (1–4)"}
+      phone: {type: string, description: "their phone if they gave it"}
+      customer_name: {type: string}
+      region: {type: string}
+    required: [number]
+- name: look_at_picture
+  description:
+    en: "Look at the picture(s) the customer sent in this chat (amoCRM, Instagram or Telegram): the latest one, or their last few, shown to the seller as pictures so it answers about the product or problem they show."
+    uz: "Mijoz shu chatda yuborgan rasm(lar)ga qarash (amoCRM, Instagram yoki Telegram): oxirgisi yoki oxirgi bir nechtasi sotuvchiga rasm bo'lib ko'rsatiladi, u rasmdagi mahsulot yoki muammo bo'yicha javob beradi."
+  input_schema:
+    type: object
+    properties:
+      last: {type: integer, description: "how many of their latest pictures to look at (1–4; default 1)"}
+- name: note_demand
+  description:
+    en: "Note a product the customer asked for that is out of stock or not sold here (the company sees what to bring in). Once per product."
+    uz: "Mijoz so'ragan, lekin tugagan yoki bizda yo'q mahsulotni belgilash (kompaniya nima olib kelish kerakligini ko'radi). Har mahsulotga bir marta."
+  input_schema:
+    type: object
+    properties:
+      product: {type: string, description: "what the customer asked for, in their words"}
+      status: {type: string, enum: [out_of_stock, not_sold]}
+      closest: {type: string, description: "the closest product the guide has, if any"}
+    required: [product, status]
+- name: crm_stage
+  description:
+    en: "Only in an amoCRM chat: move this customer's lead along the company's pipeline, forward only and only up to need. informed = everything they asked about a product was told (what it is, what it does, how to use it); need = you know exactly what they need. Once per stage; never for a greeting. A phone they leave moves the lead to accepted by itself and goes to a manager through save_lead; what comes after need is the manager's. Never tell the customer."
+    uz: "Faqat amoCRM chatida: mijozning lidini kompaniya voronkasi bo'yicha faqat oldinga va faqat need gacha o'tkazish. informed = mahsulot haqida so'ragan hamma narsa aytildi (nima, nima qiladi, qanday ishlatiladi); need = mijozga aynan nima kerakligi aniqlandi. Har bosqichga bir marta; salomlashishga emas. Mijoz telefon qoldirsa, lid o'zi accepted ga o'tadi va save_lead orqali menejerga beriladi; need dan keyingisi menejerniki. Mijozga aytilmaydi."
+  input_schema:
+    type: object
+    properties:
+      stage: {type: string, enum: [informed, need]}
+    required: [stage]
+- name: hand_over
+  description:
+    en: "Only in an amoCRM chat, when the customer wants the price and will not give a phone (no_phone=true; a phone they give goes through save_lead): the lead goes to need, a manager is given a task to talk to them about the price (the company's managers in turn), and you stop answering this customer. Then send the line it gives you; never give a price yourself. A customer already given to a manager is not handed over again."
+    uz: "Faqat amoCRM chatida, mijoz narxni bilmoqchi bo'lib telefon bermasa (no_phone=true; bergan telefoni save_lead orqali o'tadi): lid need ga o'tadi, menejerga u bilan narx bo'yicha gaplashish topshirig'i beriladi (kompaniya menejerlariga navbat bilan) va siz bu mijozga boshqa javob bermaysiz. Keyin u bergan qatorni yuboring; narxni hech qachon o'zingiz aytmang. Menejerga berilgan mijoz qayta berilmaydi."
+  input_schema:
+    type: object
+    properties:
+      need: {type: string, description: "what exactly the customer needs (the problem, for whom, which kind), for the manager"}
+      phone: {type: string, description: "the customer's phone (ask for it first: without one, and none saved before, nothing is handed over)"}
+      customer_name: {type: string, description: "their name if they gave it"}
+      no_phone: {type: boolean, description: "true only when the customer would not give a phone: hand over without it"}
+    required: [need]
+- name: lead_stats
+  description:
+    en: "How many people came to the seller in the last N days, counted (never a name or a phone): customers who wrote for the first time by channel and by where they came from (an Instagram ad and which ad, a post, a story, a link, by themselves), the customers who wrote at all, the leads, orders and handoffs saved (and how many of them came from ads), and each day. For the marketing team; works anywhere."
+    uz: "Oxirgi N kunda sotuvchiga nechta odam kelgani, sanab (ism yoki telefon hech qachon emas): birinchi marta yozgan mijozlar kanal va qayerdan kelgani bo'yicha (Instagram reklamasi va qaysi reklama, post, storis, havola, o'zi), umuman yozgan mijozlar, saqlangan lid, buyurtma va uzatishlar (ulardan nechtasi reklamadan) va har kun. Marketing jamoasi uchun; istalgan joyda ishlaydi."
+  input_schema:
+    type: object
+    properties:
+      days: {type: integer, description: "1–90, default 30 (today and the days before it)"}
+      brand: {type: string, description: "one brand's Instagram account (as META_BRANDS names it) with the Telegram bot; empty = every account"}
+grants:
+  marketing.seller: [save_order, save_lead, handoff_to_manager, note_demand, look_at_post, look_at_picture, crm_stage,
+                     hand_over, not_a_customer, make_designs, design_chosen]
+  marketing.ads: [lead_stats]
+  marketing.analytics: [lead_stats]
+  marketing.head: [lead_stats]
+config:
+  lead_hours: 6                # a lead with the same phone (in a chat: any open one) within these hours is saved once
+  notify: [owner]              # who hears of each new lead through the company's bot: owner, an approved group's chat id,
+                               # a person's Telegram id (who opened the bot)
+  sheet:                       # the leads also as rows of the company's Google Sheet (GOOGLE_SHEETS_KEY in .env, or
+                               # the Google key saved on Connections for spreadsheets):
+    spreadsheet: ""            #   its id, its address or its name (shared with the service account's e-mail, Editor)
+    tab: lidlar                #   the tab the leads go to
+    messages_tab: ""           #   a tab for every message of every channel (customers', the seller's, staff's), copied
+                               #   each minute; empty = not copied
+  handoff_hours: 24            # while a handoff of these hours is still open, the customer's matter is not passed again
+  designs:                     # sign designs (make_designs): four at once, one picture numbered 1–4 (creative: an image
+    enabled: false             #   system, e.g. openai-images); styles: [{en: …, uz: …}] × 4 changes the four looks
+data_policy:
+  copies:
+    en: "customers' conversations with the seller (names, @usernames, what they wrote, phones they gave), its orders, leads, handoffs and demand, in the company's own database; with the sheet's settings, the leads (and with messages_tab every message) also as rows of the company's own Google Sheet"
+    uz: "mijozlarning sotuvchi bilan yozishmalari (ismlar, @akkauntlar, yozganlari, qoldirgan telefonlari), buyurtma, lid, uzatish va talablar — kompaniyaning o'z bazasida; sheet sozlangan bo'lsa, lidlar (messages_tab bilan har bir xabar ham) kompaniyaning o'z Google Sheet'ida qator bo'lib"
+  personal_data: true
+notes:
+  en: "The channels and the pages are the platform's (agentco/apps/seller, docs/seller-desk.md): SELLER_BOT_TOKEN for Telegram, META_APP_SECRET and SELLER_IG_VERIFY_TOKEN with the brands' Instagram accounts for Direct, and an API front that reaches only the seller (agentco front add seller --api --entry marketing.seller --reach marketing.seller)."
+  uz: "Kanallar va sahifalar platformaniki (agentco/apps/seller, docs/seller-desk.md): Telegram uchun SELLER_BOT_TOKEN, Direct uchun META_APP_SECRET va SELLER_IG_VERIFY_TOKEN hamda brendlarning Instagram akkauntlari, va faqat sotuvchiga yetadigan API front (agentco front add seller --api --entry marketing.seller --reach marketing.seller)."

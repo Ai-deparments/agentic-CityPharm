@@ -1,0 +1,36 @@
+# FICTIONAL example company used by tests and demos. Real companies live in their own private repositories.
+company:
+  id: demo-retail
+  name: Demo Kiyim
+  industry_pack: retail-clothing
+  language: uz
+
+departments:
+  moliya:
+    enabled: true
+    agents:
+      hisobchi: off
+      kassir: {copies: [branch-1, branch-2]}
+  savdo:
+    enabled: true
+    agents:
+      store-manager: {copies: [branch-1, branch-2]}
+  marketing: on
+  taminot: on
+  data: on
+  hr: on
+  cx: on
+  bi: on
+
+connectors:
+  pos: {use: billz, mode: mock}
+  stock: {use: billz, mode: mock}
+  bank: {use: bank-statements, mode: off}
+  crm: {use: bitrix24, mode: off}
+  ads: {use: meta-ads, mode: off}
+  social: {use: instagram, mode: off}
+  creative: {use: higgsfield, mode: off}
+  attendance: {use: attendance, mode: off}
+
+people:
+  - {name: Owner, telegram_id: null, owner: true}

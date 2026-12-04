@@ -1,0 +1,38 @@
+id: sheets
+name: Spreadsheets (Excel, CSV, Google Sheets)
+capabilities:
+- pos
+- stock
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+docs: https://developers.google.com/workspace/guides/create-credentials#service-account   # the Google key
+env: []                 # no key for files
+env_optional:           # a Google sheet needs it (gsheets.py); set on Connections → Spreadsheets → Google key
+- GOOGLE_SERVICE_ACCOUNT_JSON
+env_help:
+  GOOGLE_SERVICE_ACCOUNT_JSON:
+    label: {en: "Google key (service account, JSON)", uz: "Google kaliti (service account, JSON)"}
+    where:
+      en: "Google Cloud console → IAM & Admin → Service accounts → create one (no roles needed) → Keys → Add key → Create new key → JSON: a .json file downloads. In APIs & Services → Library, enable the Google Sheets API. Then share each Google sheet with the service account's e-mail as Viewer."
+      uz: "Google Cloud console → IAM & Admin → Service accounts → yangisini yarating (rol shart emas) → Keys → Add key → Create new key → JSON: .json fayl yuklanadi. APIs & Services → Library bo'limida Google Sheets API ni yoqing. So'ng har bir Google jadvalini service account e-pochtasiga Viewer (ko'ruvchi) qilib ulashing."
+    secret: true
+    file: .json
+tools:                  # the pos and stock contracts; create_intake_draft (optional) is not offered: a file is not a system
+- list_branches
+- sales_summary
+- product_search
+- stock_levels
+- slow_movers
+- purchase_documents
+data_policy:
+  copies:
+    en: "Nothing: the company's files in sheets/ and its Google sheets are read when the agents ask (a Google sheet's rows stay in memory for a minute)."
+    uz: "Hech narsa: kompaniyaning sheets/ papkasidagi fayllari va Google jadvallari agentlar so'raganda o'qiladi (Google jadvali qatorlari bir daqiqa xotirada turadi)."
+  personal_data: false
+notes:
+  en: "Comes with the spreadsheets package. Sales answer from the Sales table (with Products and prices for product search), stock from the Stock table (slow movers also need Sales with a quantity; purchase orders need the Purchase orders table). Set them on the monitor: Data → Spreadsheets. A table may also be a Google sheet (source: {google: <address>, range: …}), read through the Sheets API with the service account in GOOGLE_SERVICE_ACCOUNT_JSON, which the sheet is shared with as Viewer."
+  uz: "spreadsheets paketi bilan keladi. Savdo — Savdo jadvalidan (mahsulot qidiruvi uchun Mahsulotlar va narxlar bilan), qoldiq — Qoldiq jadvalidan (kam sotilayotganlar uchun soni bor Savdo ham kerak; xaridlar uchun Xarid buyurtmalari jadvali). Monitoringda sozlanadi: Ma'lumotlar → Jadvallar. Jadval Google jadvali ham bo'lishi mumkin (source: {google: <manzil>, range: …}): u Sheets API orqali GOOGLE_SERVICE_ACCOUNT_JSON dagi service account bilan o'qiladi, jadval shu akkauntga Viewer qilib ulashiladi."

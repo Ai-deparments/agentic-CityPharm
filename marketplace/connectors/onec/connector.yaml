@@ -1,0 +1,47 @@
+id: onec
+name: 1C Buxgalteriya
+capabilities:
+- accounting
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env:
+- ONEC_ODATA_URL
+- ONEC_USER
+- ONEC_PASSWORD
+env_optional:      # only when the default account groups or names do not fit this base
+- ONEC_ACCOUNTS
+tools: [journal_export, profit_and_loss, expenses]   # the accounting contract
+data_policy:
+  copies:
+    en: "nothing — read from 1C when asked: journal entries with their text (which may name counterparties or employees), turnovers, the chart of accounts"
+    uz: "hech narsa — so'ralganda 1C'dan o'qiladi: provodkalar izohi bilan (unda kontragent yoki xodim nomi bo'lishi mumkin), aylanmalar, hisoblar rejasi"
+  personal_data: true
+notes:
+  en: "1C:Enterprise 8.3's standard OData interface (OData v3, HTTP Basic with a 1C user), only reads: every request is a GET (1C's OData can also write and delete; this connector never does). Its $metadata is read first, so the names this base has are used (the register Хозрасчетный, its chart of accounts, the amount Сумма, the virtual tables). Journal entries and expenses from the register's records, profit and loss from its Turnovers table with period-end closing entries left out. Accounts are grouped (revenue, cost of sales, expenses, closing, cash, bank) by the Uzbek NSBU 4-digit chart or the Russian one, guessed from the codes; ONEC_ACCOUNTS changes any group. Built from 1C's public OData docs on 2026-10-13 and tested against a fake 1C; check it with ./bin/agentco check onec --real on the first company's 1C (the names come from its $metadata)."
+  uz: "1C:Enterprise 8.3 standart OData interfeysi (OData v3, 1C foydalanuvchisi bilan HTTP Basic), faqat o'qiydi: har bir so'rov GET (1C OData yozishi va o'chirishi ham mumkin; bu konnektor buni hech qachon qilmaydi). Avval $metadata o'qiladi, shuning uchun shu bazadagi nomlar ishlatiladi (Хозрасчетный registri, uning hisoblar rejasi, Сумма, virtual jadvallar). Provodkalar va xarajatlar registr yozuvlaridan, foyda-zarar uning Turnovers jadvalidan, davr oxiridagi yopish provodkalarisiz. Hisoblar guruhlanadi (tushum, tannarx, xarajatlar, yopish, kassa, bank): O'zbekiston BHMS 4 xonali rejasi yoki Rossiya rejasi bo'yicha, kodlardan aniqlanadi; ONEC_ACCOUNTS istalgan guruhni o'zgartiradi. 1C ning ochiq OData hujjatlaridan 2026-10-13 da yozilgan va soxta 1C da sinovdan o'tgan; birinchi kompaniyaning 1C bazasida ./bin/agentco check onec --real bilan tekshiring (nomlar uning $metadata sidan olinadi)."
+sources:
+- finance-agent/src/integrations/one-c
+- finance-agent/src/modules/transactions/parsers/onec-exchange.ts
+- https://1c-dn.com/library/tutorials/1c_enterprise_developer_guide_8_3_27/   # 17.4 Standard OData interface; appendix: entities via OData (accounting registers, charts of accounts, constants)
+- https://1cfresh.com/articles/data_odata
+- https://master1c8.ru/platforma-1s-predpriyatie-8/rukovodstvo-razrabottchika/glava-17-mehanizm-internet-servisov/7095/
+docs: https://1cfresh.com/articles/data_odata
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  ONEC_ODATA_URL:
+    label: {en: "OData address", uz: "OData manzili"}
+    where: {en: "The published base's standard OData address, e.g. http://server/base/odata/standard.odata (1C admin: publish the base on the web server with «Публиковать стандартный интерфейс OData», then choose the objects in «Настройки стандартного интерфейса OData»)", uz: "Nashr qilingan bazaning standart OData manzili, masalan http://server/base/odata/standard.odata (1C administratori: bazani veb-serverda «Публиковать стандартный интерфейс OData» bilan nashr qiladi va «Настройки стандартного интерфейса OData» da obyektlarni tanlaydi)"}
+    secret: false
+  ONEC_USER:
+    label: {en: "1C user", uz: "1C foydalanuvchisi"}
+    where: {en: "A separate 1C user for the AI with read-only rights", uz: "AI uchun alohida, faqat o'qish huquqli 1C foydalanuvchisi"}
+    secret: false
+  ONEC_PASSWORD:
+    label: {en: "Password", uz: "Parol"}
+    where: {en: "That user's password", uz: "Shu foydalanuvchining paroli"}
+  ONEC_ACCOUNTS:
+    label: {en: "Account groups (optional)", uz: "Hisob guruhlari (ixtiyoriy)"}
+    where: {en: "Leave it empty unless the accountant says the defaults do not fit. JSON with any of: revenue, cost_of_sales, expenses, closing, cash, bank (lists of account codes or their first digits; Uzbek defaults: revenue 90, 93, 95, 9710; cost of sales 91; expenses 94, 96, 9720, 98; closing 99), chart (uz or ru), currency, register, organization (when the base keeps several)", uz: "Buxgalter standart guruhlar to'g'ri kelmaydi demasa, bo'sh qoldiring. JSON, quyidagilardan istalgani: revenue, cost_of_sales, expenses, closing, cash, bank (hisob kodlari yoki ularning boshlang'ich raqamlari ro'yxati; O'zbekiston uchun standart: tushum 90, 93, 95, 9710; tannarx 91; xarajatlar 94, 96, 9720, 98; yopish 99), chart (uz yoki ru), currency, register, organization (bazada bir nechta tashkilot bo'lsa)"}
+    secret: false
+    example: '{"expenses": ["94", "96"], "organization": "Demo MChJ"}'

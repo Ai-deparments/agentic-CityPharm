@@ -1,0 +1,73 @@
+id: seller-guide
+version: 0.1.0
+name: {en: Seller guide, uz: Sotuvchi yo'riqnomasi}
+description:
+  en: >-
+    The company's own rules for its seller agent (Marketing → Seller): products, prices, offers, delivery, payment, answers
+    to objections and what never to say, kept as ordinary files (Word, PDF, Excel, Markdown or text) in the company's
+    seller-guide/ folder. Each file and each heading in it is a section. The seller gets the guide with every question
+    and answers only from it; a new section or a changed rule is a file saved again, used from the next question on,
+    with no code or prompt change.
+  uz: >-
+    Kompaniyaning sotuvchi agenti (Marketing → Sotuvchi) uchun o'z qoidalari: mahsulotlar, narxlar, takliflar, yetkazib
+    berish, to'lov, e'tirozlarga javoblar va hech qachon aytilmaydigan narsalar, kompaniyaning seller-guide/ papkasidagi
+    oddiy fayllarda (Word, PDF, Excel, Markdown yoki matn). Har bir fayl va undagi har bir sarlavha bitta bo'lim.
+    Sotuvchi yo'riqnomani har bir savol bilan oladi va faqat undan javob beradi; yangi bo'lim yoki o'zgargan qoida —
+    faylni qayta saqlash, keyingi savoldan ishlaydi, kod ham, prompt ham o'zgarmaydi.
+category: feature
+core: ">=0.4"
+provider: provider.py
+tools:
+- name: sections
+  description:
+    en: "The seller guide's sections (number, title, file) and when it was last changed. Read one with read."
+    uz: "Sotuvchi yo'riqnomasining bo'limlari (raqami, nomi, fayli) va oxirgi o'zgargan vaqti. Bittasini read bilan o'qing."
+  input_schema:
+    type: object
+    properties: {}
+- name: read
+  description:
+    en: "One section of the seller guide in full (a long one in parts), by its number or title."
+    uz: "Sotuvchi yo'riqnomasining bitta bo'limi to'liq (uzuni qismlarga bo'lingan), raqami yoki nomi bilan."
+  input_schema:
+    type: object
+    properties:
+      section: {type: string, description: "a section number from sections, e.g. 3, or its title"}
+      part: {type: integer, description: "1, 2 … for a long section (default 1)"}
+    required: [section]
+- name: search
+  description:
+    en: "Search the whole seller guide by words (e.g. 'chegirma ulgurji', 'yetkazib berish muddati'): the best passages with their section."
+    uz: "Butun sotuvchi yo'riqnomasidan so'zlar bo'yicha qidirish (masalan 'chegirma ulgurji', 'yetkazib berish muddati'): eng mos parchalar bo'limi bilan."
+  input_schema:
+    type: object
+    properties:
+      query: {type: string}
+      top_k: {type: integer, description: "how many passages, default 3, at most 8"}
+    required: [query]
+grants:
+  marketing.seller: [sections, read, search]
+  # the company's facts (its courses or products, prices, offers, objections) for those who write and sell about them:
+  # read when needed, never sent with their every question (context_agents); 2026-11-24, the copywriter wrote empty ads
+  # because no document of theirs said what the course was
+  marketing.copywriter: [sections, read, search]
+  marketing.ads: [sections, read, search]
+  marketing.smm: [sections, read, search]
+  marketing.head: [sections, read, search]
+config:
+  path: seller-guide           # folder inside the company folder (or an absolute path)
+  context_agents: [marketing.seller]   # who gets the guide with every question; the others read it with search/read
+  max_chars: 30000             # the whole guide goes with every question up to this size; beyond it, the general
+                               # rules (the first file) and the closest sections, the rest by read/search
+  context: full                # rag: every question gets the files outside the brand folders and each brand's list
+                               # file (00…) only, plus the closest sections; the seller reads any other card itself
+  rag_top: 2                   # context: rag — at most this many closest sections with a question
+  rag_chars: 4500              # … within this many characters
+data_policy:
+  copies:
+    en: nothing — the guide's files are read from the company's folder at each question, never copied
+    uz: hech narsa — yo'riqnoma fayllari har bir savolda kompaniya papkasidan o'qiladi, nusxa olinmaydi
+  personal_data: false
+notes:
+  en: "A fictional example guide is in example/ (copy it into the company's seller-guide/ to try the seller). Files are read in name order, so number them (01-…, 02-…); the first file is the general rules, given in full even when the guide is long. Read with agentco/files.py (Word, PDF text layer, Excel, CSV, Markdown, text). docs/seller-guide.md."
+  uz: "Soxta namuna yo'riqnoma example/ papkasida (sotuvchini sinash uchun uni kompaniyaning seller-guide/ papkasiga nusxalang). Fayllar nomi tartibida o'qiladi, shuning uchun raqamlang (01-…, 02-…); birinchi fayl — umumiy qoidalar, yo'riqnoma uzun bo'lsa ham to'liq beriladi. agentco/files.py bilan o'qiladi (Word, PDF matn qatlami, Excel, CSV, Markdown, matn). docs/seller-guide.md."

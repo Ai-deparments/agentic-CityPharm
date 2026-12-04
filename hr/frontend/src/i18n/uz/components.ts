@@ -1,0 +1,68 @@
+// OWNER: Agent 02. Uzbek messages for the components area. Keys: `components.<area>.<item>`. Do not redefine `common.*` keys.
+export const components = {
+  // DataTable
+  "components.table.selectAll": "Bu sahifadagi barcha qatorlarni tanlash",
+  "components.table.selectRow": "Qatorni tanlash",
+  "components.table.emptyTitle": "Koʻrsatish uchun maʼlumot yoʻq",
+  "components.table.emptyDescription": "Joriy filtrlarga mos yozuv topilmadi.",
+  "components.table.rowsPerPage": "Sahifadagi qatorlar soni",
+  // Pagination
+  "components.pagination.label": "Sahifalash",
+  // Dialogs
+  "components.dialog.title": "Muloqot oynasi",
+  "components.dialog.success": "Muvaffaqiyatli",
+  "components.drawer.close": "Panelni yopish",
+  // Upload
+  "components.upload.title": "Fayllarni shu yerga tashlang",
+  "components.upload.subtitle": "Yoki kompyuteringizdan fayl tanlang",
+  "components.upload.drop": "Yuklash uchun qoʻyib yuboring",
+  "components.upload.skipped": "{count} ta fayl oʻtkazib yuborildi ({reason}).",
+  "components.upload.reasonType": "turi notoʻgʻri",
+  "components.upload.reasonTypeOrSize": "turi notoʻgʻri yoki hajmi {max} MB dan katta",
+  "components.upload.removeNamed": "{name} faylini olib tashlash",
+  "components.upload.remove": "Faylni olib tashlash",
+  "components.upload.attachment": "Ilova yuklash",
+  // Rich text editor
+  "components.editor.placeholder": "Shu yerga yozing…",
+  "components.editor.toolbar": "Formatlash",
+  "components.editor.bold": "Qalin",
+  "components.editor.italic": "Kursiv",
+  "components.editor.underline": "Tagi chizilgan",
+  "components.editor.emoji": "Emoji qoʻshish",
+  "components.editor.link": "Havola qoʻshish",
+  "components.editor.linkAddress": "Havola manzili",
+  "components.editor.bulletList": "Belgili roʻyxat",
+  "components.editor.alignLeft": "Chapga tekislash",
+  "components.editor.alignCenter": "Markazga tekislash",
+  "components.editor.alignRight": "Oʻngga tekislash",
+  // Inputs
+  "components.input.search": "Qidirish…",
+  "components.input.showPassword": "Parolni koʻrsatish",
+  "components.input.hidePassword": "Parolni yashirish",
+  "components.date.selectRange": "Sana oraligʻini tanlang",
+  // Display
+  "components.avatar.online": "Onlayn",
+  "components.avatar.offline": "Oflayn",
+  "components.statCard.info": "Batafsil maʼlumot",
+  "components.stepper.step": "{n}-qadam",
+  "components.breadcrumb.label": "Yoʻl koʻrsatkich",
+  "components.sectionNav.label": "Boʻlimlar",
+  "components.helpTip.open": "{what} — tushuntirish",
+  // Charts
+  "components.chart.donut": "Doira diagramma: {items}",
+  "components.chart.line": "Chiziqli diagramma: {items}",
+  "components.chart.bar": "Ustunli diagramma",
+  // Dev showcase (/__kit)
+  "components.showcase.title": "{app} dizayn tizimi",
+  "components.showcase.subtitle": "Primitivlar — @/components/ui · kompozitlar — @/components/shared · hujjatlar — src/components/README.md",
+  "components.showcase.theme": "Mavzu",
+  "components.showcase.sections": "Boʻlimlar",
+  "components.showcase.foundations": "Asoslar",
+  "components.showcase.buttons": "Tugmalar",
+  "components.showcase.forms": "Formalar",
+  "components.showcase.display": "Koʻrsatish",
+  "components.showcase.navigation": "Navigatsiya",
+  "components.showcase.overlays": "Qatlamlar",
+  "components.showcase.data": "Maʼlumotlar",
+  "components.showcase.charts": "Diagrammalar",
+} as const satisfies Record<string, string>;

@@ -1,0 +1,60 @@
+id: instagram
+name: Instagram (Meta Graph API)
+capabilities:
+- social
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- META_SYSTEM_USER_TOKEN
+- META_IG_USER_ID
+env_optional:
+- META_BRANDS                 # several brands: each one's accounts (docs/marketing.md); set on Marketing → Connections → Brands
+- META_APP_SECRET             # the AI seller in Direct: Meta's webhook is checked with the app's secret (docs/seller-desk.md)
+- SELLER_IG_VERIFY_TOKEN      # the AI seller in Direct: the word Meta sends back when the webhook is set
+tools:       # the social contract (marketplace/capabilities)
+- account_stats
+- account_days
+- post_stats
+- stories             # the stories up now (Instagram keeps a story's numbers for its 24 hours; the runtime keeps them after)
+- comments
+- competitor_posts
+- direct_messages
+- publish_post
+- publish_readiness
+- direct_readiness
+- account_check         # the Brands page: each brand's ids and tokens, working and its own (reads only)
+data_policy:
+  copies:
+    en: nothing — statistics and comments are read when asked; comment authors are never passed to the agents
+    uz: hech narsa — statistika va izohlar so'ralganda o'qiladi; izoh mualliflari agentlarga berilmaydi
+  personal_data: true
+notes:
+  en: "Official Meta Graph API only (default v25.0, META_API_VERSION). The company's own Business Manager issues a system-user token with instagram_basic, instagram_manage_insights, instagram_manage_comments, instagram_content_publish, pages_show_list and pages_read_engagement. Built from Imir's live scripts (a client)."
+  uz: "Faqat rasmiy Meta Graph API (standart v25.0, META_API_VERSION). Kompaniyaning o'z Business Manager'i instagram_basic, instagram_manage_insights, instagram_manage_comments, instagram_content_publish, pages_show_list va pages_read_engagement ruxsatli system-user token beradi. Imir'ning jonli skriptlaridan (a client) yasalgan."
+sources:
+- marketing-agent/meta_agent
+docs: https://developers.facebook.com/docs/instagram-platform
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  META_SYSTEM_USER_TOKEN:
+    label: {en: "System user token", uz: "Tizim foydalanuvchisi tokeni"}
+    where: {en: "Meta Business settings → Users → System users → Generate token (with the Instagram permissions)", uz: "Meta Business sozlamalari → Users → System users → Generate token (Instagram ruxsatlari bilan)"}
+  META_IG_USER_ID:
+    label: {en: "Instagram account ID", uz: "Instagram akkaunt ID"}
+    where: {en: "Meta Business settings → Accounts → Instagram accounts → the account's ID", uz: "Meta Business sozlamalari → Accounts → Instagram accounts → akkaunt ID"}
+    secret: false
+    example: "17841400000000000"
+  META_BRANDS:
+    label: {en: "Brands (several accounts)", uz: "Brendlar (bir nechta akkaunt)"}
+    where: {en: "Only for a company with several brands: JSON naming each brand's Instagram account, Page and ad account, and the .env key of its own token (docs/marketing.md → Several brands)", uz: "Faqat bir nechta brendi bor kompaniya uchun: har brendning Instagram akkaunti, sahifasi va reklama kabineti hamda o'z tokeni turgan .env kaliti nomi yozilgan JSON (docs/marketing.md → Bir nechta brend)"}
+    secret: false
+    example: '{"brand1": {"name": "Brand 1", "ig_user_id": "1784…", "ig_token": "IG_TOKEN_BRAND1", "page_id": "…", "ad_account_id": "…"}}'
+  META_APP_SECRET:
+    label: {en: "Meta app secret (AI seller in Direct)", uz: "Meta ilova siri (Direct'dagi AI sotuvchi)"}
+    where: {en: "developers.facebook.com → your app → App settings → Basic → App secret. Only for the AI seller answering Instagram Direct", uz: "developers.facebook.com → ilovangiz → App settings → Basic → App secret. Faqat Instagram Direct'da javob beradigan AI sotuvchi uchun"}
+  SELLER_IG_VERIFY_TOKEN:
+    label: {en: "Webhook verify word (AI seller in Direct)", uz: "Webhook tasdiq so'zi (Direct'dagi AI sotuvchi)"}
+    where: {en: "Any word you make up: the same one goes into developers.facebook.com → your app → Webhooks → Instagram → Verify token", uz: "O'zingiz o'ylab topgan istalgan so'z: aynan shu so'z developers.facebook.com → ilovangiz → Webhooks → Instagram → Verify token ga yoziladi"}

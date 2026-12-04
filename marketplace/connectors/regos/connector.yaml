@@ -1,0 +1,21 @@
+id: regos
+name: REGOS (retail ERP and POS)
+capabilities: [pos, stock]
+transport: python
+entry: tools.py
+modes: [mock]                  # real once its _real_* calls are written and `./bin/agentco check regos --real` passes
+status: mock-only
+env:
+- REGOS_INTEGRATION_KEY
+tools: [list_branches, sales_summary, product_search, stock_levels, slow_movers, purchase_documents]   # the pos and stock contracts; optional: product_sales, customer_purchases, create_intake_draft
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: true
+notes:
+  en: "REGOS API: receipts, sales per item and payment type, cash shifts, stock per warehouse, customers. Local integrations need the client's Plus or Pro plan. 2 requests a second, report periods up to one month. Real calls: next batch."
+  uz: "REGOS API: cheklar, mahsulot va to'lov turi bo'yicha savdo, kassa smenalari, ombor qoldig'i, mijozlar. Lokal integratsiya mijozning Plus yoki Pro tarifida. Soniyasiga 2 so'rov, hisobot davri bir oygacha. Haqiqiy chaqiruvlar: keyingi bosqich."
+docs: https://docs.regos.uz/en/api
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  REGOS_INTEGRATION_KEY:
+    label: {en: "Integration key", uz: "Integratsiya kaliti"}
+    where: {en: "REGOS.Online → Integrations → Local integrations → your integration: the key inside its API address …/gateway/out/{key}/v1", uz: "REGOS.Online → Integratsiyalar → Lokal integratsiyalar → integratsiyangiz: API manzilidagi kalit …/gateway/out/{kalit}/v1"}

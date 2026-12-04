@@ -1,0 +1,122 @@
+/* «Rekruter jonli»: the cabinet's own tokens (styles/globals.css), flat colours, no gradient and no glow. Every motion
+   is inside `prefers-reduced-motion: no-preference`: with less motion the states still change, nothing moves. */
+
+.lv-svg { display: block; width: 100%; height: auto; font-family: var(--font-sans); user-select: none; }
+
+/* the stages */
+.lv-zone-bg { fill: var(--color-subtle); stroke: var(--color-line); stroke-width: 1; }
+.lv-zone-title { fill: var(--color-ink); font-size: 13px; font-weight: 700; }
+.lv-zone-count { fill: var(--color-ink-2); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lv-zone-empty { fill: var(--color-ink-3); font-size: 12px; }
+.lv-zone--talk .lv-zone-dot { fill: var(--color-brand); }
+.lv-zone--waiting .lv-zone-dot { fill: var(--color-warn); }
+.lv-zone--hr .lv-zone-dot { fill: var(--color-info); }
+.lv-zone--invited .lv-zone-dot { fill: var(--color-violet); }
+
+/* the lines from Rauf */
+.lv-line { fill: none; stroke: var(--color-line-strong); stroke-width: 1; }
+.lv-line--quiet { stroke: var(--color-line); stroke-dasharray: 3 4; }
+.lv-line--active { stroke: var(--color-brand); stroke-width: 1.5; opacity: 0.7; }
+.lv-line--current { stroke: var(--color-brand); stroke-width: 2.25; opacity: 1; }
+.lv-line--hr { stroke: var(--color-line-strong); }
+.lv-line--hr.lv-line--current { stroke: var(--color-info); stroke-width: 2.25; }
+
+/* a candidate */
+.lv-card { cursor: pointer; outline: none; transition: opacity var(--duration-slow) var(--ease-out); }
+.lv-card-bg { fill: var(--color-surface); stroke: var(--color-line); stroke-width: 1; transition: stroke var(--duration-base); }
+.lv-card:hover .lv-card-bg { stroke: var(--color-line-strong); }
+.lv-card:focus-visible .lv-card-bg { stroke: var(--color-brand); stroke-width: 2; }
+.lv-card--selected .lv-card-bg { stroke: var(--color-ink); stroke-width: 1.5; }
+.lv-card--active .lv-card-bg, .lv-card--current .lv-card-bg { stroke: var(--color-brand); }
+.lv-card--current .lv-card-bg { stroke-width: 2; }
+.lv-card-avatar { fill: var(--color-brand-soft); }
+.lv-card-initials { fill: var(--color-brand); font-size: 10px; font-weight: 700; }
+.lv-card-name { fill: var(--color-ink); font-size: 12.5px; font-weight: 700; }
+.lv-card-job { fill: var(--color-ink-2); font-size: 11px; }
+.lv-card-progress { fill: var(--color-ink); font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lv-card--quiet { opacity: 0.55; }
+.lv-card--quiet .lv-card-avatar { fill: var(--color-disabled); }
+.lv-card--quiet .lv-card-initials { fill: var(--color-ink-3); }
+
+/* HR and Google Meet */
+.lv-side rect { fill: var(--color-surface); stroke: var(--color-line-strong); stroke-width: 1; }
+.lv-side-title { fill: var(--color-info); font-size: 15px; font-weight: 800; }
+.lv-side-sub { fill: var(--color-ink-2); font-size: 11px; font-weight: 600; }
+.lv-side--current rect { stroke: var(--color-info); stroke-width: 2; }
+.lv-meet-cam { fill: var(--color-brand); }
+
+/* what Rauf does, in words */
+.lv-bubble rect, .lv-bubble path { fill: var(--color-surface); stroke: var(--color-line-strong); stroke-width: 1; }
+.lv-bubble path { stroke-linejoin: round; }
+.lv-bubble text { fill: var(--color-ink); font-size: 13px; font-weight: 600; }
+.lv-bubble--working rect, .lv-bubble--working path { stroke: var(--color-brand); }
+.lv-agent-name { fill: var(--color-ink); font-size: 14px; font-weight: 800; }
+.lv-agent-role { fill: var(--color-ink-2); font-size: 11px; font-weight: 600; }
+
+/* an envelope on its way */
+.lv-envelope rect { fill: var(--color-surface); stroke: var(--color-ink); stroke-width: 1.25; }
+.lv-envelope path { fill: none; stroke: var(--color-ink); stroke-width: 1.25; stroke-linejoin: round; }
+
+/* Rauf himself */
+.rauf-floor { fill: var(--color-line); }
+.rauf-shirt { fill: var(--color-brand); }
+.rauf-collar { fill: var(--color-surface); }
+.rauf-skin { fill: #eec39d; }
+.rauf-hair { fill: #2a2f3b; }
+.rauf-eye { fill: #1d2230; }
+.rauf-brow { fill: none; stroke: #2a2f3b; stroke-width: 1.6; stroke-linecap: round; }
+.rauf-mouth { fill: none; stroke: #9a5b45; stroke-width: 1.6; stroke-linecap: round; }
+.rauf-laptop { fill: #c9ced8; stroke: #b3b9c5; }
+.rauf-laptop-base { fill: #aab1bd; }
+.rauf-laptop-mark { fill: var(--color-surface); opacity: 0.8; }
+[data-theme="dark"] .rauf-laptop { fill: #3a4458; stroke: #4a556b; }
+[data-theme="dark"] .rauf-laptop-base { fill: #4a556b; }
+.rauf-lids { transform-box: fill-box; transform-origin: top; transform: scaleY(0); }
+.rauf-eyes, .rauf-hand { transform-box: fill-box; }
+.rauf-think circle { fill: var(--color-ink-3); }
+.rauf-think, .rauf-sheet { opacity: 0; transition: opacity var(--duration-base) var(--ease-out); }
+.rauf--think .rauf-think, .rauf--grading .rauf-sheet { opacity: 1; }
+.rauf-sheet rect { fill: var(--color-surface); stroke: var(--color-line-strong); }
+.rauf-sheet path { fill: none; stroke: var(--color-brand); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rauf-sheet .rauf-sheet-line { stroke: var(--color-line-strong); }
+.rauf--think .rauf-eyes { transform: translate(2px, -2px); }
+.rauf--reading .rauf-eyes { transform: translateY(1.5px); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rauf-lids { animation: rauf-blink 5.2s infinite; }
+  .rauf--typing .rauf-hand--l { animation: rauf-tap 0.36s ease-in-out infinite; }
+  .rauf--typing .rauf-hand--r { animation: rauf-tap 0.36s ease-in-out 0.18s infinite; }
+  .rauf--reading .rauf-eyes { animation: rauf-read 1.8s ease-in-out infinite; }
+  .rauf--think .rauf-think circle { animation: rauf-dot 1.4s ease-in-out infinite; }
+  .rauf--think .rauf-think circle:nth-child(2) { animation-delay: 0.2s; }
+  .rauf--think .rauf-think circle:nth-child(3) { animation-delay: 0.4s; }
+  .rauf--grading .rauf-sheet path:not(.rauf-sheet-line) { stroke-dasharray: 60; animation: rauf-tick 1.6s var(--ease-out) infinite; }
+  .rauf-eyes { transition: transform var(--duration-slow) var(--ease-out); }
+  .lv-line { transition: stroke var(--duration-slow), stroke-width var(--duration-slow), opacity var(--duration-slow); }
+}
+
+@keyframes rauf-blink { 0%, 94%, 100% { transform: scaleY(0); } 96.5% { transform: scaleY(1); } }
+@keyframes rauf-tap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes rauf-read { 0%, 100% { transform: translate(-2px, 1.5px); } 50% { transform: translate(2px, 1.5px); } }
+@keyframes rauf-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes rauf-tick { 0% { stroke-dashoffset: 60; } 60%, 100% { stroke-dashoffset: 0; } }
+
+/* a computer: the picture is drawn at its real width (layout.ts), so these are real sizes, never under 13 px */
+.lv-svg--wide .lv-zone-title { font-size: 16px; }
+.lv-svg--wide .lv-zone-count { font-size: 14px; }
+.lv-svg--wide .lv-zone-empty { font-size: 14px; }
+.lv-svg--wide .lv-card-name { font-size: 14px; }
+.lv-svg--wide .lv-card-job { font-size: 13px; }
+.lv-svg--wide .lv-card-progress { font-size: 14px; }
+.lv-svg--wide .lv-card-initials { font-size: 12px; }
+.lv-svg--wide .lv-bubble text { font-size: 15px; }
+.lv-svg--wide .lv-agent-name { font-size: 18px; }
+.lv-svg--wide .lv-agent-role { font-size: 13px; }
+.lv-svg--wide .lv-side-title { font-size: 20px; }
+.lv-svg--wide .lv-side-sub { font-size: 13px; }
+
+/* the page around the picture */
+.lv-status { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--color-ink-2); }
+.lv-status-dot { width: 8px; height: 8px; border-radius: 999px; background: var(--color-ink-3); }
+.lv-status--live .lv-status-dot { background: var(--color-brand); }
+.lv-status--offline .lv-status-dot { background: var(--color-warn); }

@@ -1,0 +1,17 @@
+id: sifat
+number: 17
+name:
+  en: Quality and inspections
+  uz: Sifat va inspeksiya
+description:
+  en: Checklists, inspections with photos, defects with deadlines, PDF acts. The same engine checks store standards, kitchen hygiene or a solar
+    site.
+  uz: Cheklistlar, foto bilan tekshiruvlar, muddatli kamchiliklar, PDF dalolatnomalar. Bir xil mexanizm do'kon standartini, oshxona gigiyenasini
+    yoki quyosh obyektini tekshiradi.
+color: '#0E7C86'
+category: department
+readiness: adapt
+sources:
+- field-service/lib/oqim.ts
+- field-service/lib/checklist.ts
+- field-service/lib/bot-vositalar.ts

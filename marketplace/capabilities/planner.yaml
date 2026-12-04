@@ -1,0 +1,171 @@
+id: planner
+name:
+  en: Content planner
+  uz: Kontent-reja (rejalashtiruvchi)
+description:
+  en: >-
+    The company's posting calendar in its social media planner (Metricool, and others later): the networks connected
+    there, the posts scheduled ahead, the best hours to post on each network, and a post scheduled for a day and an hour
+    on one or several networks at once. A person approves the exact post and time first; the planner then publishes it
+    by itself at that time.
+  uz: >-
+    Kompaniyaning ijtimoiy tarmoqlar rejalashtiruvchisidagi joylash kalendari (Metricool, keyinroq boshqalar): u yerda
+    ulangan tarmoqlar, oldindan rejalashtirilgan postlar, har bir tarmoqda joylash uchun eng yaxshi soatlar va bir yoki
+    bir nechta tarmoqqa bir vaqtda, kun va soatga rejalashtiriladigan post. Avval odam aynan shu post va vaqtni
+    tasdiqlaydi; keyin rejalashtiruvchi uni o'sha vaqtda o'zi joylaydi.
+tools:
+- name: channels
+  description:
+    en: "The networks connected in the planner (Instagram, Facebook, TikTok, YouTube, LinkedIn, X…) with each account's name, and the time zone posts are planned in."
+    uz: "Rejalashtiruvchida ulangan tarmoqlar (Instagram, Facebook, TikTok, YouTube, LinkedIn, X…), har birining akkaunt nomi va postlar rejalashtiriladigan vaqt mintaqasi."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's account when the company has several (its key, name or Instagram username); empty = the only one"}
+  returns:
+    type: object
+    required: [brand, channels]
+    properties:
+      brand: {type: string}
+      timezone: {type: [string, "null"]}
+      channels:
+        type: array
+        items:
+          type: object
+          required: [network]
+          properties:
+            network: {type: string}
+            account: {type: [string, "null"]}
+  sample: {}
+  demo:
+    brand: Demo Brand
+    timezone: Asia/Tashkent
+    channels:
+    - {network: instagram, account: "@demo_brand"}
+    - {network: facebook, account: Demo Brand}
+    - {network: tiktok, account: "@demo_brand"}
+- name: best_times
+  description:
+    en: "The best hours to post on one network over the next days (the company's time), from when the brand's own audience is most active: the top hours first, a higher score is better."
+    uz: "Bitta tarmoqda keyingi kunlarda joylash uchun eng yaxshi soatlar (kompaniya vaqti), brendning o'z auditoriyasi eng faol bo'lgan paytga qarab: eng yaxshilari birinchi, ball qancha yuqori bo'lsa shuncha yaxshi."
+  input_schema:
+    type: object
+    properties:
+      network: {type: string, description: "instagram, facebook, tiktok, youtube, linkedin or x"}
+      days: {type: integer, description: "1–7 days from today, default 7"}
+      brand: {type: string, description: "which brand's account when the company has several (its key, name or Instagram username); empty = the only one"}
+    required: [network]
+  returns:
+    type: object
+    required: [network, best]
+    properties:
+      network: {type: string}
+      timezone: {type: [string, "null"]}
+      best:
+        type: array
+        items:
+          type: object
+          required: [day, hour, score]
+          properties:
+            day: {type: string, description: YYYY-MM-DD}
+            weekday: {type: string}
+            hour: {type: string, description: "HH:00, the company's time"}
+            score: {type: number}
+      by_weekday: {type: object}
+  sample: {network: instagram}
+  demo:
+    network: instagram
+    timezone: Asia/Tashkent
+    best:
+    - {day: "2026-10-30", weekday: Thursday, hour: "19:00", score: 96}
+    - {day: "2026-11-01", weekday: Saturday, hour: "12:00", score: 88}
+    - {day: "2026-10-31", weekday: Friday, hour: "20:00", score: 85}
+    by_weekday: {Thursday: "19:00", Friday: "20:00", Saturday: "12:00"}
+- name: scheduled_posts
+  description:
+    en: "Posts scheduled ahead and not published yet, over the next N days: when (the company's time), on which networks, the text, how many media files, and whether it is only a draft; a system that keeps them also lists the ones published in the last 24 hours, with their link (status published: an ad can be made from it)."
+    uz: "Oldindan rejalashtirilgan, hali joylanmagan postlar, keyingi N kun ichida: qachon (kompaniya vaqti), qaysi tarmoqlarda, matni, nechta media fayli va faqat qoralamami; ularni saqlaydigan tizim oxirgi 24 soatda joylanganlarini ham havolasi bilan beradi (status published: undan reklama qilsa bo'ladi)."
+  input_schema:
+    type: object
+    properties:
+      days: {type: integer, description: "1–60, default 14"}
+      network: {type: string, description: "only this network (optional)"}
+      brand: {type: string, description: "which brand's account when the company has several (its key, name or Instagram username); empty = the only one"}
+  returns:
+    type: object
+    required: [count, posts]
+    properties:
+      days: {type: integer}
+      count: {type: integer}
+      posts:
+        type: array
+        items:
+          type: object
+          required: [id, date, networks]
+          properties:
+            id: {type: string}
+            date: {type: string, description: "YYYY-MM-DD HH:MM, the company's time"}
+            networks: {type: array, items: {type: string}}
+            kind: {type: [string, "null"]}
+            text: {type: [string, "null"]}
+            media: {type: [integer, "null"]}
+            draft: {type: [boolean, "null"]}
+            link: {type: [string, "null"], description: "the published post's link (status published)"}
+            status: {type: string, enum: [scheduled, published], description: "published: went out in the last 24 hours"}
+  sample: {days: 14}
+  demo:
+    days: 14
+    count: 2
+    posts:
+    - {id: demo-plan-1, date: "2026-10-30 19:00", networks: [instagram, facebook], kind: reel, text: "Oshxonamiz ichidan 👀", media: 1, draft: false, link: null}
+    - {id: demo-plan-2, date: "2026-11-01 12:00", networks: [instagram], kind: post, text: "Dam olish kunlari rejangiz qanday?", media: 3, draft: false, link: null}
+- name: schedule_post
+  description:
+    en: "Schedule one post for a day and hour (the company's time) on one or several connected networks; the planner publishes it by itself then. Media are public https links: Instagram, TikTok and YouTube need one, a reel needs a video, YouTube a title. Set ai_generated when the picture or video was made with AI. A person approves the exact post and time first."
+    uz: "Bitta postni kun va soatga (kompaniya vaqti) bir yoki bir nechta ulangan tarmoqqa rejalashtirish; o'sha paytda rejalashtiruvchi o'zi joylaydi. Media — ochiq https havolalar: Instagram, TikTok va YouTube'ga kerak, reelsga video, YouTube'ga sarlavha. Rasm yoki video AI bilan yasalgan bo'lsa ai_generated ni belgila. Avval odam aynan shu post va vaqtni tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      networks: {type: array, items: {type: string}, description: "e.g. [instagram, facebook]: only networks from channels"}
+      brand: {type: string, description: "which brand's account when the company has several (its key, name or Instagram username); empty = the only one"}
+      date: {type: string, description: "YYYY-MM-DD HH:MM in the company's time, in the future"}
+      text: {type: string, description: "the caption or the post's text"}
+      media_urls: {type: array, items: {type: string}, description: "public https links to images or videos, in order (several images = a carousel); or a media code the company's content bot gave (V-0412); or a video sent in the chat, by its file name (kept in the company's videos/ folder)"}
+      kind: {type: string, enum: [post, reel, story], description: "default post; on YouTube a reel is a Short"}
+      title: {type: string, description: "the video's title on YouTube (required there)"}
+      first_comment: {type: string, description: "a first comment under the post (optional)"}
+      ai_generated: {type: boolean, description: "the picture or video was made with AI: the networks label it"}
+      draft: {type: boolean, description: "only save it in the planner as a draft, publish nothing"}
+    required: [networks, date]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      date: {type: [string, "null"]}
+      networks: {type: array, items: {type: string}}
+      link: {type: [string, "null"], description: the post in the planner}
+  demo: {ok: true, id: demo-plan-3, date: "2026-10-31 19:00", networks: [instagram, facebook], link: null}
+- name: cancel_post
+  optional: true
+  description:
+    en: "Remove a scheduled post (its id from scheduled_posts) before it is published. A person approves it first."
+    uz: "Rejalashtirilgan postni (ID si scheduled_posts dan) joylanishidan oldin olib tashlash. Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      id: {type: string, description: the post's id from scheduled_posts}
+      brand: {type: string, description: "which brand's account when the company has several (its key, name or Instagram username); empty = the only one"}
+    required: [id]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+  demo: {ok: true, id: demo-plan-1}

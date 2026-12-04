@@ -1,0 +1,15 @@
+id: texnologiya
+number: 11
+name:
+  en: Technology AI
+  uz: Texnologiya AI
+description: ''
+color: '#6259C9'
+category: ai-service
+always_on: false
+default_enabled: false
+readiness: build
+director: null
+sources:
+- coordination-app/frontend/scripts/agents-snapshot.mjs
+- internal/agents/remont

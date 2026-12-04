@@ -1,0 +1,73 @@
+id: meta-ads
+name: Meta ads (Instagram and Facebook)
+capabilities:
+- ads
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- META_SYSTEM_USER_TOKEN
+- META_AD_ACCOUNT_ID
+- META_PAGE_ID
+- META_IG_USER_ID
+env_optional:
+- META_BRANDS                 # several brands: each one's accounts (docs/marketing.md)
+- META_LEADFORM_PRIVACY_URL   # the privacy page a lead form links to (without it a lead form is made as Direct messages)
+- META_ADS_TOKEN              # a second token for ad accounts the system user cannot reach; each brand chooses it (Brands)
+tools:        # the ads contract (marketplace/capabilities)
+- ad_account
+- campaign_stats
+- find_targeting
+- create_campaign
+- ads_report
+- ad_comments        # the comments under the ads themselves (their Instagram posts), authors left out
+- readiness
+- launch_check       # «can you launch this?» answered by a test, nothing made (validate_only)
+- activate_campaign
+- pause_campaign
+- set_daily_budget
+- form_leads         # read by the runtime for the seller desk's Leads, given to no agent
+- ad_links           # the ads' links for the Leads → Ads sheet, read by the runtime, given to no agent
+data_policy:
+  copies:
+    en: nothing — campaign numbers are read when asked
+    uz: hech narsa — kampaniya ko'rsatkichlari so'ralganda o'qiladi
+notes:
+  en: "Official Meta Marketing API (default v25.0). Safety in code: new campaigns PAUSED with an end date (ADS_MAX_DAYS, default 90) unless no_end is asked for; no daily budget above ADS_MAX_DAILY_BUDGET (default 50, account currency); nothing created or switched on while the account cannot pay; every change is approved by a person first. Built from Imir's live scripts (a client); ads_report and the campaign goals (Direct messages, profile visits, a lead form, a file as a dark ad, a radius around the shop) from the owner's marketolog team."
+  uz: "Rasmiy Meta Marketing API (standart v25.0). Xavfsizlik kodda: yangi kampaniyalar PAUSED va tugash sanasi bilan (ADS_MAX_DAYS, standart 90), no_end so'ralmasa; ADS_MAX_DAILY_BUDGET dan (standart 50, kabinet valyutasida) yuqori kunlik byudjet yo'q; kabinet to'lay olmasa hech narsa yaratilmaydi va yoqilmaydi; har bir o'zgarishni avval odam tasdiqlaydi. Imir'ning jonli skriptlaridan (a client) yasalgan; ads_report va kampaniya maqsadlari (Direct'ga xabar, profilga tashrif, lid formasi, fayldan reklama, do'kon atrofidagi radius) egasining marketolog jamoasidan."
+sources:
+- marketing-agent/meta_agent
+docs: https://developers.facebook.com/docs/marketing-apis
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  META_ADS_TOKEN:
+    label: {en: "Second ads token (optional)", uz: "Ikkinchi reklama tokeni (ixtiyoriy)"}
+    where: {en: "Only when some brands' ad accounts are not reachable with the system user token: another Meta token with ads_management and ads_read (a person's long-lived token, or another system user's). Each brand that needs it chooses it on Marketing → Connections → Brands, as its ads token.", uz: "Faqat ba'zi brendlarning reklama kabinetlariga tizim foydalanuvchisi tokeni bilan kirib bo'lmasa: ads_management va ads_read ruxsatli boshqa Meta tokeni (odamning uzoq muddatli tokeni yoki boshqa tizim foydalanuvchisiniki). Uni kerak bo'lgan har bir brend Marketing → Ulanishlar → Brendlar'da reklama tokeni sifatida tanlaydi."}
+  META_SYSTEM_USER_TOKEN:
+    label: {en: "System user token", uz: "Tizim foydalanuvchisi tokeni"}
+    where: {en: "Meta Business settings → Users → System users → Generate token (ads_management, ads_read …)", uz: "Meta Business sozlamalari → Users → System users → Generate token (ads_management, ads_read …)"}
+  META_AD_ACCOUNT_ID:
+    label: {en: "Ad account ID", uz: "Reklama akkaunti ID"}
+    where: {en: "Meta Business settings → Accounts → Ad accounts", uz: "Meta Business sozlamalari → Accounts → Ad accounts"}
+    secret: false
+    example: "act_1234567890"
+  META_PAGE_ID:
+    label: {en: "Facebook Page ID", uz: "Facebook sahifa ID"}
+    where: {en: "Meta Business settings → Accounts → Pages", uz: "Meta Business sozlamalari → Accounts → Pages"}
+    secret: false
+  META_IG_USER_ID:
+    label: {en: "Instagram account ID", uz: "Instagram akkaunt ID"}
+    where: {en: "Meta Business settings → Accounts → Instagram accounts", uz: "Meta Business sozlamalari → Accounts → Instagram accounts"}
+    secret: false
+  META_BRANDS:
+    label: {en: "Brands (several accounts)", uz: "Brendlar (bir nechta akkaunt)"}
+    where: {en: "Only for a company with several brands: JSON naming each brand's Instagram account, Page and ad account, and the .env key of its own token (docs/marketing.md → Several brands)", uz: "Faqat bir nechta brendi bor kompaniya uchun: har brendning Instagram akkaunti, sahifasi va reklama kabineti hamda o'z tokeni turgan .env kaliti nomi yozilgan JSON (docs/marketing.md → Bir nechta brend)"}
+    secret: false
+    example: '{"brand1": {"name": "Brand 1", "ig_user_id": "1784…", "ig_token": "IG_TOKEN_BRAND1", "page_id": "…", "ad_account_id": "…"}}'
+  META_LEADFORM_PRIVACY_URL:
+    label: {en: "Privacy page for lead forms", uz: "Lid formasi uchun maxfiylik sahifasi"}
+    where: {en: "The company's privacy policy page (https://…): Meta shows it on every lead form. Without it a lead form campaign is made with the Direct messages goal.", uz: "Kompaniyaning maxfiylik siyosati sahifasi (https://…): Meta uni har bir lid formasida ko'rsatadi. Usiz lid formasi kampaniyasi Direct'ga xabar maqsadida tayyorlanadi."}
+    secret: false
+    example: "https://example.uz/privacy"

@@ -1,0 +1,14 @@
+id: hr-timeoff
+name: HR module — time off (the platform's own)
+capabilities: [timeoff]
+transport: python
+entry: tools.py
+modes: [mock, real]     # demo data until the owner turns it to real on the Connections page (no key: the HR tables are the company's own, so real needs no secret). It stays mock by default like every department connector — only the platform core `registry` is real by default (schema.ConnectorDef.default_mode).
+status: ready
+env: []                 # no key: the HR module's tables are in the company's own database
+tools: [who_is_off, pending_leave_requests_count, leave_balance_summary, holidays]   # the timeoff contract
+data_policy:
+  copies:
+    en: "Nothing: it reads the HR module's leave requests, balances and holidays in the company's own database (hrapp/apps/hr/agents/data.py). Agents get anonymized totals only: how many people are away (per department and per day, never fewer than 3 people in a row), counts of waiting requests per leave type, balances as totals and the holidays — never a name or an id, one person's dates or balance, the kind of leave of a person, a reason, a note, an account or a phone."
+    uz: "Hech narsa: kompaniyaning o'z bazasidagi HR moduli ta'til so'rovlari, qoldiqlari va bayramlarini o'qiydi (hrapp/apps/hr/agents/data.py). Agentlar faqat shaxssizlantirilgan jami raqamlarni oladi: nechta odam yo'q (bo'lim va kun bo'yicha, bir qatorda hech qachon 3 kishidan kam emas), tur bo'yicha kutayotgan so'rovlar soni, qoldiqlar jami va bayramlar — hech qachon ism yoki ID, bir kishining sanalari yoki qoldig'i, kishining ta'til turi, sabab, izoh, akkaunt yoki telefon emas."
+  personal_data: false

@@ -1,0 +1,66 @@
+id: youtube
+name: YouTube (the company's own channel)
+capabilities:
+- video_channel
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready     # built from the official YouTube Data API v3 reference and checked against a fake of it
+env:
+- YOUTUBE_CLIENT_ID
+- YOUTUBE_CLIENT_SECRET
+- YOUTUBE_REFRESH_TOKEN
+env_optional:
+- YOUTUBE_CATEGORY
+tools:        # the video_channel contract (marketplace/capabilities)
+- channel
+- videos
+- playlists
+- check_shorts
+- upload_video
+- create_playlist
+- add_to_playlist
+- set_privacy
+- set_playlist_privacy
+- delete_video
+- delete_playlist
+- remove_from_playlist
+data_policy:
+  copies:
+    en: nothing — the channel, its videos and playlists are read from YouTube when asked; a video is sent to YouTube from the company's own folder and never kept by us
+    uz: hech narsa — kanal, uning videolari va pleylistlari so'ralganda YouTube'dan o'qiladi; video kompaniyaning o'z papkasidan YouTube'ga yuboriladi va bizda saqlanmaydi
+  personal_data: false
+notes:
+  en: "The company's own YouTube channel through Google's official YouTube Data API v3, signed in once as the channel's owner (OAuth 2.0: a client of the company's Google Cloud project and a refresh token given with the scope https://www.googleapis.com/auth/youtube). The channel, its latest videos and playlists; uploading a video or a Shorts (vertical or square, up to 3 minutes) from a file sent in a chat, a finished studio video or a link, public, unlisted or private, now or at a set time, into a playlist; a new playlist; a video added to a playlist or taken out of it; a video or a playlist made public, unlisted or private; a video or a playlist deleted when a person asks (only the channel's own; a deleted video cannot be brought back). Every change is approved by a person first, exactly as it will be made. YouTube allows 100 uploads a day per project. The Google project must be published (In production): a project still in Testing gives refresh tokens that stop after 7 days. How to connect: docs/youtube.md."
+  uz: "Kompaniyaning o'z YouTube kanali, Google'ning rasmiy YouTube Data API v3 orqali, kanal egasi sifatida bir marta kirilgan (OAuth 2.0: kompaniya Google Cloud loyihasining client'i va https://www.googleapis.com/auth/youtube ruxsati bilan berilgan refresh token). Kanal, oxirgi videolari va pleylistlari; chatda yuborilgan fayldan, studiyaning tayyor videosidan yoki havoladan video yoki Shorts (vertikal yoki kvadrat, 3 daqiqagacha) yuklash, public, unlisted yoki private, hozir yoki belgilangan vaqtda, pleylistga; yangi pleylist; videoni pleylistga qo'shish yoki undan chiqarish; video yoki pleylistni public, unlisted yoki private qilish; odam so'raganda video yoki pleylistni o'chirish (faqat kanalning o'zinikini; o'chirilgan video qaytmaydi). Har bir o'zgarishni avval odam aynan qanday bo'lishini ko'rib tasdiqlaydi. YouTube bir loyihaga kuniga 100 ta yuklashga ruxsat beradi. Google loyihasi e'lon qilingan (In production) bo'lishi kerak: Testing'dagi loyiha refresh token'ni 7 kunga beradi. Qanday ulanadi: docs/youtube.md."
+sources:
+- https://developers.google.com/youtube/v3/docs/videos/insert
+- https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol
+- https://developers.google.com/youtube/v3/docs/videos/update
+- https://developers.google.com/youtube/v3/docs/playlists/insert
+- https://developers.google.com/youtube/v3/docs/playlists/update
+- https://developers.google.com/youtube/v3/docs/playlistItems/insert
+- https://developers.google.com/youtube/v3/revision_history
+docs: https://developers.google.com/youtube/v3/docs
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  YOUTUBE_CLIENT_ID:
+    label: {en: "OAuth client ID", uz: "OAuth client ID"}
+    where: {en: "Google Cloud console → Google Auth Platform → Clients: the client's ID (…apps.googleusercontent.com)", uz: "Google Cloud console → Google Auth Platform → Clients: client ID si (…apps.googleusercontent.com)"}
+    secret: false
+    example: "123456789012-abc123def456.apps.googleusercontent.com"
+  YOUTUBE_CLIENT_SECRET:
+    label: {en: "OAuth client secret", uz: "OAuth client secret"}
+    where: {en: "Google Cloud console → Google Auth Platform → Clients → the client: its secret (GOCSPX-…), shown once when it is made", uz: "Google Cloud console → Google Auth Platform → Clients → client: uning secret'i (GOCSPX-…), yaratilganda bir marta ko'rsatiladi"}
+    secret: true
+  YOUTUBE_REFRESH_TOKEN:
+    starts: "1//"          # an authorization code (4/…) or an access token (ya29.…) is the usual mistake
+    label: {en: "Refresh token of the channel's owner", uz: "Kanal egasining refresh token'i"}
+    where: {en: "Google's OAuth 2.0 Playground with this client, scope https://www.googleapis.com/auth/youtube, signed in as the channel's owner: Step 2's refresh token (1//…) — docs/youtube.md", uz: "Google OAuth 2.0 Playground, shu client bilan, scope https://www.googleapis.com/auth/youtube, kanal egasi sifatida kirib: Step 2 dagi refresh token (1//…) — docs/youtube.md"}
+    secret: true
+  YOUTUBE_CATEGORY:
+    label: {en: "Video category (default 22, People & Blogs)", uz: "Video toifasi (standart 22, People & Blogs)"}
+    where: {en: "YouTube's category number for every upload: 27 Education, 22 People & Blogs, 26 Howto & Style, 28 Science & Technology", uz: "Har bir yuklash uchun YouTube toifa raqami: 27 Education, 22 People & Blogs, 26 Howto & Style, 28 Science & Technology"}
+    secret: false
+    example: "27"

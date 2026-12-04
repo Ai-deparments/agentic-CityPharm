@@ -1,0 +1,28 @@
+id: hr-davomat
+version: 0.2.0
+name: {en: "Check-in Mini App (HR bot)", uz: "Davomat ilovasi (HR bot)"}
+description:
+  en: >-
+    The HR bot's Telegram Mini App for attendance: «Keldim» / «Ketdim» with the server's time and the branch's radius,
+    one's own month with the payroll sheet's numbers, «I forgot to mark» requests; for HR the «Bugun» board and the
+    requests to decide. Each employee bound on the staff list gets the bot's menu button that opens it (the view by
+    role is decided by the server); /ilova sends the same button. Open sessions nobody closed are closed at the
+    scheduled end. The address is HR_TMA_URL (https, in the company's .env); without it nothing is shown.
+  uz: >-
+    HR botning davomat uchun Telegram Mini App ilovasi: «Keldim» / «Ketdim» — vaqtni server qoʻyadi, filial radiusi
+    tekshiriladi; oʻz oyi ish haqi jadvalidagi raqamlar bilan, «belgilashni unutdim» soʻrovlari; HR uchun «Bugun»
+    taxtasi va koʻrib chiqiladigan soʻrovlar. Xodimlar roʻyxatida Telegrami ulangan har bir xodimga bot menyusida uni
+    ochadigan tugma qoʻyiladi (qaysi koʻrinish — rolni server hal qiladi); /ilova xuddi shu tugmani yuboradi. Hech kim
+    yopmagan belgilar ish vaqti oxirida yopiladi. Manzil — HR_TMA_URL (https, kompaniya .env faylida); u boʻlmasa hech
+    narsa koʻrsatilmaydi.
+category: feature
+core: ">=0.4"
+provider: provider.py
+tools: []
+grants: {}
+config:
+  front: ""        # the bot whose menu button opens the app and that answers /ilova: "" = `onboarding` when the company
+                   # has that front (employees' bot, the owner 2026-11-20), else `main`
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: false

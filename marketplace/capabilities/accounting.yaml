@@ -1,0 +1,144 @@
+id: accounting
+name:
+  en: Accounting
+  uz: Buxgalteriya
+description:
+  en: >-
+    The company's books (1C, Odoo): journal entries, the profit and loss and the expenses for a period. Only reads:
+    entries are posted by the accountant in the accounting system.
+  uz: >-
+    Kompaniya buxgalteriyasi (1C, Odoo): davr uchun provodkalar, foyda-zarar va xarajatlar. Faqat o'qiydi:
+    provodkalarni buxgalter tizimda o'tkazadi.
+tools:
+- name: journal_export
+  description:
+    en: "Journal entries for a period (debit, credit, amount, description)."
+    uz: "Davr uchun provodkalar (debet, kredit, summa, izoh)."
+  input_schema:
+    type: object
+    properties:
+      period: {type: string, description: "YYYY-MM (a month) or YYYY-MM-DD..YYYY-MM-DD"}
+    required: [period]
+  returns:
+    type: object
+    required: [period, entries]
+    properties:
+      period: {type: string}
+      entries:
+        type: array
+        items:
+          type: object
+          required: [date, debit, credit, amount]
+          properties:
+            date: {type: string}
+            debit: {type: string}
+            credit: {type: string}
+            amount: {type: number}
+            currency: {type: [string, "null"]}
+            description: {type: [string, "null"]}
+  sample: {period: "2026-09"}
+  demo:
+    period: "2026-09"
+    entries:
+    - {date: "2026-09-30", debit: "9410", credit: "2910", amount: 18600000, currency: UZS, description: "Un sotib olindi, hisob-faktura 118"}
+    - {date: "2026-09-30", debit: "5110", credit: "4010", amount: 41200000, currency: UZS, description: "Karta orqali savdo tushumi"}
+- name: profit_and_loss
+  description:
+    en: "Profit and loss for a period: revenue, cost of sales, expenses by category, net profit."
+    uz: "Davr uchun foyda-zarar: tushum, sotilgan mahsulot tannarxi, toifalar bo'yicha xarajatlar, sof foyda."
+  input_schema:
+    type: object
+    properties:
+      period: {type: string, description: "YYYY-MM or YYYY-MM-DD..YYYY-MM-DD"}
+    required: [period]
+  optional: true
+  returns:
+    type: object
+    required: [period, revenue, expenses, net_profit]
+    properties:
+      period: {type: string}
+      currency: {type: string}
+      revenue: {type: number}
+      cost_of_sales: {type: [number, "null"]}
+      expenses:
+        type: array
+        items:
+          type: object
+          required: [category, amount]
+          properties:
+            category: {type: string}
+            amount: {type: number}
+      net_profit: {type: number}
+  sample: {period: "2026-09"}
+  demo:
+    period: "2026-09"
+    currency: UZS
+    revenue: 942000000
+    cost_of_sales: 468000000
+    expenses:
+    - {category: "Ish haqi", amount: 186000000}
+    - {category: Ijara, amount: 64000000}
+    - {category: Kommunal, amount: 21500000}
+    - {category: Reklama, amount: 18200000}
+    net_profit: 184300000
+- name: expenses
+  description:
+    en: "Expenses recorded for a period, one by one: date, category, amount, description, who spent it, status."
+    uz: "Davr uchun yozilgan xarajatlar, birma-bir: sana, toifa, summa, izoh, kim sarflagan, holati."
+  input_schema:
+    type: object
+    properties:
+      period: {type: string, description: "YYYY-MM or YYYY-MM-DD..YYYY-MM-DD"}
+      category: {type: string, description: "only this category (part of its name); empty = all"}
+    required: [period]
+  optional: true
+  returns:
+    type: object
+    required: [period, expenses]
+    properties:
+      period: {type: string}
+      currency: {type: string}
+      total: {type: number}
+      expenses:
+        type: array
+        items:
+          type: object
+          required: [date, category, amount]
+          properties:
+            date: {type: string}
+            category: {type: string}
+            amount: {type: number}
+            description: {type: [string, "null"]}
+            employee: {type: [string, "null"]}
+            status: {type: [string, "null"]}
+  sample: {period: "2026-09"}
+  demo:
+    period: "2026-09"
+    currency: UZS
+    total: 7350000
+    expenses:
+    - {date: "2026-09-28", category: Ijara, amount: 6000000, description: "Do'kon ijarasi, sentyabr", employee: null, status: posted}
+    - {date: "2026-09-25", category: Transport, amount: 850000, description: "Tovar olib kelish, taksi", employee: Demo Xodim, status: approved}
+    - {date: "2026-09-21", category: Xo'jalik, amount: 500000, description: "Tozalash vositalari", employee: Demo Xodim, status: approved}
+pulse:                                  # the owner's business page (docs/business-home.md)
+- id: accounting.revenue_month
+  name: {en: Income this month, uz: Shu oydagi daromad}
+  tool: profit_and_loss
+  args: {period: "{month}"}
+  value: revenue
+  currency: currency
+  unit: money
+  slot: sales
+  rank: 2
+  every: 360
+- id: accounting.profit_month
+  name: {en: Profit this month, uz: Shu oydagi foyda}
+  tool: profit_and_loss
+  args: {period: "{month}"}
+  value: net_profit
+  currency: currency
+  unit: money
+  slot: money
+  rank: 1
+  every: 360
+  breakdown: {rows: "expenses[]", label: category, value: amount}

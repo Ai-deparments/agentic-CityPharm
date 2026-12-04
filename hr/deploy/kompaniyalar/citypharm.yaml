@@ -1,0 +1,17 @@
+# City Pharm — HR boʻlimini oʻrnatish fayli. Server, domen va papka hali nomaʼlum: CITY PHARM bilan kelishilgach toʻldiriladi.
+# Kalitlar (tokenlar, parollar) BU YERDA YOʻQ: ular serverdagi <papka>/company/ ichidagi muhit faylida (600).
+#   python3 deploy/kompaniya.py shell deploy/kompaniyalar/citypharm.yaml
+#   deploy/install.sh --kompaniya deploy/kompaniyalar/citypharm.yaml --reja
+# Rang: logoning yashili (#0B8F43) oq yozuv bilan yetarli kontrast bermaydi, shuning uchun saytdagi tugmalar yashili
+# #237A47 olingan (branding/BRAND.md).
+
+kompaniya: {id: citypharm, nomi: "City Pharm", tavsif: "City Pharm — dorixonalar tarmogʻi. HR boʻlimi: xodimlar, davomat, taʼtillar, ish haqi, ishga olish, onboarding."}
+brend: {nomi: "City Pharm", qisqa: "CP", rang: "#237A47", logo: citypharm/logo.png}
+tillar: [uz, ru]
+asosiy_til: uz
+vaqt_zonasi: Asia/Tashkent
+valyuta: UZS
+ornatish: {foydalanuvchi: citypharmhr, papka: /opt/citypharm-hr, baza: citypharmhr, rol: citypharmhr, xizmat: citypharm-hr, portlar: "8280-8289", domen: "hr.citypharm.example.uz"}
+
+# Shu serverdagi begona xizmatlar (oʻrnatuvchi ularga tegmaydi): server maʼlum boʻlgach toʻldiring
+tegilmasin: []

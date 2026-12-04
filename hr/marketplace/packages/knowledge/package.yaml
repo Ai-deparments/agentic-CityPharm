@@ -1,0 +1,45 @@
+id: knowledge
+version: 0.1.0
+name: {en: Company knowledge (RAG), uz: Kompaniya bilimlari (RAG)}
+description:
+  en: >-
+    Agents answer from the company's own documents (SOPs, price lists, rules, training material) in client-<id>/knowledge/.
+    Every turn gets the most relevant passages automatically, and agents can search on purpose. Full-text search in the
+    company's own database; no outside service, no extra cost.
+  uz: >-
+    Agentlar kompaniyaning o'z hujjatlaridan (SOP, narxlar, qoidalar, o'quv materiallari) javob beradi: client-<id>/knowledge/.
+    Har bir topshiriqqa eng mos parchalar avtomatik qo'shiladi, agentlar ataylab qidira ham oladi. Qidiruv kompaniyaning
+    o'z bazasida; tashqi xizmat va qo'shimcha xarajat yo'q.
+category: feature
+core: ">=0.1"
+provider: provider.py
+tools:
+  - name: search
+    description: {en: "Search the company's documents and saved notes. Returns the best passages with their source file.", uz: "Kompaniya hujjatlari va saqlangan eslatmalardan qidirish. Eng mos parchalarni manbasi bilan qaytaradi."}
+    input_schema:
+      type: object
+      properties:
+        query: {type: string}
+        top_k: {type: integer, description: "how many passages (default from config)"}
+      required: [query]
+  - name: add
+    description: {en: "Save a short note to the company knowledge (a decision, a rule, a supplier fact) so every agent can find it.", uz: "Kompaniya bilimlariga qisqa eslatma saqlash (qaror, qoida, yetkazib beruvchi haqida fakt)."}
+    input_schema:
+      type: object
+      properties:
+        title: {type: string}
+        text: {type: string}
+      required: [title, text]
+grants:
+  "*": [search]                # every agent can search
+  leadership: [add]            # CEO and COO can save notes; give more agents `add` in company.yaml
+config:
+  path: knowledge              # folder inside the client repository
+  extensions: [.md, .txt, .csv, .docx, .xlsx, .pdf]   # README.md is skipped; .csv/.xlsx row by row with their header
+  auto_context: true           # add the best passages to every agent turn
+  top_k: 3
+  chunk_chars: 1200
+  min_score: 0.0               # raise to inject only strong matches
+data_policy:
+  copies: {en: "Text of the files in knowledge/ and saved notes, in this company's own database.", uz: "knowledge/ papkasidagi fayllar matni va saqlangan eslatmalar, shu kompaniyaning o'z bazasida."}
+  personal_data: false

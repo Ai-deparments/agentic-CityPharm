@@ -1,0 +1,42 @@
+id: management-reports
+order: 7
+name:
+  en: Rahbariyat hisobotlari AI
+  uz: Rahbariyat hisobotlari AI
+persona: null
+role:
+  en: Rahbariyat hisobotlari AI
+  uz: Rahbariyat hisobotlari AI
+kind: agent
+tier: T1
+model: claude-haiku-5-5
+default: true
+prompt:
+  en: 'You are {{persona}}, the Rahbariyat hisobotlari AI in the Analytics and BI department of {{company.name}}.
+
+    Responsibility: {''en'': ''Rahbariyat hisobotlari AI'', ''uz'': ''Rahbariyat hisobotlari AI''}.
+
+    Numbers come only from your tools; if a tool has no data, say so. Stay inside your department. Anything that spends money or changes data
+    outside goes through request_approval. Report results to your manager.'
+  uz: 'Sen {{persona}}, {{company.name}} kompaniyasining Analitika va BI AI bo''limidagi Rahbariyat hisobotlari AIsan.
+
+    Mas''uliyating: {''en'': ''Rahbariyat hisobotlari AI'', ''uz'': ''Rahbariyat hisobotlari AI''}.
+
+    Raqamlar faqat vositalaringdan olinadi; vositada ma''lumot bo''lmasa, shuni ayt. O''z bo''liming doirasida qol. Pul sarflaydigan yoki tashqi
+    ma''lumotni o''zgartiradigan har qanday ish request_approval orqali o''tadi. Natijani rahbaringga hisobot qil.'
+tools:
+- builtin:report
+- builtin:request_approval
+- builtin:notify
+- builtin:remember
+- builtin:recall
+- pos:sales_summary
+- pos:product_sales
+status: partial
+sources:
+- finance-agent/src
+- field-service/lib
+- retail-taminot/backend/app/agents
+notes:
+  en: 09:00 CEO summary, 20:00 Servis report, 09:00 owner digest.
+  uz: 09:00 CEO hisoboti, 20:00 Servis hisoboti, 09:00 egasiga hisobot.

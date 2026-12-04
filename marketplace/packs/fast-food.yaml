@@ -1,0 +1,48 @@
+id: fast-food
+name: {en: Fast food, uz: Fastfud}
+industry: {en: "Restaurant chains with branches, a central kitchen and delivery", uz: "Filiallari, markaziy oshxonasi va yetkazib berishi bor restoran tarmoqlari"}
+departments:
+  data: true
+  taminot: true
+  sifat: true
+  hr: true
+  bi: true
+  moliya: false
+  savdo: false
+  marketing: false
+  cx: false
+packages: [knowledge, recruiting, marketing-playbook, talking-film]   # libraries this template brings; a company can switch one off with packages: {knowledge: false}
+connectors:
+  jobs: hh           # hh.uz, official API (a token is needed for real searches)
+  pos: iiko          # to confirm with the client (iiko, R-Keeper, Poster…)
+  stock: iiko        # the same system unless the client keeps stock elsewhere (MoySklad, 1C…)
+  bank: bank-statements
+  accounting: onec
+  einvoice: didox
+  attendance: attendance
+  inspection: inspections
+  legal: lexuz
+  ads: meta-ads
+  social: instagram
+  planner: metricool  # the posting calendar: Metricool (Instagram, Facebook, TikTok, YouTube…)
+  video_channel: youtube   # the company's YouTube channel: uploads, Shorts, playlists (docs/youtube.md)
+  professional_network: linkedin   # the owner's own LinkedIn profile: posts, polls, comments (docs/linkedin.md)
+  creative: higgsfield
+  video: video-studio  # the video studio, with watching videos (watch_video, study_video)
+  crm: bitrix24
+  cctv: cctv
+agents:
+  taminot.category-buyer:
+    copies: [ingredientlar, qadoq]
+  sifat.inspector:
+    persona: Inspektor
+vocabulary:
+  item: {en: ingredient or menu item, uz: ingredient yoki menyu taomi}
+  location: {en: branch, uz: filial}
+  sale: {en: order, uz: buyurtma}
+kpis:
+  - {en: Food cost %, uz: Oziq-ovqat tannarxi %}
+  - {en: Labour cost %, uz: Mehnat xarajati %}
+  - {en: Average check, uz: O'rtacha chek}
+  - {en: Waste %, uz: Isrof %}
+  - {en: Orders per hour, uz: Soatiga buyurtmalar}

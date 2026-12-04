@@ -1,0 +1,28 @@
+id: verifix
+name: Verifix (attendance and HR)
+capabilities: [attendance]
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env:
+- VERIFIX_CLIENT_ID
+- VERIFIX_CLIENT_SECRET
+tools: [attendance_day]   # the attendance contract
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: true
+notes:
+  en: "Verifix Public API v1.0 with the company's OAuth2 client (client credentials, a read-only role): each employee's day from the timesheet (schedule start, first arrival, last departure), the day's marks (in/out by face, finger or card), absences of a whole day (vacation, sick leave, trips) and locations as branches. In every plan. Built from the official Postman documentation on 2026-10-13: check it with ./bin/agentco check verifix --real on the first client. Only reads."
+  uz: "Kompaniyaning OAuth2 klienti (client credentials, faqat o'qish roli) bilan Verifix Public API v1.0: tabeldan har bir xodimning kuni (jadval boshlanishi, birinchi kelish, oxirgi ketish), kunlik belgilar (yuz, barmoq yoki karta bilan kirish/chiqish), butun kunlik yo'qliklar (ta'til, kasallik, xizmat safari) va filial sifatida lokatsiyalar. Barcha tariflarda. Rasmiy Postman hujjatlari asosida 2026-10-13 da yasalgan: birinchi mijozda ./bin/agentco check verifix --real bilan tekshiring. Faqat o'qiydi."
+sources:
+- https://documenter.getpostman.com/view/23097602/2s83ziN3VR
+docs: https://documenter.getpostman.com/view/23097602/2s83ziN3VR
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  VERIFIX_CLIENT_ID:
+    label: {en: "Client id", uz: "Mijoz ID"}
+    where: {en: "Verifix → Administration → Settings → External systems → OAuth2 clients (a read-only role)", uz: "Verifix → Administrirovanie → Nastroyki → Vneshnie sistemy → OAuth2 klientlar (faqat o'qish roli)"}
+    secret: false
+  VERIFIX_CLIENT_SECRET:
+    label: {en: "Client secret", uz: "Mijoz siri"}
+    where: {en: "The same OAuth2 client", uz: "Shu OAuth2 klient"}

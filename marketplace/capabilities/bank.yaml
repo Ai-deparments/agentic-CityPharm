@@ -1,0 +1,88 @@
+id: bank
+name:
+  en: Bank
+  uz: Bank
+description:
+  en: >-
+    The company's bank accounts and cash: balances and transactions (from a bank's API, a statement export, an
+    aggregator, or the Bank and Cash journals of its accounting system, like Odoo). Only reads: payments are made by
+    people in the bank.
+  uz: >-
+    Kompaniyaning bank hisoblari va kassasi: qoldiqlar va o'tkazmalar (bank API'si, ko'chirma fayli, agregator yoki
+    buxgalteriya tizimining Bank va Kassa jurnallari, masalan Odoo orqali). Faqat o'qiydi: to'lovlarni bankda odamlar
+    qiladi.
+fresh_hours: 4                          # older figures are said out loud (docs/integrations.md)
+tools:
+- name: balances
+  description:
+    en: "Balance of every company account now (bank, account, currency)."
+    uz: "Kompaniyaning har bir hisobidagi hozirgi qoldiq (bank, hisob raqami, valyuta)."
+  input_schema: {type: object, properties: {}}
+  returns:
+    type: object
+    required: [as_of, accounts]
+    properties:
+      as_of: {type: string}
+      accounts:
+        type: array
+        items:
+          type: object
+          required: [account, currency, balance]
+          properties:
+            account: {type: string, description: "the account number, masked: 2020 8000 **** 1234"}
+            bank: {type: [string, "null"]}
+            currency: {type: string}
+            balance: {type: number}
+  sample: {}
+  demo:
+    as_of: "2026-10-01T09:00:00+05:00"
+    accounts:
+    - {account: "2020 8000 **** 4411", bank: Demo Bank, currency: UZS, balance: 186400000}
+    - {account: "2020 8400 **** 0917", bank: Demo Bank, currency: USD, balance: 12850}
+- name: transactions
+  description:
+    en: "Money in and out for a date range (default the last 7 days): date, amount, direction, counterparty, purpose."
+    uz: "Sana oralig'idagi kirim va chiqim (standart oxirgi 7 kun): sana, summa, yo'nalish, kontragent, to'lov maqsadi."
+  input_schema:
+    type: object
+    properties:
+      date_from: {type: string, description: YYYY-MM-DD}
+      date_to: {type: string, description: YYYY-MM-DD}
+      direction: {type: string, enum: [in, out]}
+  returns:
+    type: object
+    required: [transactions]
+    properties:
+      date_from: {type: string}
+      date_to: {type: string}
+      transactions:
+        type: array
+        items:
+          type: object
+          required: [date, amount, currency, direction]
+          properties:
+            date: {type: string}
+            amount: {type: number}
+            currency: {type: string}
+            direction: {type: string, enum: [in, out]}
+            counterparty: {type: [string, "null"]}
+            purpose: {type: [string, "null"]}
+  sample: {}
+  demo:
+    date_from: "2026-09-24"
+    date_to: "2026-10-01"
+    transactions:
+    - {date: "2026-09-30", amount: 41200000, currency: UZS, direction: in, counterparty: "Payme (kartadan tushum)", purpose: "Savdo tushumi 29.09"}
+    - {date: "2026-09-30", amount: 18600000, currency: UZS, direction: out, counterparty: Demo Un Savdo, purpose: "Un uchun to'lov, shartnoma 14"}
+    - {date: "2026-09-29", amount: 4500000, currency: UZS, direction: out, counterparty: Demo Energo, purpose: "Elektr energiya, sentyabr"}
+pulse:                                  # the owner's business page (docs/business-home.md)
+- id: bank.cash
+  name: {en: Cash in the bank, uz: Bankdagi pul}
+  tool: balances
+  value: accounts[].balance@currency
+  unit: money
+  compare: yesterday_close
+  slot: money
+  rank: 0
+  every: 60
+  breakdown: {rows: "accounts[]", label: account, value: balance}

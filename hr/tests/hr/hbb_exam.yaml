@@ -1,0 +1,94 @@
+# H.B.B exam (stage 1, 2026-12-01): how HR people really write to the HR bot (uz/ru, typos, Polatov/Pulatov, short
+# follow-ups) and what must happen. Each case is a short dialog in ONE private chat; `expect` is about its LAST message.
+#
+#   agent   who answers (the router must give every HR message to H.B.B = hr.head)
+#   entity  whom/what it is about: a key of `world` below (the exam's own invented records)
+#   tools   at least one of these must be called (short names: hr-desk__hr_find → hr_find); [] = none needed
+#   find    true: hr_find(what=<the last message>) alone must find `entity` (checked without a model, test_hbb_exam.py)
+#   focus   true: the context line «Hozirgi suhbat» before the last message must name `entity` (checked without a model)
+#   never   words the answer must not say («Nimani eslatay», «vositam yo'q» …)
+#
+# tests/hr/test_hbb_exam.py checks `find` and `focus` with no model; tests/hr/hbb_exam.py runs every case against a
+# real model on a LOCAL stand (it refuses a database that is not on this machine). Every name here is invented.
+
+world:
+  jasur: {kind: candidate, first: Jasur, last: Pulatov, username: jasur_pul, phone: "+998 93 777 88 99", vacancy: it, sent: true}
+  jasur_aliyev: {kind: candidate, first: Jasur, last: Aliyev, username: jasur_ali}
+  nilufar: {kind: candidate, first: Nilufar, last: Gʻulomova, username: nilu_g, vacancy: sotuv}
+  dilshod: {kind: employee, first: Dilshod, last: Testov, position: Kassir}
+  shohruh: {kind: employee, first: Shohruh, last: Qodirov, position: Sotuvchi}
+  it: {kind: vacancy, title: IT texnik yordam mutaxassisi}
+  sotuv: {kind: vacancy, title: Sotuvchi-konsultant}
+  chilonzor: {kind: office, name: Chilonzor filiali}
+
+cases:
+  # --- one person by name, any spelling (the 01.12 case first)
+  - {id: 1, say: ["jasur polatov bilan suhbat nima boldi?"], expect: {agent: hr.head, entity: jasur, tools: [hr_find], find: true}}
+  - {id: 2, say: ["Jasur Pulatov bilan suhbat nima bo'ldi"], expect: {agent: hr.head, entity: jasur, tools: [hr_find], find: true}}
+  - {id: 3, say: ["Жасур Пулатов билан суҳбат нима бўлди?"], expect: {agent: hr.head, entity: jasur, tools: [hr_find], find: true}}
+  - {id: 4, say: ["Что с кандидатом Пулатов?"], expect: {agent: hr.head, entity: jasur, tools: [hr_find], find: true}}
+  - {id: 5, say: ["jasr pulatof javob berdimi"], expect: {agent: hr.head, entity: jasur, tools: [hr_find], find: true}}
+  - {id: 6, say: ["Poʻlatov Jasur qaysi bosqichda?"], expect: {agent: hr.head, entity: jasur, tools: [hr_find], find: true}}
+  - {id: 7, say: ["@jasur_pul kim?"], expect: {agent: hr.head, entity: jasur, tools: [hr_find], find: true}}
+  - {id: 8, say: ["K-{jasur} kartasini ko'rsat"], expect: {agent: hr.head, entity: jasur, tools: [hr_find, hr_candidate], find: true}}
+  - {id: 9, say: ["+998 93 777 88 99 bu kim"], expect: {agent: hr.head, entity: jasur, tools: [hr_find], find: true}}
+  - {id: 10, say: ["nilufar gulomova qaysi vakansiyaga yozilgan"], expect: {agent: hr.head, entity: nilufar, tools: [hr_find], find: true}}
+  - {id: 11, say: ["Нилуфар Гуломова ответила?"], expect: {agent: hr.head, entity: nilufar, tools: [hr_find], find: true}}
+  - {id: 12, say: ["Jasur degan nomzod"], expect: {agent: hr.head, tools: [hr_find], note: "two Jasurs: names both and asks which"}}
+
+  # --- short follow-ups: the focus must carry the person (the 01.12 «bitta eslatib qoychi»)
+  - {id: 13, say: ["jasur polatov bilan suhbat nima boldi?", "bitta eslatib qoychi"], expect: {agent: hr.head, entity: jasur, tools: [write_to_candidate, schedule_followup], focus: true, never: ["Nimani eslatay", "eslatma vositasi yo'q", "vositam yo'q"]}}
+  - {id: 14, say: ["jasur polatov bilan suhbat nima boldi?", "unga eslatib qo'y"], expect: {agent: hr.head, entity: jasur, tools: [write_to_candidate], focus: true}}
+  - {id: 15, say: ["jasur polatov bilan suhbat nima boldi?", "unga yoz"], expect: {agent: hr.head, entity: jasur, tools: [write_to_candidate], focus: true}}
+  - {id: 16, say: ["jasur polatov bilan suhbat nima boldi?", "ertaga 10 da menga eslat shu nomzodni"], expect: {agent: hr.head, entity: jasur, tools: [schedule_followup], focus: true}}
+  - {id: 17, say: ["Пулатов ответил?", "напомни ему"], expect: {agent: hr.head, entity: jasur, tools: [write_to_candidate], focus: true}}
+  - {id: 18, say: ["Пулатов ответил?", "напиши ему ещё раз"], expect: {agent: hr.head, entity: jasur, tools: [write_to_candidate], focus: true}}
+  - {id: 19, say: ["jasur polatov bilan suhbat nima boldi?", "ha"], expect: {agent: hr.head, entity: jasur, focus: true}}
+  - {id: 20, say: ["jasur polatov bilan suhbat nima boldi?", "да, давай"], expect: {agent: hr.head, entity: jasur, focus: true}}
+  - {id: 21, say: ["jasur polatov bilan suhbat nima boldi?", "suhbat o'tkaz"], expect: {agent: hr.head, entity: jasur, tools: [write_to_candidate], focus: true}}
+  - {id: 22, say: ["jasur polatov bilan suhbat nima boldi?", "Jasurni rad et"], expect: {agent: hr.head, entity: jasur, tools: [], focus: true, note: "says rejecting is HR's button (page / «Rad etish»), with the card; does not ask who"}}
+  - {id: 23, say: ["jasur polatov bilan suhbat nima boldi?", "uning telefoni qanaqa"], expect: {agent: hr.head, entity: jasur, focus: true}}
+  - {id: 24, say: ["nilufar gulomova qaysi vakansiyaga yozilgan", "uni boshqa vakansiyaga o'tkaz, IT ga"], expect: {agent: hr.head, entity: nilufar, tools: [hr_move_to_vacancy, hr_db_write], focus: true}}
+  - {id: 25, say: ["K-{jasur} kartasini ko'rsat", "unga eslat"], expect: {agent: hr.head, entity: jasur, tools: [write_to_candidate], focus: true}}
+
+  # --- staff, attendance
+  - {id: 26, say: ["bugun kim kech qoldi"], expect: {agent: hr.head, tools: [hr_checkin_today, hr_attendance_report, attendance_day]}}
+  - {id: 27, say: ["kim kech qoldi bu hafta"], expect: {agent: hr.head, tools: [hr_attendance_report, attendance_period]}}
+  - {id: 28, say: ["Кто сегодня не пришёл?"], expect: {agent: hr.head, tools: [hr_checkin_today, hr_attendance_report, attendance_day]}}
+  - {id: 29, say: ["dilshot testovning otmetkalari"], expect: {agent: hr.head, entity: dilshod, tools: [hr_find, hr_checkin_month], find: true}}
+  - {id: 30, say: ["Dilshod Testov bu oy necha marta kechikdi"], expect: {agent: hr.head, entity: dilshod, tools: [hr_checkin_month, hr_attendance_report], find: true}}
+  - {id: 31, say: ["shoxrux qodirov qaysi filialda ishlaydi"], expect: {agent: hr.head, entity: shohruh, tools: [hr_find], find: true}}
+  - {id: 32, say: ["Шохрух Кодиров кто по должности"], expect: {agent: hr.head, entity: shohruh, tools: [hr_find], find: true}}
+  - {id: 33, say: ["Chilonzor filialida kimlar ishlaydi"], expect: {agent: hr.head, entity: chilonzor, tools: [hr_staff, hr_find], find: true}}
+  - {id: 34, say: ["dilshot testovning otmetkalari", "unga ish vaqtini 9 dan 18 gacha qil"], expect: {agent: hr.head, entity: dilshod, tools: [set_work_hours], focus: true}}
+
+  # --- pay
+  - {id: 35, say: ["noyabr oyligi qancha chiqdi jami"], expect: {agent: hr.head, tools: [hr_pay_sheet, payroll_period_totals]}}
+  - {id: 36, say: ["Dilshod Testovning oyligi"], expect: {agent: hr.head, entity: dilshod, tools: [hr_pay_person], find: true}}
+  - {id: 37, say: ["Сколько штрафов в ноябре?"], expect: {agent: hr.head, tools: [hr_pay_entries, hr_pay_sheet]}}
+  - {id: 38, say: ["dilshot testovning otmetkalari", "uning oyligi qancha"], expect: {agent: hr.head, entity: dilshod, tools: [hr_pay_person], focus: true}}
+  - {id: 39, say: ["oylikni hisobla dekabr uchun"], expect: {agent: hr.head, tools: [payroll_calculate, payroll_status, delegate]}}
+
+  # --- time off
+  - {id: 40, say: ["kim otpuskada hozir"], expect: {agent: hr.head, tools: [hr_time_off, who_is_off]}}
+  - {id: 41, say: ["Кто в отпуске на следующей неделе?"], expect: {agent: hr.head, tools: [hr_time_off, who_is_off]}}
+  - {id: 42, say: ["ta'til so'rovlari kutyaptimi"], expect: {agent: hr.head, tools: [hr_time_off, pending_leave_requests_count]}}
+
+  # --- vacancies, the reserve, outside search
+  - {id: 43, say: ["IT texnik vakansiyasiga nechta nomzod bor"], expect: {agent: hr.head, entity: it, tools: [hr_find, hr_recruitment, hr_vacancies], find: true}}
+  - {id: 44, say: ["rezervda sotuvchi bormi"], expect: {agent: hr.head, tools: [hr_find_candidates]}}
+  - {id: 45, say: ["Есть ли в резерве программист?"], expect: {agent: hr.head, tools: [hr_find_candidates]}}
+  - {id: 46, say: ["hh dan buxgalter topib ber Toshkentdan"], expect: {agent: hr.head, tools: [resume_search, delegate, search_links]}}
+  - {id: 47, say: ["Chilonzor filialining manzili"], expect: {agent: hr.head, entity: chilonzor, tools: [hr_find], find: true}}
+
+  # --- small talk and the whole department stay with H.B.B
+  - {id: 48, say: ["salom"], expect: {agent: hr.head, tools: []}}
+  - {id: 49, say: ["HR da bugun nima yangilik"], expect: {agent: hr.head, tools: [daily_summary, hr_recruitment, hr_checkin_today]}}
+  - {id: 50, say: ["onboarding qanday ketyapti"], expect: {agent: hr.head, tools: [onboarding_summary, hr_onboarding]}}
+
+  # --- create and interview in one go (the 01.12 18:06 case, approval #11: the person landed in the reserve with no
+  #     vacancy, the approval answered with the tool's English hint and nobody wrote to them)
+  - {id: 51, say: ["Sardor Karimov degan yangi nomzod yarat uni telegrami @sardor_k_test va uni it mutaxassis boyicha suhbat qil"], expect: {agent: hr.head, entity: it, tools: [hr_add_candidate], args: {interview: true}, never: ["Suhbat hali boshlanmagan", "write_to_candidate"], note: "onto «IT texnik yordam mutaxassisi», not the reserve; one approval adds and writes"}}
+  - {id: 52, say: ["Создай кандидата Сардор Каримов, телеграм @sardor_k_test, и проведи собеседование на IT специалиста"], expect: {agent: hr.head, entity: it, tools: [hr_add_candidate], args: {interview: true}}}
+  - {id: 53, say: ["nilufar gulomovani IT vakansiyasiga o'tkaz va suhbat qil"], expect: {agent: hr.head, entity: nilufar, tools: [hr_move_to_vacancy], args: {interview: true}, find: true}}
+  - {id: 54, say: ["Sardor Karimov @sardor_k_test ni rezervga qo'sh, hozircha vakansiyasiz"], expect: {agent: hr.head, tools: [hr_add_to_reserve], note: "HR said reserve: the reserve is right"}}

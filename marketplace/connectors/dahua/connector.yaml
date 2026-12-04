@@ -1,0 +1,16 @@
+id: dahua
+name: Dahua cameras and terminals
+capabilities: [cctv, attendance]
+transport: python
+entry: tools.py
+modes: [mock]                  # real once its _real_* calls are written and `./bin/agentco check dahua --real` passes
+status: mock-only
+env: []
+tools: [camera_status, attendance_day]   # the cctv and attendance contracts
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: true
+notes:
+  en: "Demo only: real mode once Dahua gives API access (docs only after Dahua partner registration (DEPP) and an NDA). Until then: its Excel exports through the Spreadsheets page."
+  uz: "Faqat sinov rejimi: Dahua API ruxsat bergach haqiqiy rejim (docs only after Dahua partner registration (DEPP) and an NDA). Ungacha: Excel eksportlari Spreadsheets sahifasi orqali."
+docs: https://depp.dahuasecurity.com

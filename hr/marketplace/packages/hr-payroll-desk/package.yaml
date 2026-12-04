@@ -1,0 +1,60 @@
+id: hr-payroll-desk
+version: 0.1.0
+name: {en: "Payroll desk (HR)", uz: "Ish haqi stoli (HR)"}
+description:
+  en: >-
+    The payroll agent's own tools over the HR module's payroll (payroll v2: fines and bonuses, advances and debts,
+    percent of own sales with KPI tiers, seniority, automatic lateness fines, closed months). What the model reads is
+    anonymized: periods and their state, counts, the catalog's rules and totals over at least 3 people — never a
+    person's name or money (decisions 017 and 018). Calculating a period is a write on a person's approval (never
+    freezing or paying: people do that on the page). One person's payslip is explained, with every line's reason, only
+    to the person who asked and only privately, when their HR web account may see it; the model gets "sent" back.
+  uz: >-
+    Ish haqi agentining HR modulidagi ish haqi bo'yicha o'z vositalari (payroll v2: jarima va bonuslar, avans va
+    qarzlar, o'z sotuvidan foiz va KPI pog'onalari, staj, avtomatik kechikish jarimasi, yopilgan oylar). Model faqat
+    shaxssizlantirilgan ma'lumotni o'qiydi: davrlar va holati, sonlar, katalog qoidalari va kamida 3 kishi bo'yicha
+    jami — hech qachon kishining ismi yoki puli emas (017 va 018 qarorlari). Davrni hisoblash — odam tasdig'i bilan
+    yozuv (muzlatish va to'lash emas: buni odam sahifada qiladi). Bir kishining hisob-varag'i har bir qator sababi bilan
+    faqat so'ragan odamga, faqat shaxsiy xabarda tushuntiriladi, agar uning HR veb-akkaunti uni ko'ra olsa; modelga
+    "yuborildi" qaytadi.
+category: feature
+core: ">=0.4"
+provider: provider.py
+tools:
+  - name: payroll_status
+    description: {en: "The salary sheet (Ish haqi jadvali, where a month is paid and closed): the last months, open or closed, with people and the in-hand total over 3 people or more; with a month (YYYY-MM): open/closed, people, totals in whole so'm (in hand, by transfer, bonus, KPI, attendance deduction), per department, and what needs attention (no attendance, no transfer amount). A company still on the older payroll periods gets those too. Never a person. Closing a month is done by HR on the page.", uz: "Ish haqi jadvali (oy shu yerda toʻlanadi va yopiladi): oxirgi oylar, ochiq yoki yopiq, odamlar soni va kamida 3 kishi boʻyicha qoʻlga jami; oy (YYYY-MM) berilsa: ochiq/yopiq, odamlar, butun soʻmda jami (qoʻlga, kartaga, bonus, KPI, davomat ushlanmasi), boʻlimlar boʻyicha va eʼtibor kerak boʻlganlar (davomatsiz, karta summasi yoʻq). Eski ish haqi davrlari boʻlsa, ular ham. Hech qachon bitta odam emas. Oyni HR sahifada yopadi."}
+    input_schema:
+      type: object
+      properties:
+        period: {type: string, description: "YYYY-MM; empty = the list of the last periods"}
+  - name: payroll_adjustments
+    description: {en: "The fines and bonuses catalog (what each is for, a fixed amount or a percent), the sales percent, KPI tiers, seniority and lateness rules; with a period: how many fines, bonuses and corrections and on how many people (sums only over 3 people or more), and open advances and debts the same way.", uz: "Jarima va bonuslar katalogi (har biri nima uchun, qat'iy summa yoki foiz), sotuv foizi, KPI pog'onalari, staj va kechikish qoidalari; davr berilsa: nechta jarima, bonus va tuzatish, nechta odamga (jami faqat kamida 3 kishi bo'yicha), ochiq avans va qarzlar ham shunday."}
+    input_schema:
+      type: object
+      properties:
+        period: {type: string, description: "YYYY-MM; empty = the catalog and rules only"}
+  - name: payroll_calculate
+    write: true
+    preview: true
+    description: {en: "Calculate (or recalculate) a DRAFT or CALCULATED payroll period: base, sales percent and KPI, seniority, bonuses, fines (lateness from attendance too), deductions, advance and debt instalments. Runs only on a person's approval; never freezes or pays a period, and a FROZEN or PAID month is refused.", uz: "DRAFT yoki CALCULATED ish haqi davrini hisoblash (qayta hisoblash): oklad, sotuv foizi va KPI, staj, bonuslar, jarimalar (davomatdan kechikish ham), ushlanmalar, avans va qarz bo'laklari. Faqat odam tasdig'i bilan; davrni hech qachon muzlatmaydi va to'lamaydi, FROZEN yoki PAID oy rad etiladi."}
+    input_schema:
+      type: object
+      properties:
+        period: {type: string, description: "YYYY-MM (or the period's id from payroll_status)"}
+        dry_run: {type: boolean, description: "check and describe it without calculating"}
+      required: [period]
+  - name: payroll_explain_payslip
+    description: {en: "Explain one person's payslip line by line, each amount with its reason, to the person who is asking — sent to them as a private message, never in your answer and never to a group, and only when their HR web account may see that payslip (as on the HR page: a person with only their own scope gets only their own). You get back whether it was sent: say it went privately, never repeat or guess an amount.", uz: "Bir kishining hisob-varag'ini qatorma-qator, har bir summani sababi bilan so'rayotgan odamga tushuntirish — unga shaxsiy xabar bo'lib boradi, hech qachon javobingda yoki guruhda emas, faqat uning HR veb-akkaunti shu hisob-varaqni ko'ra olsa (HR sahifasidagidek: faqat o'zini ko'radigan odam faqat o'zinikini oladi). Senga yuborildimi-yo'qmi qaytadi: shaxsiy yuborilganini ayt, hech qachon summani takrorlama yoki taxmin qilma."}
+    input_schema:
+      type: object
+      properties:
+        employee: {type: string, description: "the person's name or employee number, as the asker wrote it"}
+        period: {type: string, description: "YYYY-MM; empty = their latest calculated payslip"}
+      required: [employee]
+grants:
+  hr.payroll: [payroll_status, payroll_adjustments, payroll_calculate, payroll_explain_payslip]
+  hr.head: [payroll_status, payroll_adjustments, payroll_calculate, payroll_explain_payslip]   # H.B.B does what its team does (01.12)
+config: {}
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: true

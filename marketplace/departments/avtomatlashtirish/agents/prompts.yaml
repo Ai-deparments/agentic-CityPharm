@@ -1,0 +1,18 @@
+id: prompts
+order: 2
+name:
+  en: Prompt boshqaruvi AI
+  uz: Prompt boshqaruvi AI
+persona: null
+role:
+  en: Prompt boshqaruvi AI
+  uz: Prompt boshqaruvi AI
+kind: job
+tier: T0
+default: false
+prompt: ''
+tools:
+- builtin:notify
+status: none
+sources: []
+notes: ''

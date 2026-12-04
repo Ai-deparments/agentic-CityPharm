@@ -1,0 +1,343 @@
+id: professional_network
+name:
+  en: Professional network
+  uz: Professional tarmoq
+description:
+  en: >-
+    The connected person's own profile on a professional network (LinkedIn): who is connected and what the connection
+    allows, what was published through here, and publishing from that profile — a post with text, a link, pictures, a video
+    or a document, a poll, a post shared again — changing or deleting such a post, a comment or a reaction under a post.
+    Every change is approved by a person first, exactly as it will be made.
+  uz: >-
+    Ulangan odamning professional tarmoqdagi (LinkedIn) o'z profili: kim ulangan va ulanish nimalarga ruxsat beradi, shu
+    yerdan nimalar joylangan va o'sha profildan joylash — matn, havola, rasmlar, video yoki hujjatli post, so'rovnoma,
+    postni qayta ulashish — shunday postni tahrirlash yoki o'chirish, post ostiga izoh yoki reaksiya. Har bir o'zgarishni
+    avval odam aynan qanday bo'lishini ko'rib tasdiqlaydi.
+tools:
+- name: profile
+  description:
+    en: "Whose profile is connected, what this connection can and cannot do, and until when its token works. Read it before the first post, when something is refused, or when someone asks what is possible here."
+    uz: "Kimning profili ulangan, bu ulanish nimani qila oladi va nimani qila olmaydi, token qachongacha ishlaydi. Birinchi postdan oldin, biror narsa rad etilganda yoki kimdir nima qilish mumkinligini so'raganda o'qi."
+  input_schema:
+    type: object
+    properties: {}
+  returns:
+    type: object
+    required: [ready, can, cannot]
+    properties:
+      ready: {type: boolean}
+      missing: {type: array, items: {type: string}}
+      profile:
+        type: [object, "null"]
+        properties:
+          name: {type: string}
+      can: {type: array, items: {type: string}}
+      cannot: {type: array, items: {type: string}}
+      token_until: {type: [string, "null"], description: "the day its token stops working"}
+      days_left: {type: [integer, "null"]}
+      note: {type: string}
+      as_of: {type: string}
+  sample: {}
+  demo:
+    ready: true
+    missing: []
+    profile: {name: "Demo Profile"}
+    can: ["publish text, links, 1-20 pictures, a video or a document", "polls", "share again a post published here", "change the text of, or delete, a post published here", "comment and react under a post"]
+    cannot: ["read posts, statistics, views, comments or messages", "publish from a company page", "publish at a set time"]
+    token_until: "2027-01-30"
+    days_left: 60
+    as_of: "2026-12-01 10:00"
+- name: posts
+  description:
+    en: "What was published on the profile through here, newest first: each post's id, kind, text, when, who sees it and its link; and the comments and reactions made through here. LinkedIn gives this connection no views, likes, comments of others, nor posts made elsewhere: never say any."
+    uz: "Profilga shu yerdan nimalar joylangan, eng yangisi birinchi: har bir postning ID si, turi, matni, vaqti, kim ko'rishi va havolasi; shu yerdan yozilgan izohlar va qo'yilgan reaksiyalar ham. LinkedIn bu ulanishga ko'rishlar, layklar, boshqalarning izohlari va boshqa joydan qo'yilgan postlarni bermaydi: ularni hech qachon aytma."
+  input_schema:
+    type: object
+    properties:
+      limit: {type: integer, description: "1–50, default 10"}
+  returns:
+    type: object
+    required: [count, posts, comments, reactions]
+    properties:
+      count: {type: integer}
+      posts:
+        type: array
+        items:
+          type: object
+          required: [id, kind, text, link]
+          properties:
+            id: {type: string}
+            kind: {type: string, enum: [text, link, picture, pictures, video, document, poll, reshare]}
+            text: {type: string}
+            date: {type: [string, "null"]}
+            visibility: {type: string, enum: [public, connections]}
+            link: {type: string}
+            edited: {type: [string, "null"]}
+      comments:
+        type: array
+        items:
+          type: object
+          required: [id, post, text]
+          properties:
+            id: {type: string}
+            post: {type: string}
+            text: {type: string}
+            date: {type: [string, "null"]}
+            link: {type: string}
+      reactions:
+        type: array
+        items:
+          type: object
+          required: [post, reaction]
+          properties:
+            post: {type: string}
+            reaction: {type: string}
+            date: {type: [string, "null"]}
+            link: {type: string}
+      note: {type: string}
+      as_of: {type: string}
+  sample: {limit: 5}
+  demo:
+    count: 1
+    posts:
+    - {id: "urn:li:share:7000000000000000001", kind: text, text: "Sotuv bo'limini qurishda 3 ta qadam", date: "2026-11-28 10:00",
+       visibility: public, link: "https://www.linkedin.com/feed/update/urn:li:share:7000000000000000001/", edited: null}
+    comments: []
+    reactions: []
+    note: "only what was published through here: LinkedIn gives this connection no other posts and no statistics"
+    as_of: "2026-12-01 10:00"
+- name: publish_post
+  description:
+    en: "Publish one post from the connected profile, now: text alone, or with a link (link), 1–20 pictures, one MP4 video or one document (files or a studio video's job_id; never mixed). Who sees it is the person's choice. A person approves the exact post first."
+    uz: "Ulangan profildan hozir bitta post joylash: faqat matn, yoki havola (link), 1–20 ta rasm, bitta MP4 video yoki bitta hujjat bilan (files yoki studiya videosining job_id si; aralashtirilmaydi). Kim ko'rishini odam tanlaydi. Avval odam aynan shu postni tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: "the whole post as it will be read, at most 3000 characters: plain text with line breaks and #hashtags, no markdown"}
+      text_from: {type: string, enum: [theirs, agreed, left_to_me], description: "whose text it is: theirs (the person's own words); agreed (your draft, which they saw in full and agreed to); left_to_me (they themself told you to write it and post it without showing it; 'propose a text' is not this). None of these yet: ask them first, do not call"}
+      visibility: {type: string, enum: [public, connections], description: "the person's choice: public (everyone) or connections (only the profile's connections)"}
+      first_comment: {type: string, description: "a first comment written under the post right after it, when the person wants one; at most 1250 characters"}
+      files: {type: array, items: {type: string}, description: "pictures (JPG, PNG, GIF, WebP), one MP4 video or one document (PDF, DOC, DOCX, PPT, PPTX): a file sent in this chat by its name exactly as you got it, or a public https:// link to the file itself"}
+      job_id: {type: string, description: "or a finished video of the video studio"}
+      link: {type: string, description: "a page shown as a card under the text (https://…); give link_title with it"}
+      link_title: {type: string, description: "the card's title, at most 200 characters"}
+      link_description: {type: string, description: "the card's line under the title, at most 250 characters"}
+      title: {type: string, description: "a document's or a video's title, at most 200 characters (a document needs one)"}
+      alt: {type: string, description: "what the pictures show, for people who cannot see them"}
+      no_reshare: {type: boolean, description: "true: nobody can share it again; default false"}
+    required: [text, text_from, visibility]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id, link]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      kind: {type: string}
+      visibility: {type: string}
+      link: {type: string, description: "give it exactly as it is"}
+      message: {type: string}
+  demo: {ok: true, id: "urn:li:share:7000000000000000017", kind: text, visibility: public,
+         link: "https://www.linkedin.com/feed/update/urn:li:share:7000000000000000017/", message: "Published on LinkedIn"}
+- name: publish_poll
+  description:
+    en: "Publish a poll from the connected profile, now: the post's text, a question (at most 140 characters), 2–4 options (at most 30 characters each) and for how long (1, 3, 7 or 14 days). Its question and options cannot be changed later. A person approves it first."
+    uz: "Ulangan profildan hozir so'rovnoma joylash: post matni, savol (140 belgigacha), 2–4 ta variant (har biri 30 belgigacha) va muddati (1, 3, 7 yoki 14 kun). Savol va variantlarni keyin o'zgartirib bo'lmaydi. Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: "the post above the poll, at most 3000 characters"}
+      question: {type: string, description: "at most 140 characters"}
+      options: {type: array, items: {type: string}, description: "2–4, at most 30 characters each"}
+      days: {type: integer, enum: [1, 3, 7, 14]}
+      visibility: {type: string, enum: [public, connections], description: "the person's choice"}
+    required: [text, question, options, days, visibility]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id, link]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      kind: {type: string}
+      visibility: {type: string}
+      link: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: "urn:li:ugcPost:7000000000000000018", kind: poll, visibility: public,
+         link: "https://www.linkedin.com/feed/update/urn:li:ugcPost:7000000000000000018/", message: "Poll published on LinkedIn"}
+- name: reshare_post
+  description:
+    en: "Share a post again from the connected profile, with words of its own: a post published here (posts lists them) or one by its LinkedIn link (a share or ugcPost link). A person approves it first."
+    uz: "Postni ulangan profildan o'z so'zi bilan qayta ulashish: shu yerdan joylangan post (posts ro'yxati) yoki LinkedIn havolasi bilan (share yoki ugcPost havolasi). Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      post: {type: string, description: "its id (posts lists them), 'last' for the newest one published here, or its LinkedIn link"}
+      text: {type: string, description: "the words above it, at most 3000 characters; may be empty"}
+      visibility: {type: string, enum: [public, connections], description: "the person's choice"}
+    required: [post, visibility]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id, link]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      kind: {type: string}
+      visibility: {type: string}
+      link: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: "urn:li:share:7000000000000000019", kind: reshare, visibility: public,
+         link: "https://www.linkedin.com/feed/update/urn:li:share:7000000000000000019/", message: "Shared again on LinkedIn"}
+- name: edit_post
+  description:
+    en: "Change the text of a post published here (posts lists them). Only the text: its pictures, video, document, link, poll and who sees it stay. A person approves the new text first."
+    uz: "Shu yerdan joylangan postning matnini o'zgartirish (posts ro'yxati). Faqat matn: rasmlari, videosi, hujjati, havolasi, so'rovnomasi va kim ko'rishi o'zgarmaydi. Avval odam yangi matnni tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      post: {type: string, description: "its id or link (posts lists them), or 'last' for the newest"}
+      text: {type: string, description: "the whole new text, at most 3000 characters"}
+    required: [post, text]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id, link]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      link: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: "urn:li:share:7000000000000000001", link: "https://www.linkedin.com/feed/update/urn:li:share:7000000000000000001/",
+         message: "The post's text was changed"}
+- name: delete_post
+  description:
+    en: "Delete for good a post published here (posts lists them), only when the person asked for exactly that. A person approves it first; LinkedIn cannot bring it back."
+    uz: "Shu yerdan joylangan postni butunlay o'chirish (posts ro'yxati), faqat odam aynan shuni so'raganda. Avval odam tasdiqlaydi; LinkedIn uni qaytara olmaydi."
+  input_schema:
+    type: object
+    properties:
+      post: {type: string, description: "its id or link (posts lists them), or 'last' for the newest"}
+    required: [post]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: "urn:li:share:7000000000000000001", message: "Deleted from LinkedIn"}
+- name: comment_post
+  description:
+    en: "Write one comment from the connected profile under a post: one published here, or one by its LinkedIn link. Only under the post the person named, with the words they asked for or agreed to. A person approves it first."
+    uz: "Ulangan profildan post ostiga bitta izoh yozish: shu yerdan joylangan post yoki LinkedIn havolasi bilan. Faqat odam aytgan post ostiga, u so'ragan yoki rozi bo'lgan so'zlar bilan. Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      post: {type: string, description: "its id (posts lists them), 'last' for the newest one published here, or its LinkedIn link"}
+      text: {type: string, description: "the comment, at most 1250 characters"}
+    required: [post, text]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id, post]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      post: {type: string}
+      link: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: "7000000000000000020", post: "urn:li:share:7000000000000000001",
+         link: "https://www.linkedin.com/feed/update/urn:li:share:7000000000000000001/", message: "Comment written on LinkedIn"}
+- name: edit_comment
+  description:
+    en: "Change the words of a comment written here (posts lists them). A person approves it first."
+    uz: "Shu yerdan yozilgan izohning so'zlarini o'zgartirish (posts ro'yxati). Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      comment: {type: string, description: "its id (posts lists them), or 'last' for the newest"}
+      text: {type: string, description: "the whole new comment, at most 1250 characters"}
+    required: [comment, text]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      post: {type: string}
+      link: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: "7000000000000000020", post: "urn:li:share:7000000000000000001",
+         link: "https://www.linkedin.com/feed/update/urn:li:share:7000000000000000001/", message: "The comment was changed"}
+- name: delete_comment
+  description:
+    en: "Delete a comment written here (posts lists them), only when the person asked for exactly that. A person approves it first."
+    uz: "Shu yerdan yozilgan izohni o'chirish (posts ro'yxati), faqat odam aynan shuni so'raganda. Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      comment: {type: string, description: "its id (posts lists them), or 'last' for the newest"}
+    required: [comment]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      post: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: "7000000000000000020", post: "urn:li:share:7000000000000000001", message: "The comment was deleted"}
+- name: react_post
+  description:
+    en: "Put one reaction from the connected profile on a post: one published here, or one by its LinkedIn link. Only on the post the person named. A person approves it first."
+    uz: "Ulangan profildan postga bitta reaksiya qo'yish: shu yerdan joylangan post yoki LinkedIn havolasi bilan. Faqat odam aytgan postga. Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      post: {type: string, description: "its id (posts lists them), 'last' for the newest one published here, or its LinkedIn link"}
+      reaction: {type: string, enum: [like, celebrate, love, insightful, support, funny]}
+    required: [post, reaction]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, post, reaction]
+    properties:
+      ok: {type: boolean}
+      post: {type: string}
+      reaction: {type: string}
+      link: {type: string}
+      message: {type: string}
+  demo: {ok: true, post: "urn:li:share:7000000000000000001", reaction: like,
+         link: "https://www.linkedin.com/feed/update/urn:li:share:7000000000000000001/", message: "Reaction put on LinkedIn"}
+- name: remove_reaction
+  description:
+    en: "Take the profile's own reaction off a post it was put on here (posts lists them). A person approves it first."
+    uz: "Shu yerdan qo'yilgan o'z reaksiyasini postdan olib tashlash (posts ro'yxati). Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      post: {type: string, description: "the post's id or link (posts lists the reactions)"}
+    required: [post]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, post]
+    properties:
+      ok: {type: boolean}
+      post: {type: string}
+      message: {type: string}
+  demo: {ok: true, post: "urn:li:share:7000000000000000001", message: "The reaction was taken off"}

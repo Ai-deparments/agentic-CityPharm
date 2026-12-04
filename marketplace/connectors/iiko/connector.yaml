@@ -1,0 +1,37 @@
+id: iiko
+name: iiko (restaurant POS)
+capabilities:
+- pos
+- stock
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env:
+- IIKO_API_KEY
+- IIKO_APP_ID
+- IIKO_CLIENT_SECRET
+tools: [list_branches, sales_summary, product_search, product_sales, stock_levels, slow_movers, purchase_documents]   # the pos and stock contracts
+data_policy:
+  copies:
+    en: Nothing. Sales, stock and documents are read from iiko when asked.
+    uz: Hech narsa. Savdo, qoldiq va hujjatlar so'ralganda iiko dan o'qiladi.
+  personal_data: false        # supplier names only; never guests or employees
+sources:
+- https://api-ru.iiko.services/docs
+- https://api-ru.iiko.services/api-docs/docs
+notes:
+  en: "iikoCloud API, read-only, built from iiko's official OpenAPI spec on 2026-10-13: check it with ./bin/agentco check iiko --real on the first restaurant before relying on it. Sign-in v2 (appId + clientSecret of the platform's app on iiko's Developer Portal, apiKey made by the restaurant in iikoWeb → Integrations → API keys) gives a one-hour token, renewed by itself. Restaurants = iiko organizations; sales from the OLAP sales report (per restaurant, day and dish, at most 31 days a call, so longer periods are split; field names read from iiko first); stock balances per store; products from the nomenclature. iiko's API has no orders to suppliers: purchase documents are incoming invoices (goods received) and internal transfers of the last 30 days. Returns are not reported (null). Fallback for restaurants without iikoWeb: the iikoServer API with an iiko user (each login holds a licence seat): not built."
+  uz: "iikoCloud API, faqat o'qiydi, iiko ning rasmiy OpenAPI spetsifikatsiyasi asosida 2026-10-13 da yasalgan: unga tayanishdan oldin birinchi restoranda ./bin/agentco check iiko --real bilan tekshiring. Kirish v2 (platformaning iiko Developer Portal dagi ilovasining appId + clientSecret, restoran iikoWeb → Integratsiyalar → API kalitlari da yaratgan apiKey) bir soatlik token beradi, o'zi yangilanadi. Restoranlar = iiko tashkilotlari; savdo OLAP savdo hisobotidan (restoran, kun va taom bo'yicha, bir so'rovda 31 kungacha, uzunroq davr bo'linadi; maydon nomlari avval iiko dan o'qiladi); ombor qoldig'i har bir ombor bo'yicha; mahsulotlar nomenklaturadan. iiko API da ta'minotchiga buyurtmalar yo'q: xarid hujjatlari — oxirgi 30 kundagi kirim nakladnoylari (kelgan tovar) va ichki ko'chirishlar. Qaytarishlar berilmaydi (null). iikoWeb yo'q restoranlar uchun iikoServer API (har bir kirish litsenziya o'rnini egallaydi): yasalmagan."
+docs: https://api-ru.iiko.services/docs
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  IIKO_API_KEY:
+    label: {en: "API key", uz: "API kaliti"}
+    where: {en: "iikoWeb → Integrations → API keys (it decides which restaurants are visible)", uz: "iikoWeb → Integratsiyalar → API kalitlari (qaysi restoranlar ko'rinishini belgilaydi)"}
+  IIKO_APP_ID:
+    label: {en: "Platform app id", uz: "Platforma ilova ID"}
+    where: {en: "From us: the platform's app on iiko's Developer Portal", uz: "Bizdan: platformaning iiko Developer Portal dagi ilovasi"}
+    secret: false
+  IIKO_CLIENT_SECRET:
+    label: {en: "Platform app secret", uz: "Platforma ilova siri"}
+    where: {en: "From us: the platform's app on iiko's Developer Portal", uz: "Bizdan: platformaning iiko Developer Portal dagi ilovasi"}

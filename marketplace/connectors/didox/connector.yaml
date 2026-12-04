@@ -1,0 +1,46 @@
+id: didox
+name: Didox e-invoices
+capabilities:
+- einvoice
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env:
+- DIDOX_PARTNER_TOKEN
+- COMPANY_TIN
+- DIDOX_PASSWORD
+env_optional:            # only to use Didox's test server
+- DIDOX_API_URL
+tools: [list_invoices]   # the einvoice contract
+data_policy:
+  copies:
+    en: "nothing — read from Didox when asked: invoices with their counterparties' names and TINs"
+    uz: "hech narsa — so'ralganda Didox'dan o'qiladi: hisob-fakturalar, kontragentlar nomi va STIR'i bilan"
+  personal_data: true    # a counterparty can be a sole trader: a person's name and TIN
+notes:
+  en: "Didox partner API (an accredited e-invoice operator: the company's my.soliq invoices), built from its official docs (api-docs.didox.uz) on 2026-10-13: the partner token on every call, a user token from the company's TIN and Didox password (360 minutes, kept), then GET /v2/documents (incoming and outgoing invoices by their date, 100 a page). Didox locks the account after repeated wrong passwords, so a refused password is never tried again until it is changed. Only reads: nothing is created, signed, sent, rejected or deleted; signing stays in Didox with the company's e-signature. Check it with ./bin/agentco check didox --real on the first client (DIDOX_API_URL=https://testapi3.didox.uz for Didox's test server)."
+  uz: "Didox hamkor API (akkreditatsiyalangan operator: kompaniyaning my.soliq hisob-fakturalari), rasmiy hujjatlari (api-docs.didox.uz) asosida 2026-10-13 da yozilgan: har chaqiruvda hamkor tokeni, kompaniya STIR'i va Didox paroli bilan foydalanuvchi tokeni (360 daqiqa, saqlab turiladi), keyin GET /v2/documents (kiruvchi va chiquvchi fakturalar sanasi bo'yicha, sahifasiga 100 ta). Didox noto'g'ri parollar takrorlansa hisobni bloklaydi, shuning uchun rad etilgan parol o'zgartirilmaguncha qayta urinilmaydi. Faqat o'qiydi: hech narsa yaratilmaydi, imzolanmaydi, yuborilmaydi, rad etilmaydi va o'chirilmaydi; imzolash Didox'da kompaniya ERI si bilan. Birinchi mijozda ./bin/agentco check didox --real bilan tekshiring (Didox test serveri uchun DIDOX_API_URL=https://testapi3.didox.uz)."
+sources:
+- finance-agent/src/integrations/didox
+- https://api-docs.didox.uz/ru/home
+- https://api-docs.didox.uz/ru/integrators-documents
+- https://api-docs.didox.uz/ru/integrators-catalogs
+docs: https://api-docs.didox.uz/ru/home
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  DIDOX_PARTNER_TOKEN:
+    label: {en: "Partner token", uz: "Hamkor tokeni"}
+    where: {en: "From Didox's account manager (t.me/Didox_account)", uz: "Didox akkaunt menejeridan (t.me/Didox_account)"}
+  COMPANY_TIN:
+    label: {en: "Company TIN (INN)", uz: "Kompaniya STIR (INN)"}
+    where: {en: "The company's 9-digit tax number, the one it signs in to Didox with", uz: "Kompaniyaning 9 xonali soliq raqami (Didox'ga shu raqam bilan kiriladi)"}
+    secret: false
+    example: "123456789"
+  DIDOX_PASSWORD:
+    label: {en: "Didox password", uz: "Didox paroli"}
+    where: {en: "The company's Didox password (a token is made from it; after 25 wrong passwords Didox locks the account for good, so it is never retried)", uz: "Kompaniyaning Didox paroli (undan token olinadi; 25 ta noto'g'ri paroldan keyin Didox hisobni butunlay bloklaydi, shuning uchun qayta urinilmaydi)"}
+  DIDOX_API_URL:
+    label: {en: "Didox address (optional)", uz: "Didox manzili (ixtiyoriy)"}
+    where: {en: "Leave it empty for the real Didox; https://testapi3.didox.uz only for Didox's test server", uz: "Haqiqiy Didox uchun bo'sh qoldiring; https://testapi3.didox.uz faqat Didox test serveri uchun"}
+    secret: false
+    example: "https://testapi3.didox.uz"

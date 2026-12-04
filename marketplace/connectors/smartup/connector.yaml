@@ -1,0 +1,31 @@
+id: smartup
+name: Smartup ERP (Green White Solutions)
+capabilities: [pos, stock]
+transport: python
+entry: tools.py
+modes: [mock]                  # real once its _real_* calls are written and `./bin/agentco check smartup --real` passes
+status: mock-only
+env:
+- SMARTUP_URL
+- SMARTUP_LOGIN
+- SMARTUP_PASSWORD
+tools: [list_branches, sales_summary, product_search, stock_levels, slow_movers, purchase_documents]   # the pos and stock contracts; optional: product_sales, customer_purchases, create_intake_draft
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: true
+notes:
+  en: "Smartup ERP API (HTTPS, JSON, Basic auth; read methods end in $export): orders, returns, stock, clients, payments, agents. The client wrote \"samrttab\": confirm it is Smartup. Real calls after the docs are confirmed with Green White (support@greenwhite.uz)."
+  uz: "Smartup ERP API (HTTPS, JSON, Basic auth; o'qish metodlari $export bilan tugaydi): buyurtmalar, qaytarishlar, qoldiq, mijozlar, to'lovlar, agentlar. Mijoz \"samrttab\" deb yozgan: Smartup ekanini tasdiqlang. Haqiqiy chaqiruvlar Green White bilan hujjatlar tasdiqlangach (support@greenwhite.uz)."
+docs: https://helpdesk-erp.greenwhite.uz/support/solutions/articles/101000521867
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  SMARTUP_URL:
+    label: {en: "Smartup address", uz: "Smartup manzili"}
+    where: {en: "Your Smartup address", uz: "Smartup manzilingiz"}
+    secret: false
+  SMARTUP_LOGIN:
+    label: {en: "Login", uz: "Login"}
+    where: {en: "A Smartup user for the AI, with read rights", uz: "AI uchun o'qish huquqli Smartup foydalanuvchisi"}
+    secret: false
+  SMARTUP_PASSWORD:
+    label: {en: "Password", uz: "Parol"}
+    where: {en: "That user's password", uz: "Shu foydalanuvchining paroli"}

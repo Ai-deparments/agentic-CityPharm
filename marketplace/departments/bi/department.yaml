@@ -1,0 +1,17 @@
+id: bi
+number: 14
+name:
+  en: Analytics and BI
+  uz: Analitika va BI AI
+description:
+  en: Every piece exists inside one project for one client. There is no company-wide BI.
+  uz: Har bir qism faqat bitta mijozning bitta loyihasi ichida mavjud. Kompaniya bo'yicha umumiy BI yo'q.
+color: '#C98A10'
+category: ai-service
+always_on: false
+default_enabled: false
+readiness: build
+director: null
+sources:
+- finance-agent/src/agents/fpa
+- coordination-app/src

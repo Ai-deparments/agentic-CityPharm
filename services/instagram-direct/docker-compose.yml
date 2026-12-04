@@ -1,0 +1,16 @@
+# Check once: docker compose build && docker compose run --rm instagram-direct check
+# Then:       docker compose up -d        (logs: docker compose logs -f)
+services:
+  instagram-direct:
+    build: .
+    image: agentco/instagram-direct
+    restart: unless-stopped
+    env_file: .env
+    # The API front listens only on the server's 127.0.0.1, and so does the webhook (Caddy passes HTTPS to it):
+    # the container shares the server's network.
+    network_mode: host
+    volumes:
+      - instagram-direct:/data      # the refreshed token: it opens the account's messages, so it never leaves this volume
+
+volumes:
+  instagram-direct:

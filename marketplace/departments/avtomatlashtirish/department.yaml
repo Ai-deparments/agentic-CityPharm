@@ -1,0 +1,14 @@
+id: avtomatlashtirish
+number: 15
+name:
+  en: Automation
+  uz: Avtomatlashtirish AI
+description: ''
+color: '#3F83D4'
+category: platform
+always_on: false
+default_enabled: false
+readiness: core
+director: null
+sources:
+- OpenExecutive/packages/core/openexecutive/scheduler

@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard.sh",
+            "timeout": 10,
+            "statusMessage": "проверка законов"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/decision-tree.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "crossSessionInbound": "accept",
+  "_комментарий_crossSessionInbound": "Агенты отдела (claude --bg) шлют сюда отчёты. Без этого каждое их сообщение останавливается с вопросом «пустить?», потому что они запущены с agents/settings.json, а эта сессия — с --dangerously-skip-permissions, и классы разрешений не совпадают. Область действия — только сессии, открытые в этой папке проекта."
+}

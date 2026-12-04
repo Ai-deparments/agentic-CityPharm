@@ -1,0 +1,40 @@
+id: billz
+name: BILLZ (sales and stock)
+capabilities:
+- pos
+- stock
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- BILLZ_SECRET_TOKEN
+tools:        # the pos and stock contracts (marketplace/capabilities)
+- list_branches
+- sales_summary
+- product_search
+- product_sales
+- customer_purchases
+- stock_levels
+- slow_movers
+- purchase_documents
+- create_intake_draft
+data_policy:
+  copies:
+    en: Nothing by default. The DWH copies sales and stock on a schedule.
+    uz: Sukut bo'yicha hech narsa. DWH sotuv va qoldiqni jadval bo'yicha nusxalaydi.
+  personal_data: true        # customer_purchases: the customer's name and phone
+notes:
+  en: "BILLZ 2.0 public API with the company's integration key (BILLZ → Settings → Integrations → BILLZ_SECRET_TOKEN). Real mode is built from docs.billz.io and its OpenAPI file: check it with ./bin/agentco check billz on the first client. Intakes (prixod) stay in demo mode."
+  uz: "Kompaniyaning integratsiya kaliti bilan BILLZ 2.0 ochiq API (BILLZ → Sozlamalar → Integratsiyalar → BILLZ_SECRET_TOKEN). Haqiqiy rejim docs.billz.io va OpenAPI fayli asosida yasalgan: birinchi mijozda ./bin/agentco check billz bilan tekshiring. Kirim (prixod) sinov rejimida qoladi."
+sources:
+- retail-taminot/backend/app/integrations/billz/mock.py
+- retail-taminot/backend/app/integrations/billz/real.py
+- https://docs.billz.io/
+docs: https://docs.billz.io/
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  BILLZ_SECRET_TOKEN:
+    label: {en: "Integration key", uz: "Integratsiya kaliti"}
+    where: {en: "BILLZ → Settings → Integrations → secret token", uz: "BILLZ → Sozlamalar → Integratsiyalar → maxfiy kalit (secret token)"}

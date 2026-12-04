@@ -1,0 +1,3 @@
+#!/bin/sh
+# Refuses a commit that changes the platform team's files (scripts/guard.py). Installed by `make install`.
+exec python3 "$(git rev-parse --show-toplevel)/scripts/guard.py" commit

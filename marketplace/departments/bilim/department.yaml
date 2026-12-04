@@ -1,0 +1,15 @@
+id: bilim
+number: 16
+name:
+  en: Knowledge
+  uz: Bilim va ma'lumot AI
+description: ''
+color: '#5058CF'
+category: ai-service
+always_on: false
+default_enabled: false
+readiness: adapt
+director: null
+sources:
+- yuridik-yordamchi/src/lib
+- OpenExecutive/packages/core/openexecutive/knowledge

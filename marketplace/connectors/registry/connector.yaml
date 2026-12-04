@@ -1,0 +1,24 @@
+id: registry
+name: Staff list (the platform's own)
+capabilities:
+- staff
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+default_mode: real      # the company's own list, no outside system: real data unless company.yaml says otherwise
+env: []                 # no key: the staff list is in the company's own database (the Staff page)
+tools:                  # the staff contract (set_work_hours: a change, approved by a person each time)
+- list_employees
+- branches
+- set_work_hours
+data_policy:
+  copies:
+    en: "Nothing more: it reads the staff list HR keeps on the Staff page (the company's own database) and the branches in company.yaml, and writes one thing there — a person's working hours from a date, once a person approved it (with who asked and the approval). Agents get names, positions, departments, branches, dates and working hours only — never a phone or a Telegram account."
+    uz: "Boshqa hech narsa: HR Xodimlar sahifasida yuritadigan ro'yxatni (kompaniyaning o'z bazasi) va company.yaml dagi filiallarni o'qiydi va u yerga bitta narsani yozadi — odam tasdiqlagandan keyin xodimning biror sanadan ish vaqtini (kim so'ragani va tasdiq bilan). Agentlar faqat ism, lavozim, bo'lim, filial, sanalar va ish vaqtini oladi — hech qachon telefon yoki Telegram akkauntini emas."
+  personal_data: true
+notes:
+  en: "The platform's own staff list (docs/staff.md): people and branches are kept on the monitor's Staff page (Manage → Staff), or imported there from Excel. Real mode is its default (the company's own data, no outside system): it answers from the list inside the running company (the database is its own); demo staff only when company.yaml asks for them (connectors: staff: {use: registry, mode: mock}). `agentco check registry --real` runs outside the company and says so."
+  uz: "Platformaning o'z xodimlar ro'yxati (docs/staff.md): xodimlar va filiallar monitoringning Xodimlar sahifasida (Boshqaruv → Xodimlar) yuritiladi yoki u yerga Exceldan yuklanadi. Standart rejimi real (kompaniyaning o'z ma'lumoti, tashqi tizim yo'q): ishlayotgan kompaniya ichida shu ro'yxatdan javob beradi (baza uning o'zi); demo xodimlar faqat company.yaml so'rasa (connectors: staff: {use: registry, mode: mock}). `agentco check registry --real` kompaniyadan tashqarida ishlaydi va shuni aytadi."

@@ -1,0 +1,35 @@
+# DEMO company for City Pharm's own installation: invented branches and demo connectors only, no people, no keys.
+# The real company.yaml lives only on City Pharm's server (docs/clients-and-privacy.md); this one is the stand's.
+company:
+  id: citypharm-demo
+  name: City Pharm
+  industry_pack: general
+  language: uz
+  timezone: Asia/Tashkent
+  currency: UZS
+  description: "City Pharm — Toshkentdagi dorixonalar tarmogʻi: dori-darmon, vitaminlar, gigiyena va tibbiy buyumlar.
+    Demo: filiallar va raqamlar uydirma, haqiqiy tizim ulanmagan."
+  locations: [Yunusobod, Chilonzor, Sergeli, Mirzo Ulugʻbek, Yakkasaroy]
+  categories: [Dori-darmon, Vitaminlar, Gigiyena, Tibbiy buyumlar, Bolalar uchun]
+
+llm:
+  api_key_env: ANTHROPIC_API_KEY
+  daily_budget_usd: 25
+
+departments:
+  savdo: on
+  taminot: on
+  moliya: off
+  marketing: off
+  hr: on
+  bi: on
+  cx: off
+  data: on
+
+connectors:
+  pos: {use: billz, mode: mock}                 # demo until City Pharm says which system it keeps sales in
+  stock: {use: billz, mode: mock}
+  attendance: {use: attendance, mode: off}
+
+people:
+  - {name: Owner, telegram_id: null, owner: true}

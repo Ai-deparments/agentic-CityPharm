@@ -1,0 +1,97 @@
+# What each kind of spreadsheet holds, and which of its columns the agents' questions need (agentco/sheets.py, the
+# `sheets` connector, the monitor's Spreadsheets page). A required field must have a column; a row whose required
+# field is empty is left out (a "Jami" / "Итого" line too). `guess`: header names that usually mean that column,
+# compared without case, spaces and punctuation, exact names first, then names that contain one.
+# `main`: the table that answers its capability (setting it switches the capability to the spreadsheet); the others
+# add to a main one.
+
+sales:
+  label: {en: Sales, uz: Savdo}
+  hint:
+    en: "One row per sale, or per product and day: the date, the product and the amount; the branch, the quantity and the receipt if the sheet has them."
+    uz: "Har bir sotuv yoki mahsulot va kun uchun bitta qator: sana, mahsulot va summa; bo'lsa filial, soni va chek ham."
+  capability: pos
+  main: true
+  fields:
+    date: {type: date, required: true, label: {en: Date, uz: Sana},
+           guess: [date, day, sana, kun, saledate, sotuvsanasi, дата, день, число, датапродажи]}
+    product: {type: text, required: true, label: {en: Product, uz: Mahsulot},
+              guess: [product, item, goods, productname, mahsulot, mahsulotnomi, tovar, taom, nomi, name, товар, наименование,
+                      номенклатура, продукт, продукция, блюдо, название]}
+    revenue: {type: number, required: true, label: {en: Amount, uz: Summa},
+              guess: [revenue, amount, total, sum, sales, salesamount, summa, tushum, jami, savdo, сумма, выручка, итого, продажи,
+                      суммапродаж, стоимость]}
+    quantity: {type: number, label: {en: Quantity, uz: Soni},
+               guess: [quantity, qty, units, count, pcs, soni, miqdor, miqdori, dona, количество, колво, кол, шт, штук]}
+    branch: {type: text, label: {en: Branch, uz: Filial},
+             guess: [branch, store, shop, outlet, location, restaurant, filial, dokon, restoran, филиал, магазин, точка, ресторан,
+                     подразделение]}
+    receipt: {type: text, label: {en: Receipt, uz: Chek},
+              guess: [receipt, receiptno, check, order, orderid, chek, chekraqami, buyurtma, чек, номерчека, заказ, номерзаказа]}
+    sku: {type: text, label: {en: Code (SKU), uz: Kod (artikul)},
+          guess: [sku, code, article, barcode, productcode, kod, artikul, shtrixkod, код, артикул, штрихкод]}
+    currency: {type: text, label: {en: Currency, uz: Valyuta}, guess: [currency, valyuta, валюта]}
+
+products:
+  label: {en: Products and prices, uz: Mahsulotlar va narxlar}
+  hint:
+    en: "A price list: the product and its price, with its code if there is one. Product search finds prices here."
+    uz: "Narxlar ro'yxati: mahsulot va uning narxi, bo'lsa kodi bilan. Mahsulot qidiruvi narxni shu yerdan topadi."
+  capability: pos
+  main: false
+  fields:
+    product: {type: text, required: true, label: {en: Product, uz: Mahsulot},
+              guess: [product, item, goods, productname, mahsulot, mahsulotnomi, tovar, taom, nomi, name, товар, наименование,
+                      номенклатура, продукт, продукция, блюдо, название]}
+    price: {type: number, label: {en: Price, uz: Narx},
+            guess: [price, unitprice, saleprice, retailprice, narx, narxi, sotuvnarxi, цена, ценапродажи, розничнаяцена, стоимость]}
+    sku: {type: text, label: {en: Code (SKU), uz: Kod (artikul)},
+          guess: [sku, code, article, barcode, productcode, kod, artikul, shtrixkod, код, артикул, штрихкод]}
+    currency: {type: text, label: {en: Currency, uz: Valyuta}, guess: [currency, valyuta, валюта]}
+
+stock:
+  label: {en: Stock, uz: Qoldiq}
+  hint:
+    en: "What is on hand: the product and its quantity, per branch or warehouse if the sheet has them."
+    uz: "Bor qoldiq: mahsulot va uning miqdori, bo'lsa filial yoki ombor bo'yicha."
+  capability: stock
+  main: true
+  fields:
+    product: {type: text, required: true, label: {en: Product, uz: Mahsulot},
+              guess: [product, item, goods, productname, mahsulot, mahsulotnomi, tovar, nomi, name, товар, наименование,
+                      номенклатура, продукт, продукция, название]}
+    quantity: {type: number, required: true, label: {en: On hand, uz: Qoldiq},
+               guess: [stock, onhand, balance, remaining, available, quantity, qty, qoldiq, miqdor, soni, остаток, остатки,
+                       свободныйостаток, наличие, количество, колво]}
+    branch: {type: text, label: {en: Branch or warehouse, uz: Filial yoki ombor},
+             guess: [branch, warehouse, store, shop, location, filial, ombor, dokon, филиал, склад, магазин, точка]}
+    sku: {type: text, label: {en: Code (SKU), uz: Kod (artikul)},
+          guess: [sku, code, article, barcode, productcode, kod, artikul, shtrixkod, код, артикул, штрихкод]}
+    reserved: {type: number, label: {en: Reserved, uz: Bron qilingan},
+               guess: [reserved, reserve, bron, rezerv, резерв, зарезервировано, врезерве]}
+    in_transit: {type: number, label: {en: In transit, uz: Yo'lda}, guess: [intransit, transit, yolda, впути, втранзите]}
+    date: {type: date, label: {en: As of, uz: Sana holatiga}, guess: [asof, date, sana, дата, надату]}
+
+purchases:
+  label: {en: Purchase orders, uz: Xarid buyurtmalari}
+  hint:
+    en: "Orders to suppliers, one row per product line: the order number, what was ordered and what arrived."
+    uz: "Ta'minotchilarga buyurtmalar, har bir mahsulot uchun bitta qator: buyurtma raqami, nima buyurtma qilingan va nima kelgan."
+  capability: stock
+  main: false
+  fields:
+    document: {type: text, required: true, label: {en: Order number, uz: Buyurtma raqami},
+               guess: [document, ordernumber, orderno, order, po, number, invoice, hujjat, buyurtmaraqami, buyurtma, raqam, документ,
+                       номерзаказа, заказ, номер, накладная]}
+    date: {type: date, label: {en: Date, uz: Sana}, guess: [date, orderdate, sana, дата, датазаказа]}
+    supplier: {type: text, label: {en: Supplier, uz: Ta'minotchi},
+               guess: [supplier, vendor, taminotchi, yetkazibberuvchi, поставщик, контрагент]}
+    branch: {type: text, label: {en: Branch or warehouse, uz: Filial yoki ombor},
+             guess: [branch, warehouse, store, filial, ombor, филиал, склад, магазин]}
+    product: {type: text, label: {en: Product, uz: Mahsulot},
+              guess: [product, item, goods, mahsulot, mahsulotnomi, tovar, nomi, name, товар, наименование, номенклатура, продукт]}
+    ordered: {type: number, label: {en: Ordered, uz: Buyurtma qilingan},
+              guess: [ordered, orderedqty, buyurtmaqilingan, заказано, quantity, qty, soni, miqdor, количество, колво]}
+    received: {type: number, label: {en: Received, uz: Qabul qilingan},
+               guess: [received, receivedqty, arrived, qabulqilingan, qabul, kelgan, получено, принято, поступило]}
+    status: {type: text, label: {en: Status, uz: Holat}, guess: [status, state, holat, статус, состояние]}

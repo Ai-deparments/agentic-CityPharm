@@ -1,0 +1,42 @@
+id: hikvision
+name: Hikvision terminals and recorders (local network)
+capabilities: [attendance, cctv]
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env:
+- HIKVISION_HOSTS
+- HIKVISION_USER
+- HIKVISION_PASSWORD
+env_optional:            # without it lateness is not known (the terminals hold no schedules)
+- HIKVISION_WORK_START
+tools: [attendance_day, camera_status]   # the attendance and cctv contracts
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: true
+notes:
+  en: "Hikvision ISAPI on the devices themselves (the platform's server must be on the same network): face/fingerprint terminal events and registered people for attendance, recorder channels (online or not) and disk health for cameras; a device that does not answer is reported, the others still answer. No pictures or video are read. Free; the official guide needs a free Hikvision partner (TPP) account, so the endpoint names were built on 2026-10-13 from community sources and real devices' answers published by the hikvision_next project: verify them on the first device with ./bin/agentco check hikvision --real. Only reads."
+  uz: "Hikvision ISAPI qurilmalarning o'zida (platforma serveri shu tarmoqda bo'lishi kerak): davomat uchun yuz/barmoq terminali hodisalari va ro'yxatdagi odamlar, kameralar uchun registrator kanallari (ishlayaptimi) va disk holati; javob bermagan qurilma ko'rsatiladi, qolganlari javob beradi. Rasm yoki video o'qilmaydi. Bepul; rasmiy qo'llanma uchun bepul Hikvision hamkor (TPP) hisobi kerak, shuning uchun endpoint nomlari 2026-10-13 da jamoatchilik manbalari va hikvision_next loyihasi e'lon qilgan haqiqiy qurilma javoblari asosida yasalgan: birinchi qurilmada ./bin/agentco check hikvision --real bilan tekshiring. Faqat o'qiydi."
+sources:
+- https://tpp.hikvision.com/download/ISAPI_OTAP
+- https://github.com/maciej-or/hikvision_next
+docs: https://tpp.hikvision.com/download/ISAPI_OTAP
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  HIKVISION_HOSTS:
+    label: {en: "Device addresses", uz: "Qurilma manzillari"}
+    where: {en: "The terminals' and recorders' IP addresses on the company network, comma separated (static IPs). A branch after = says where a device stands", uz: "Kompaniya tarmog'idagi terminal va registratorlar IP manzillari, vergul bilan (statik IP). = dan keyin filial nomi qurilma qayerdaligini bildiradi"}
+    secret: false
+    example: "192.168.1.20=Chilonzor, 192.168.1.21:8080"
+  HIKVISION_USER:
+    label: {en: "Device user", uz: "Qurilma foydalanuvchisi"}
+    where: {en: "A separate device account for the AI, lowest rights that can read events", uz: "AI uchun alohida qurilma hisobi, hodisalarni o'qiy oladigan eng past huquq"}
+    secret: false
+  HIKVISION_PASSWORD:
+    label: {en: "Device password", uz: "Qurilma paroli"}
+    where: {en: "That account's password", uz: "Shu hisob paroli"}
+  HIKVISION_WORK_START:
+    label: {en: "Work starts at (optional)", uz: "Ish boshlanishi (ixtiyoriy)"}
+    where: {en: "When the working day begins: arrivals after it count as late. Empty = lateness is not counted", uz: "Ish kuni qachon boshlanadi: undan keyin kelganlar kechikkan hisoblanadi. Bo'sh = kechikish hisoblanmaydi"}
+    secret: false
+    example: "09:00"

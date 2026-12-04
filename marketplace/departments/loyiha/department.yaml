@@ -1,0 +1,15 @@
+id: loyiha
+number: 18
+name:
+  en: Project coordination
+  uz: Loyiha koordinatsiyasi
+description:
+  en: Project stages with deadlines, crew booking, evidence and hand-offs, for businesses that deliver projects (solar, construction, store openings).
+  uz: Muddatli loyiha bosqichlari, brigadalarni band qilish, dalillar va topshirishlar; loyiha asosida ishlaydigan bizneslar uchun (quyosh, qurilish,
+    do'kon ochish).
+color: '#8A6D1F'
+category: department
+readiness: adapt
+sources:
+- coordination-app/src/main/java/uz/example/coordination/workflow
+- coordination-app/src/main/java/uz/example/coordination/project

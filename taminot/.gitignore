@@ -1,0 +1,61 @@
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.venv
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# демо-файлы заказчика — клиентские данные, в репозиторий не кладём
+tests/fixtures/*.xlsx
+.telegram-state/
+mcp/__pycache__/
+
+# Рабочие папки агентских сессий. CLAUDE.md в них генерируется из
+# реестра scripts/make_personas.py при каждом запуске — держать их
+# в репозитории значит хранить вторую копию того же, и она разойдётся.
+agents/*/
+!agents/settings.json
+logs/
+
+# Документы собираются из расчёта и содержат закупочные цены клиента.
+data/documents/
+.claude/settings.local.json
+vault/
+vault-rag/
+
+# Пути внутри зависят от машины — собирает deploy/setup_mac.sh.
+.mcp.json
+# Ключи и личное: на каждой машине свои.
+*.session
+assets/avatars/_tmp/
+.npm-cache/
+
+# вход в дашборд: хеши паролей и ключ подписи сессий
+.dashboard/
+
+# OAuth-токены MCP учёта: только на этой машине
+.secrets/
+
+# сборка TypeScript
+ui/tsconfig.tsbuildinfo
+
+# рабочие копии агентов Claude Code
+.claude/worktrees/
+
+# правила, поменянные в дашборде (web/nastroyki.py): у каждой установки свои
+config/clients/*.override.json
+config/clients/*.override.json.*
+
+# Настройки машины (сервер): пути ящика и склада, порты. Ключей там нет,
+# но у каждой машины свои — собирает deploy/setup_linux.sh.
+config/mashina.conf
+config/clients/*.hisobotlar.json
+config/clients/*.hisobotlar.json.*
+
+# Next.js: зависимости и сборки
+ui/node_modules
+ui/.next/
+ui/.next-*/

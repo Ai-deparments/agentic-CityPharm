@@ -1,0 +1,20 @@
+id: data
+number: 9
+name:
+  en: Data and warehouse
+  uz: Data Departamenti
+description:
+  en: a camera shop's agents run on mock BILLZ data. They become real only when the BILLZ connector works.
+  uz: Do'kon agentlari sinov BILLZ ma'lumotlarida ishlaydi. BILLZ konnektori ishlagandagina haqiqiy bo'ladi.
+color: '#1C8F66'
+category: department
+always_on: false
+default_enabled: false
+readiness: adapt
+director:
+  persona: Muhammad Umar
+  title: Data Direktori · CDO AI
+  order: 1
+sources:
+- retail-taminot/backend/app/agents
+- internal/agents/sklad

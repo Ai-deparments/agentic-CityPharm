@@ -1,0 +1,66 @@
+id: attendance-checkin
+version: 0.3.0
+name: {en: Attendance by check-in, uz: "Davomat: Keldim / Ketdim"}
+description:
+  en: >-
+    Attendance without devices and without typing: before each person's start the bot sends them a private message with
+    one button, ✅ Came, and they prove they are at work by sharing a Telegram live location within their branch's
+    radius (set per branch: 20 m for a street shop, 50 m in a mall); at their end time a 🏁 Left button. Every mark is
+    kept in the company's own database with the company's time — the branch and how far from it, never a location;
+    each person's own schedule tells who was on time, late (by how many minutes), absent or off, and how many hours
+    they worked — computed in code, not guessed by an AI. The day's report is posted to the group every evening, and
+    the HR agents answer from the same records as they would from Verifix or Hikvision. Without branch positions, the
+    buttons alone, in the group or in a private chat.
+  uz: >-
+    Qurilmasiz va yozmasdan davomat: har bir xodimga ish boshlanishidan oldin bot shaxsiy xabar yuboradi — bitta ✅
+    Keldim tugmasi; xodim filial radiusi ichida Telegram jonli joylashuvini ulashib, ishda ekanini tasdiqlaydi (radius
+    har filial uchun: ko'chadagi do'konga 20 m, savdo markazida 50 m); ish vaqti tugaganda 🏁 Ketdim tugmasi. Har bir
+    belgi kompaniyaning o'z bazasida kompaniya vaqti bilan saqlanadi — filial va undan masofa, joylashuv hech qachon
+    saqlanmaydi; har bir xodimning o'z ish jadvali bo'yicha kim vaqtida kelgani, kechikkani (necha daqiqa), kelmagani
+    yoki dam olgani va necha soat ishlagani kod bilan hisoblanadi — AI taxmin qilmaydi. Har kuni kechqurun kunlik
+    hisobot guruhga yuboriladi, HR agentlari esa Verifix yoki Hikvisiondagidek shu yozuvlardan javob beradi. Filiallar
+    joylashuvi kiritilmagan bo'lsa — faqat tugmalar, guruhda yoki shaxsiy chatda.
+category: feature
+core: ">=0.4"
+provider: provider.py
+features:                      # what a Telegram group switches on (company.yaml groups: features:, the Groups page), and a
+                               # role gives its holders (company.yaml roles: features:, the Roles page)
+  attendance: {en: Attendance, uz: Davomat}   # staff check in and out with the bot's buttons; holders of a role with it are expected at work
+config:
+  report_time: "19:00"         # the daily report in every group with attendance on (company time); "" = no report; needs a restart
+  grace_minutes: 5             # late only after this many minutes past a person's start (the minutes are counted from the start)
+  private: true                # people may also check in in a private chat with the bot (/davomat there): with roles, only
+                               # those whose role gives attendance; without roles, people in `people:`. Location check-in
+                               # and the reminders need it
+  verify: location             # location | none: a check-in counts only with a live location within a branch's radius
+                               # (Staff page → Branches: position and radius), while any active branch has a position;
+                               # none = the buttons alone
+  verify_checkout: false       # the check-out needs a live location too (by default the 🏁 button alone)
+  button_only: []              # branches (id or name) whose people check in with the button alone (e.g. a basement
+                               # where phones get no GPS)
+  session_minutes: 20          # after ✅ the bot waits this long for the live location (5–60)
+  remind_before: [60, 5]       # private reminders this many minutes before each person's start (staff list); [] = none
+  remind_checkout: true        # a private 🏁 reminder at each person's end time while they are checked in
+  daily_summary: false         # each person's own day sent to them privately once it is over:
+                               # "Bugun: 08:57–18:04, 9 soat 7 daq (12 daq kechikish)"
+  default:                     # the schedule of everyone without one of their own (and of accounts not on the staff list)
+    start: "09:00"
+    end: "18:00"
+    days_off: [sun]            # mon tue wed thu fri sat sun (or dushanba … yakshanba)
+  holidays: []                 # the company's days off for everyone: ["2026-12-31", "2027-01-01..2027-01-02"]
+  keep_days: 730               # marks older than this are deleted every night; 0 = kept for ever
+  staff: []                    # DEPRECATED: once a role gives attendance, who is expected at work is the Staff page's
+                               # people holding such a role (their hours and branch on their record), and this is not read.
+                               # Without such a role: who is expected, each with their own schedule:
+                               # - {name: Aziz Karimov, telegram_id: 111, branch: Chilonzor, start: "08:00", end: "17:00",
+                               #    days_off: [sat, sun], leave: ["2026-10-20", "2026-11-01..2026-11-14"]}
+                               # telegram_id may be left out for someone in `people:` with the same name
+data_policy:
+  copies:
+    en: "Each check-in and check-out: who (the Telegram account, and the name from the staff list), when, in which chat and branch, and — when made with a live location — how far from the branch and how precise the phone was (metres). Never a position: the location itself is read in memory, compared with the branch, and dropped. Which reminders were sent to whom (7 days). In the company's own database; the marks for keep_days (730 by default)."
+    uz: "Har bir kelish va ketish belgisi: kim (Telegram akkaunti va xodimlar ro'yxatidagi ismi), qachon, qaysi chat va filialda, jonli joylashuv bilan bo'lsa — filialdan qancha masofada va telefon qanchalik aniq bo'lgani (metrda). Joylashuvning o'zi hech qachon saqlanmaydi: u xotirada filial bilan solishtiriladi va tashlab yuboriladi. Kimga qaysi eslatma yuborilgani (7 kun). Kompaniyaning o'z bazasida; belgilar keep_days davomida (standart 730 kun)."
+  personal_data: true
+  retention_days: 730
+notes:
+  en: "Who is expected at work: the Staff page's people who hold a role with Attendance (Manage → Roles), with the hours, branch and language of their record and their Telegram account bound there (Invite to Telegram); each gets the reminders and checks in by live location, privately. Give each branch its position and radius on the Staff page (Branches). The group board (/davomat) and /keldim, /ketdim still work: with location check-in, ✅ in a group sends the person to their private chat. Switch it on per group for the board and the evening report: the Groups page or ./bin/agentco groups feature <chat> --feature attendance [--branch Chilonzor]. Connect HR's agents to it: ./bin/agentco add checkin --mode real. Companies without such a role still use the deprecated staff: setting (no reminders). docs/attendance.md."
+  uz: "Ishga kim kelishi kerak: Xodimlar sahifasidagi Davomat beruvchi rolga ega xodimlar (Boshqaruv → Rollar), ish vaqti, filiali va tili o'z yozuvidan, Telegram akkaunti o'sha yerda bog'langan (Telegramga taklif). Har biri eslatma oladi va shaxsiy chatda jonli joylashuv bilan belgilanadi. Har bir filialning joylashuvi va radiusini Xodimlar sahifasida (Filiallar) kiriting. Guruhdagi /davomat taxtasi va /keldim, /ketdim ishlayveradi: joylashuv bilan belgilashda guruhdagi ✅ xodimni shaxsiy chatga yo'naltiradi. Taxta va kechki hisobot uchun guruhda yoqiladi: Guruhlar sahifasi yoki ./bin/agentco groups feature <chat> --feature attendance [--branch Chilonzor]. HR agentlarini ulash: ./bin/agentco add checkin --mode real. Bunday roli yo'q kompaniyalar eskirgan staff: sozlamasidan foydalanadi (eslatmasiz). docs/attendance.md."

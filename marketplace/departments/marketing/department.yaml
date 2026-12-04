@@ -1,0 +1,19 @@
+id: marketing
+number: 2
+name:
+  en: Marketing
+  uz: Marketing Departamenti
+description: ''
+color: '#DD7A1F'
+category: department
+always_on: false
+default_enabled: false
+readiness: adapt
+director:
+  persona: Mahsun
+  title: Marketing Direktori · CMO AI
+  order: 3
+sources:
+- creator-agent/kreator-agent
+- news-agent
+- internal/agents/market

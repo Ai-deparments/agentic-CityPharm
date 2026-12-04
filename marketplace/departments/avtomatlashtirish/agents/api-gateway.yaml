@@ -1,0 +1,18 @@
+id: api-gateway
+order: 7
+name:
+  en: API gateway AI
+  uz: API gateway AI
+persona: null
+role:
+  en: API gateway AI
+  uz: API gateway AI
+kind: job
+tier: T0
+default: true
+prompt: ''
+tools:
+- builtin:notify
+status: none
+sources: []
+notes: ''

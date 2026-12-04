@@ -1,0 +1,153 @@
+id: timeoff
+name:
+  en: Time off
+  uz: Ta'til va dam olish
+description:
+  en: >-
+    How many people are on leave and when, how many leave requests wait for a decision, how the leave balances stand
+    per leave type, and the company's holidays — from the HR module's time-off tables, as anonymized totals only:
+    never a person's name or id, one person's dates or balance, the kind of leave of a person, a reason or a note.
+    No number is about fewer than 3 people where it could point at one. Only reads.
+  uz: >-
+    Nechta odam qachon ta'tilda, qancha so'rov qaror kutmoqda, ta'til qoldiqlari tur bo'yicha qanday va kompaniyaning
+    bayram kunlari — HR modulining ta'til jadvallaridan, faqat shaxssizlantirilgan jami raqamlar: hech qachon kishining
+    ismi yoki ID si, bir kishining sanalari yoki qoldig'i, kishining ta'til turi, sabab yoki izoh emas. Bir kishiga
+    ishora qilishi mumkin bo'lgan joyda hech bir raqam 3 kishidan kam odam haqida emas. Faqat o'qiydi.
+tools:
+- name: who_is_off
+  description:
+    en: "How many people are off (approved leave) between two dates (default: today; at most 92 days): the count, per department the people away and their days away (departments with fewer than 3 away are shown together; null when fewer than 3 are away in all), and the count per day. Counts only: never a name, one person's dates, the kind of leave or its reason. One department of fewer than 3 people is not answered."
+    uz: "Ikki sana orasida (standart: bugun; ko'pi bilan 92 kun) nechta odam ta'tilda (tasdiqlangan): soni, bo'limlar bo'yicha yo'q odamlar va ularning yo'q kunlari (3 kishidan kam yo'q bo'lgan bo'limlar birga ko'rsatiladi; jami 3 kishidan kam bo'lsa null) va kunlar bo'yicha soni. Faqat sonlar: hech qachon ism, bir kishining sanalari, ta'til turi yoki sababi emas. 3 kishidan kam odamli bitta bo'lim bo'yicha javob berilmaydi."
+  input_schema:
+    type: object
+    properties:
+      date_from: {type: string, description: "YYYY-MM-DD; default today"}
+      date_to: {type: string, description: "YYYY-MM-DD; default date_from"}
+      department: {type: string, description: "one department by name; empty = all"}
+  returns:
+    type: object
+    required: [date_from, date_to, total]
+    properties:
+      date_from: {type: string}
+      date_to: {type: string}
+      total: {type: integer}
+      by_department:
+        type: [array, "null"]
+        items:
+          type: object
+          required: [department, people, days]
+          properties:
+            department: {type: [string, "null"]}
+            people: {type: integer}
+            days: {type: integer}
+      by_day:
+        type: [array, "null"]
+        items:
+          type: object
+          required: [date, people]
+          properties:
+            date: {type: string}
+            people: {type: integer}
+  sample: {date_from: "2026-10-05", date_to: "2026-10-07"}
+  demo:
+    date_from: "2026-10-05"
+    date_to: "2026-10-07"
+    total: 7
+    by_department:
+    - {department: Sotuv, people: 4, days: 10}
+    - {department: "Other departments (shown together: fewer than 3 people each)", people: 3, days: 4}
+    by_day:
+    - {date: "2026-10-05", people: 5}
+    - {date: "2026-10-06", people: 6}
+    - {date: "2026-10-07", people: 4}
+- name: pending_leave_requests_count
+  description:
+    en: "How many leave requests wait for a decision, in all and per leave type, and the oldest waiting day (no names)."
+    uz: "Qancha ta'til so'rovi qaror kutmoqda, jami va tur bo'yicha, hamda eng eski kutayotgan kun (ismlarsiz)."
+  input_schema:
+    type: object
+    properties: {}
+  returns:
+    type: object
+    required: [pending, by_type]
+    properties:
+      pending: {type: integer}
+      by_type:
+        type: array
+        items:
+          type: object
+          required: [leave_type, pending]
+          properties:
+            leave_type: {type: string}
+            pending: {type: integer}
+      oldest_since: {type: [string, "null"]}
+  sample: {}
+  demo:
+    pending: 3
+    by_type:
+    - {leave_type: Annual leave, pending: 2}
+    - {leave_type: Unpaid leave, pending: 1}
+    oldest_since: "2026-09-28"
+- name: leave_balance_summary
+  description:
+    en: "Leave balances this year as totals per leave type (optionally one department): how many people hold a balance, days available in all, days pending; never one person's balance (a leave type held by fewer than 3 people shows no days: null)."
+    uz: "Shu yilgi ta'til qoldiqlari tur bo'yicha jami (ixtiyoriy: bitta bo'lim): qoldiqqa ega odamlar soni, jami mavjud kunlar, kutilayotgan kunlar; hech qachon bir kishining qoldig'i emas (3 kishidan kam odamdagi tur uchun kunlar ko'rsatilmaydi: null)."
+  input_schema:
+    type: object
+    properties:
+      department: {type: string, description: "one department by name; empty = the whole company"}
+      year: {type: integer, description: "the balance year; default this year"}
+  returns:
+    type: object
+    required: [year, types]
+    properties:
+      year: {type: integer}
+      department: {type: [string, "null"]}
+      types:
+        type: array
+        items:
+          type: object
+          required: [leave_type, employees]
+          properties:
+            leave_type: {type: string}
+            employees: {type: integer}
+            days_available: {type: [number, "null"]}
+            days_pending: {type: [number, "null"]}
+            days_average: {type: [number, "null"]}
+  sample: {}
+  demo:
+    year: 2026
+    department: null
+    types:
+    - {leave_type: Annual leave, employees: 24, days_available: 312.5, days_pending: 14, days_average: 13.0}
+    - {leave_type: Sick leave, employees: 24, days_available: 196, days_pending: 0, days_average: 8.2}
+- name: holidays
+  description:
+    en: "The company's holidays of a year (default this year): the holiday's title, first and last day, and which office they are for (null = every office)."
+    uz: "Kompaniyaning bir yildagi bayram kunlari (standart: shu yil): nomi, birinchi va oxirgi kuni, qaysi ofis uchun (null = hamma ofis)."
+  input_schema:
+    type: object
+    properties:
+      year: {type: integer, description: "default this year"}
+  returns:
+    type: object
+    required: [year, holidays]
+    properties:
+      year: {type: integer}
+      holidays:
+        type: array
+        items:
+          type: object
+          required: [title, date_from, date_to]
+          properties:
+            title: {type: string}
+            date_from: {type: string}
+            date_to: {type: string}
+            office: {type: [string, "null"]}
+  sample: {year: 2026}
+  demo:
+    year: 2026
+    holidays:
+    - {title: Yangi yil, date_from: "2026-01-01", date_to: "2026-01-01", office: null}
+    - {title: Navro'z, date_from: "2026-03-21", date_to: "2026-03-21", office: null}
+    - {title: Mustaqillik kuni, date_from: "2026-09-01", date_to: "2026-09-01", office: null}

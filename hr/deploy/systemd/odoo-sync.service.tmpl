@@ -1,0 +1,44 @@
+# @MARK@
+# @BREND@ (Odoo bilan sinxronlash / синхронизация с Odoo). deploy/install.sh shu shablondan @XIZMAT@-odoo-sync.service ni
+# yozadi va @XIZMAT@-odoo-sync.timer bilan yoqadi; --qaytar olib tashlaydi. Odoo faqat oʻqiladi (hrapp odoo-sync).
+# Kompaniya .env da ODOO_URL / ODOO_API_KEY boʻlmasa — "skipped", xato emas. Natija va xato xodimlar sahifasida koʻrinadi.
+# Qoʻlda: sudo systemctl start @XIZMAT@-odoo-sync ; journalctl -u @XIZMAT@-odoo-sync -n 20
+[Unit]
+Description=@BREND@ — Odoo bilan sinxronlash (hrapp odoo-sync)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=@FOYDALANUVCHI@
+Group=@FOYDALANUVCHI@
+WorkingDirectory=@PAPKA@
+EnvironmentFile=@PAPKA@/company/.env
+Environment=COMPANY_DIR=@PAPKA@/company
+Environment=HOME=@PAPKA@
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=@PAPKA@/venv/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@PAPKA@/venv/bin/hrapp odoo-sync --trigger timer
+TimeoutStartSec=20min
+Nice=10
+MemoryMax=1G
+UMask=0077
+
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=@PAPKA@
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+CapabilityBoundingSet=
+AmbientCapabilities=

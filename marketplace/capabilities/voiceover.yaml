@@ -1,0 +1,129 @@
+id: voiceover
+name:
+  en: Recordings in a cloned voice
+  uz: Klon ovozda yozuvlar
+description:
+  en: >-
+    A finished recording of a text in a person's own cloned voice (ElevenLabs), for talking videos, adverts and voice-overs.
+    The person whose voice it is agreed to it. Every recording is a paid quota and puts words in someone's mouth, so a
+    person approves the exact text before it is spoken. The recording stays on this server (data/kreator/voice). The voice
+    messages people send to the bots are the capability `speech`, the bots' spoken answers `tts`.
+  uz: >-
+    Matnning odamning o'z klon ovozida (ElevenLabs) tayyor yozuvi: gapiruvchi videolar, reklama va ovoz berish uchun. Ovoz
+    egasi rozi bo'lgan. Har bir yozuv pullik kvota va birovning og'ziga so'z solish, shuning uchun aytilishidan oldin aniq
+    matnni odam tasdiqlaydi. Yozuv shu serverda qoladi (data/kreator/voice). Odamlar botlarga yuboradigan ovozli xabarlar
+    `speech`, botlarning ovozli javoblari `tts` qobiliyati.
+tools:
+- name: voices
+  description:
+    en: "The account's voices (which is the standing one, which are clones) and the characters left this month."
+    uz: "Akkaunt ovozlari (qaysi biri doimiy, qaysilari klon) va bu oyda qolgan belgilar."
+  input_schema:
+    type: object
+    properties: {}
+  returns:
+    type: object
+    required: [voices]
+    properties:
+      voices:
+        type: array
+        items:
+          type: object
+          required: [voice_id, name, kind]
+          properties:
+            voice_id: {type: string}
+            name: {type: string}
+            kind: {type: string, enum: [clone, ready-made]}
+            standing: {type: boolean, description: "the voice used when none is named"}
+            other: {type: boolean, description: "the ready-made voice of anyone else in a film"}
+      model: {type: string}
+      plan: {type: [string, "null"]}
+      characters_used: {type: [integer, "null"]}
+      characters_limit: {type: [integer, "null"]}
+  sample: {}
+  demo: {voices: [{voice_id: demo-voice, name: Demo, kind: clone, standing: true}], model: eleven_v4, plan: starter,
+         characters_used: 1200, characters_limit: 40000}
+- name: recordings
+  description:
+    en: "The recordings made here, the newest first: the file (for creative:person_video), its exact length, the text, the voice, and its timeline (each phrase with its seconds and the pauses between: where a gesture belongs)."
+    uz: "Shu yerda qilingan yozuvlar, yangisi birinchi: fayl (creative:person_video uchun), aniq uzunligi, matni, ovozi va timeline'i (har ibora soniyasi bilan va oradagi pauzalar: ishora qayerga tushishi)."
+  input_schema:
+    type: object
+    properties:
+      limit: {type: integer, description: "how many, default 10, at most 50"}
+      file: {type: string, description: "one recording alone, with every word and its seconds"}
+  returns:
+    type: object
+    required: [rows]
+    properties:
+      rows:
+        type: array
+        items:
+          type: object
+          required: [file, seconds, text]
+          properties:
+            file: {type: string}
+            at: {type: string}
+            seconds: {type: number}
+            video_seconds: {type: integer, description: "what a video of it lasts: rounded up, at least 4"}
+            text: {type: string, description: "as it is written"}
+            spoken: {type: string, description: "as the voice was told to say it"}
+            language: {type: string}
+            voice: {type: string}
+            timeline: {type: array, items: {type: object}, description: "{from, to, say} and {pause: [from, to]}, in seconds"}
+            words: {type: array, items: {type: array}, description: "with `file`: [word as written, from, to]"}
+  sample: {}
+  demo: {rows: [{file: voice/demo.mp3, at: "2026-11-30T12:00:00+05:00", seconds: 5.56, video_seconds: 6,
+                 text: "Biznesdagi eng katta xato haqida.", voice: Demo,
+                 timeline: [{from: 0.1, to: 5.3, say: "Biznesdagi eng katta xato haqida."}]}]}
+- name: make_recording
+  description:
+    en: "Say one text in the cloned voice: an mp3 with its exact length and its timeline. A person approves the exact text first (one approval, one recording), the way it will be said. Uzbek in Latin letters, names and brands as they are written: the company's pronunciation list and the abbreviations are read the Uzbek way by themselves. Delivery tags such as [excited] or [pause] are never read aloud."
+    uz: "Bitta matnni klon ovozda aytish: aniq uzunligi va timeline'i bilan mp3. Avval odam aniq matnni, qanday aytilishi bilan, tasdiqlaydi (bitta tasdiq, bitta yozuv). O'zbekcha lotin harflarida, nom va brendlar yozilganidek: kompaniyaning talaffuz ro'yxati va qisqartmalar o'zi o'zbekcha o'qiladi. [excited] yoki [pause] kabi ohang teglari o'qilmaydi."
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: "exactly what is said"}
+      voice_id: {type: string, description: "from voices; empty = the standing voice"}
+      language: {type: string, enum: [uz, ru, en], description: "default uz"}
+      model: {type: string, description: "eleven_v4 (default), eleven_v3 (strongest tags), eleven_v4_turbo"}
+      spoken: {type: string, description: "only when the person said how a word is pronounced: the whole text as it must be said; empty = the company's list"}
+    required: [text]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, file, seconds]
+    properties:
+      ok: {type: boolean}
+      file: {type: string}
+      seconds: {type: number}
+      video_seconds: {type: integer}
+      characters: {type: integer}
+      voice: {type: [string, "null"]}
+      timeline: {type: array, items: {type: object}, description: "{from, to, say} and {pause: [from, to]}, in seconds"}
+      message: {type: string}
+  demo: {ok: true, file: voice/demo.mp3, seconds: 5.56, video_seconds: 6, characters: 33, voice: Demo,
+         timeline: [{from: 0.1, to: 5.3, say: "Biznesdagi eng katta xato haqida."}]}
+- name: make_sound
+  description:
+    en: "A sound effect from its description (a hall's murmur, applause), kept in the company's folder and made once per description. Films use it; its price is ElevenLabs characters."
+    uz: "Tavsif bo'yicha ovoz effekti (zal shovqini, qarsak); kompaniya papkasida saqlanadi, bir tavsif bir marta yasaladi. Filmlar ishlatadi; narxi ElevenLabs belgilaridan."
+  optional: true
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: "what is heard, in English, e.g. an audience of 150 people applauding, indoor hall"}
+      seconds: {type: number, description: "1-22, default 10"}
+    required: [text]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, file]
+    properties:
+      ok: {type: boolean}
+      file: {type: string}
+      seconds: {type: number}
+      again: {type: boolean, description: "it was there already: nothing was spent"}
+  demo: {ok: true, file: sounds/demo.mp3, seconds: 10, again: false}

@@ -1,0 +1,167 @@
+id: staff
+name:
+  en: Staff list
+  uz: Xodimlar ro'yxati
+description:
+  en: >-
+    Who works at the company: each person's name, position, department, branch, start date, status and working hours,
+    whether their Telegram account is bound, and the company's branches; and one change, approved by a person each
+    time: someone's working hours from a date. Never a phone number, a Telegram account or anything personal beyond
+    name, position, branch, dates and hours.
+  uz: >-
+    Kompaniyada kim ishlaydi: har bir xodimning ismi, lavozimi, bo'limi, filiali, ishga kirgan sanasi, holati va ish
+    vaqti, Telegram akkaunti ulanganmi, hamda kompaniya filiallari; va har safar odam tasdiqlaydigan bitta o'zgarish:
+    xodimning ish vaqtini biror sanadan o'zgartirish. Hech qachon telefon raqami, Telegram akkaunti yoki ism, lavozim,
+    filial, sanalar va ish vaqtidan boshqa shaxsiy ma'lumot bermaydi.
+tools:
+- name: list_employees
+  description:
+    en: "The staff list (default: people working here now): name, position, department, branch, start date, status, working hours today (null = the company's default) and any change of hours ahead, whether their Telegram is bound and whether a phone is known (never the phone); with the number of people per branch and per department."
+    uz: "Xodimlar ro'yxati (standart: hozir ishlayotganlar): ismi, lavozimi, bo'limi, filiali, ishga kirgan sanasi, holati, bugungi ish vaqti (null = kompaniyaning standart vaqti) va oldindagi ish vaqti o'zgarishi, Telegrami ulanganmi va telefoni ma'lummi (telefonning o'zi hech qachon); filial va bo'lim bo'yicha xodimlar soni bilan."
+  input_schema:
+    type: object
+    properties:
+      branch: {type: string, description: "one branch, by name or id; empty = all"}
+      department: {type: string, description: "one department, by name or id; empty = all"}
+      status: {type: string, enum: [active, left, all], description: "active (default) = working here now; left; all"}
+      query: {type: string, description: "a part of a name or a position; empty = everyone"}
+  returns:
+    type: object
+    required: [employees, total, counts]
+    properties:
+      employees:
+        type: array
+        items:
+          type: object
+          required: [name, status, telegram_bound]
+          properties:
+            name: {type: string}
+            position: {type: [string, "null"]}
+            department: {type: [string, "null"]}
+            branch: {type: [string, "null"]}
+            start_date: {type: [string, "null"]}
+            end_date: {type: [string, "null"]}
+            status: {type: string, enum: [active, left]}
+            telegram_bound: {type: boolean}
+            has_phone: {type: boolean}
+            hours:
+              type: [object, "null"]
+              properties:
+                start: {type: string}
+                end: {type: string}
+                days_off: {type: array, items: {type: string}}
+            hours_next:
+              type: [object, "null"]
+              properties:
+                from: {type: string}
+                start: {type: [string, "null"]}
+                end: {type: [string, "null"]}
+                days_off: {type: [array, "null"], items: {type: string}}
+      total: {type: integer}
+      shown: {type: integer}
+      counts:
+        type: object
+        required: [branches, departments]
+        properties:
+          branches:
+            type: array
+            items:
+              type: object
+              required: [branch, employees]
+              properties:
+                branch: {type: [string, "null"]}
+                employees: {type: integer}
+          departments:
+            type: array
+            items:
+              type: object
+              required: [department, employees]
+              properties:
+                department: {type: [string, "null"]}
+                employees: {type: integer}
+  sample: {}
+  demo:
+    employees:
+    - {name: Demo Xodim 1, position: Sotuvchi, department: Sotuv, branch: Chilonzor, start_date: "2025-03-01", end_date: null, status: active, telegram_bound: true, has_phone: true, hours: {start: "09:00", end: "17:00", days_off: [sun]}, hours_next: {from: "2026-10-20", start: "10:00", end: "18:00", days_off: [sun]}}
+    - {name: Demo Xodim 2, position: Kassir, department: Sotuv, branch: Chilonzor, start_date: "2026-01-15", end_date: null, status: active, telegram_bound: false, has_phone: true, hours: null, hours_next: null}
+    - {name: Demo Xodim 3, position: Omborchi, department: Ombor, branch: Yunusobod, start_date: "2024-09-10", end_date: null, status: active, telegram_bound: true, has_phone: false, hours: {start: "22:00", end: "06:00", days_off: [sat, sun]}, hours_next: null}
+    total: 3
+    shown: 3
+    counts:
+      branches:
+      - {branch: Chilonzor, employees: 2}
+      - {branch: Yunusobod, employees: 1}
+      departments:
+      - {department: Sotuv, employees: 2}
+      - {department: Ombor, employees: 1}
+- name: branches
+  description:
+    en: "The company's branches: id, name, address, whether its position on the map is set and the radius around it, whether it is open, and how many people work there."
+    uz: "Kompaniya filiallari: id, nomi, manzili, xaritadagi joylashuvi belgilanganmi va uning atrofidagi radius, ochiqmi va u yerda nechta xodim ishlaydi."
+  input_schema:
+    type: object
+    properties: {}
+  returns:
+    type: object
+    required: [branches]
+    properties:
+      branches:
+        type: array
+        items:
+          type: object
+          required: [id, name, has_position, radius_m]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            address: {type: [string, "null"]}
+            has_position: {type: boolean}
+            radius_m: {type: integer}
+            active: {type: boolean}
+            employees: {type: [integer, "null"]}
+  sample: {}
+  demo:
+    branches:
+    - {id: chilonzor, name: Chilonzor, address: "Chilonzor 9-kvartal", has_position: true, radius_m: 50, active: true, employees: 2}
+    - {id: yunusobod, name: Yunusobod, address: "", has_position: false, radius_m: 50, active: true, employees: 1}
+- name: set_work_hours
+  optional: true                 # only a staff system that keeps working hours
+  description:
+    en: "Change one working person's working hours from a date (default today) until any later dated change; past days keep the hours they were worked under. Find them by name (a part is enough when only one person matches; when several do, nothing changes and you get the candidates: ask which one). start and end are exact 24-hour HH:MM (\"9 to 5\" = 09:00 and 17:00; an end before the start is a night shift); days_off mon … sun, or leave it out to keep theirs. A past from_date (at most 62 days back) is a correction: lateness from that day is recounted."
+    uz: "Ishlayotgan bitta xodimning ish vaqtini biror sanadan (standart bugundan) keyingi belgilangan o'zgarishgacha o'zgartirish; o'tgan kunlar o'sha paytdagi ish vaqti bilan qoladi. Xodim ismi bo'yicha topiladi (faqat bitta odam mos kelsa, ismning bir qismi yetarli; bir nechtasi mos kelsa, hech narsa o'zgarmaydi va nomzodlar qaytadi: qaysi biri ekanini so'rang). start va end aniq 24 soatlik HH:MM (\"9 dan 5 gacha\" = 09:00 va 17:00; tugashi boshlanishidan oldin bo'lsa — tungi smena); days_off mon … sun, yoki o'zinikini saqlash uchun bermang. O'tgan from_date (ko'pi bilan 62 kun oldin) — tuzatish: o'sha kundan beri kechikishlar qayta hisoblanadi."
+  input_schema:
+    type: object
+    properties:
+      employee: {type: string, description: "the person's name as on the staff list (list_employees)"}
+      start: {type: string, description: "HH:MM, 24-hour: 09:00"}
+      end: {type: string, description: "HH:MM, 24-hour: 18:00 (before start = ends the next morning)"}
+      days_off: {type: array, items: {type: string, enum: [mon, tue, wed, thu, fri, sat, sun]}, description: "their weekly days off; leave out to keep the ones they have"}
+      from_date: {type: string, description: "YYYY-MM-DD the new hours apply from; empty = today"}
+    required: [employee, start, end]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [employee, after, from, changed]
+    properties:
+      employee: {type: string}
+      branch: {type: [string, "null"]}
+      position: {type: [string, "null"]}
+      before: {type: [object, "null"]}
+      after: {type: [object, "null"]}
+      from: {type: string}
+      until: {type: [string, "null"]}
+      recount: {type: boolean}
+      changed: {type: boolean}
+      message: {type: string}
+  sample: {}
+  demo:
+    employee: Demo Xodim 1
+    branch: Chilonzor
+    position: Sotuvchi
+    before: {start: "09:00", end: "17:00", days_off: [sun]}
+    after: {start: "10:00", end: "18:00", days_off: [sun]}
+    from: "2026-10-20"
+    until: null
+    recount: false
+    changed: true
+    message: "Demo Xodim 1's hours from 20.10.2026: 10:00–18:00, off: Sun."

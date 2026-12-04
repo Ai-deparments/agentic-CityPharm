@@ -1,0 +1,45 @@
+id: gemini-speech
+name: Google Gemini (speech to text)
+capabilities:
+- speech
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- GEMINI_API_KEY
+env_optional:
+- GEMINI_STT_MODEL            # another Gemini model that takes audio (gemini-3.8-flash unless said)
+tools:
+- name: transcribe
+  description:
+    en: Turn a voice message into text with Google's Gemini 3.8 Flash through Google's own API (Uzbek, Russian and English, mixed too). Used by the fronts and the seller desk for voice messages.
+    uz: Ovozli xabarni Google'ning o'z API'si orqali Gemini 3.8 Flash bilan matnga aylantiradi (o'zbek, rus va ingliz tili, aralash bo'lsa ham). Frontlar va sotuvchi paneli ovozli xabarlar uchun ishlatadi.
+  input_schema:
+    type: object
+    properties:
+      path: {type: string, description: the audio file on this server}
+      language: {type: string, description: "uz, ru or en; empty = detect"}
+      terms: {type: array, items: {type: string}, description: names and words to listen for}
+    required: [path]
+data_policy:
+  copies:
+    en: nothing — the audio goes to Google for this one request and the temporary file here is deleted right after
+    uz: hech narsa — ovoz shu bitta so'rov uchun Google'ga yuboriladi, bu yerdagi vaqtinchalik fayl darhol o'chiriladi
+  personal_data: true
+notes:
+  en: "Cloud: voice messages leave the server, so the company must agree to it. About $0.003 per minute of speech, counted in the daily budget. The same GEMINI_API_KEY as Gemini's voice answers (gemini-tts) and the video studio. GEMINI_STT_MODEL picks another model that takes audio."
+  uz: "Bulut: ovozli xabarlar serverdan chiqadi, shuning uchun kompaniya rozi bo'lishi kerak. Bir daqiqa nutq taxminan $0.003, kunlik byudjetga qo'shiladi. Gemini ovozli javoblari (gemini-tts) va video studiya bilan bir xil GEMINI_API_KEY. GEMINI_STT_MODEL ovoz qabul qiladigan boshqa modelni tanlaydi."
+docs: https://ai.google.dev/gemini-api/docs/audio
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  GEMINI_API_KEY:
+    label: {en: "API key", uz: "API kaliti"}
+    where: {en: "aistudio.google.com → Get API key → Create API key", uz: "aistudio.google.com → Get API key → Create API key"}
+    example: "AIza…"
+  GEMINI_STT_MODEL:
+    label: {en: "Model (optional)", uz: "Model (ixtiyoriy)"}
+    where: {en: "Empty = gemini-3.8-flash; another Gemini model that takes audio", uz: "Bo'sh = gemini-3.8-flash; ovoz qabul qiladigan boshqa Gemini modeli"}
+    secret: false
+    example: "gemini-3.8-flash"

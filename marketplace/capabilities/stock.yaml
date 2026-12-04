@@ -1,0 +1,167 @@
+id: stock
+name:
+  en: Stock and warehouse
+  uz: Qoldiq va ombor
+description:
+  en: >-
+    Stock per product and branch, slow movers and purchase documents from the company's stock system — the same one as
+    sales (BILLZ, iiko) or a separate warehouse system (MoySklad, 1C). Every stock connector answers in this shape.
+  uz: >-
+    Kompaniyaning ombor tizimidan mahsulot va filial bo'yicha qoldiq, kam sotilayotganlar va xarid hujjatlari — savdo bilan
+    bir tizim (BILLZ, iiko) yoki alohida ombor tizimi (MoySklad, 1C). Har bir ombor konnektori shu shaklda javob beradi.
+fresh_hours: 4                          # older figures are said out loud (docs/integrations.md)
+tools:
+- name: stock_levels
+  description:
+    en: Stock per product and branch; null means the system does not report that number (unknown, not zero)
+    uz: Mahsulot va filial bo'yicha qoldiq; null — tizim bu sonni bermaydi (noma'lum, nol emas)
+  input_schema:
+    type: object
+    properties:
+      branch_id: {type: string, description: one branch; empty = all}
+      query: {type: string, description: product name or SKU; empty = everything (may be cut)}
+  returns:
+    type: object
+    required: [as_of, rows]
+    properties:
+      as_of: {type: string}
+      rows:
+        type: array
+        items:
+          type: object
+          required: [branch_id, product, sellable]
+          properties:
+            branch_id: {type: string}
+            product: {type: string}
+            product_id: {type: [string, "null"]}
+            sellable: {type: [number, "null"]}
+            reserved: {type: [number, "null"]}
+            in_transit: {type: [number, "null"]}
+      truncated: {type: boolean}
+  sample: {query: a}
+  demo:
+    as_of: "2026-10-01T09:00:00+05:00"
+    rows:
+    - {branch_id: demo-1, product_id: demo-p1, product: Lavash klassik (xamir), sellable: 120, reserved: 0, in_transit: 40}
+    - {branch_id: demo-2, product_id: demo-p1, product: Lavash klassik (xamir), sellable: 18, reserved: null, in_transit: null}
+- name: slow_movers
+  description:
+    en: Products with stock but few sales in the last N days (default 60), with days of stock left; only those with at least min_on_hand on hand and at most max_sold sold (max_sold 0 = nothing sold)
+    uz: Qoldig'i bor, lekin oxirgi N kunda (standart 60) kam sotilgan mahsulotlar, necha kunga yetishi bilan; faqat qoldig'i kamida min_on_hand va sotilgani ko'pi bilan max_sold bo'lganlar (max_sold 0 = umuman sotilmagan)
+  input_schema:
+    type: object
+    properties:
+      days: {type: integer}
+      branch_id: {type: string}
+      min_on_hand: {type: number, description: "only products with at least this many on hand"}
+      max_sold: {type: number, description: "only products with at most this many sold in the period; 0 = nothing sold"}
+  returns:
+    type: object
+    required: [days, slow_movers]
+    properties:
+      days: {type: integer}
+      slow_movers:
+        type: array
+        items:
+          type: object
+          required: [branch_id, product, on_hand, sold]
+          properties:
+            branch_id: {type: string}
+            product: {type: string}
+            on_hand: {type: [number, "null"]}
+            sold: {type: [number, "null"]}
+            days_of_stock: {type: [number, "null"], description: "null = nothing sold in the period"}
+            on_hand_at_start: {type: [number, "null"], description: "on hand when the period began: it was already there"}
+            arrived: {type: [number, "null"], description: "units that came in during the period"}
+            supplier: {type: [string, "null"]}
+            last_arrival: {type: [string, "null"], description: "YYYY-MM-DD of its last delivery"}
+            variants: {type: [integer, "null"], description: "sizes and colours counted together in this line"}
+            supply_price: {type: [number, "null"]}
+            retail_price: {type: [number, "null"]}
+            stock_supply_sum: {type: [number, "null"], description: "what the stock on hand cost (supply prices)"}
+      total: {type: integer, description: "products that matched, before the first 100"}
+  sample: {days: 30}
+  demo:
+    days: 60
+    slow_movers:
+    - {branch_id: demo-1, product: Sous achchiq (1 l), on_hand: 46, sold: 3, days_of_stock: 920}
+    - {branch_id: demo-2, product: Salfetka (qadoq), on_hand: 30, sold: 0, days_of_stock: null}
+- name: purchase_documents
+  description:
+    en: Orders to suppliers and transfers between branches, with what was ordered and what arrived
+    uz: Ta'minotchilarga buyurtmalar va filiallararo ko'chirishlar — nima buyurtma qilingan va nima kelgan
+  input_schema:
+    type: object
+    properties:
+      status: {type: string}
+  returns:
+    type: object
+    required: [documents]
+    properties:
+      documents:
+        type: array
+        items:
+          type: object
+          required: [id, type, status, created]
+          properties:
+            id: {type: string}
+            type: {type: string, enum: [purchase, transfer, return]}
+            status: {type: string}
+            created: {type: string}
+            supplier: {type: [string, "null"]}
+            branch_id: {type: [string, "null"]}
+            ordered: {type: [number, "null"]}
+            received: {type: [number, "null"]}
+            lines:
+              type: array
+              items:
+                type: object
+                required: [product]
+                properties:
+                  product: {type: string}
+                  ordered: {type: [number, "null"]}
+                  received: {type: [number, "null"]}
+  sample: {}
+  demo:
+    documents:
+    - id: demo-po-17
+      type: purchase
+      status: partially_received
+      created: "2026-09-26"
+      supplier: Demo Un Savdo
+      branch_id: demo-1
+      ordered: 60
+      received: 40
+      lines: [{product: Un (50 kg), ordered: 40, received: 40}, {product: Yog' (5 l), ordered: 20, received: 0}]
+- name: create_intake_draft
+  description:
+    en: Prepare an intake (goods received) from a purchase order, as a draft a person finishes in the system
+    uz: Buyurtma asosida kirim (prixod) qoralamasini tayyorlash; uni tizimda odam yakunlaydi
+  input_schema:
+    type: object
+    properties:
+      document_id: {type: string}
+      lines:
+        type: array
+        items: {type: object}
+    required: [document_id, lines]
+  write: true
+  preview: true
+  optional: true
+  returns:
+    type: object
+    required: [draft_id, document_id, written]
+    properties:
+      draft_id: {type: string}
+      document_id: {type: string}
+      written: {type: boolean}
+  demo: {draft_id: demo-intake-1, document_id: demo-po-17, written: false}
+pulse:                                  # the owner's business page (docs/business-home.md)
+- id: stock.running_out
+  name: {en: Stock running out, uz: Tugayotgan tovarlar}
+  tool: stock_levels
+  kind: stock_cover                     # under 7 days of recent sales left (agentco/pulse/collect.py)
+  good: down
+  slot: attention
+  attention_when: "> 0"
+  every: 60

@@ -1,0 +1,17 @@
+id: rnd
+number: 6
+name:
+  en: R&D
+  uz: R&D Departamenti
+description: ''
+color: '#A646BA'
+category: department
+always_on: false
+default_enabled: false
+readiness: build
+director:
+  persona: Rafiq
+  title: Innovatsiya Direktori · CTO AI
+  order: 10
+sources:
+- internal/agents/../research-agent

@@ -1,0 +1,60 @@
+id: linkedin
+name: LinkedIn (the connected person's own profile)
+capabilities:
+- professional_network
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready     # built from LinkedIn's official API reference, its permissions checked with a real token (2026-12-01)
+env:
+- LINKEDIN_CLIENT_ID
+- LINKEDIN_CLIENT_SECRET
+- LINKEDIN_ACCESS_TOKEN
+tools:        # the professional_network contract (marketplace/capabilities)
+- profile
+- posts
+- publish_post
+- publish_poll
+- reshare_post
+- edit_post
+- delete_post
+- comment_post
+- edit_comment
+- delete_comment
+- react_post
+- remove_reaction
+data_policy:
+  copies:
+    en: only what was published through here (data/linkedin/posts.json in the company's folder — the post's text, kind, time and link, the comments and reactions made here), because LinkedIn gives this connection no reading of posts; a file goes to LinkedIn from the company's own folder and is not kept by us
+    uz: faqat shu yerdan joylanganlar (kompaniya papkasidagi data/linkedin/posts.json — post matni, turi, vaqti va havolasi, shu yerdan yozilgan izoh va reaksiyalar), chunki LinkedIn bu ulanishga postlarni o'qishga bermaydi; fayl LinkedIn'ga kompaniyaning o'z papkasidan ketadi va bizda saqlanmaydi
+  personal_data: false
+notes:
+  en: "The connected person's own LinkedIn profile through LinkedIn's official API, with the two products every app may have: Share on LinkedIn (w_member_social) and Sign In with LinkedIn using OpenID Connect. What it does: a post with text, a link card, 1-20 pictures, an MP4 video or a document (PDF, Word, PowerPoint); a poll; a post shared again; the text of a post published here changed, the post deleted; a comment written, changed or deleted; a reaction put or taken off. Every change is approved by a person first, exactly as it will be made. What LinkedIn does not give with these products: reading posts, statistics, comments or messages, a company page, a set time. The token works 60 days; then a new one is made and put here. How to connect: docs/linkedin.md."
+  uz: "Ulangan odamning o'z LinkedIn profili, LinkedIn'ning rasmiy API'si orqali, har bir ilova oladigan ikki mahsulot bilan: Share on LinkedIn (w_member_social) va Sign In with LinkedIn using OpenID Connect. Nima qiladi: matnli post, havola kartochkasi, 1-20 ta rasm, MP4 video yoki hujjat (PDF, Word, PowerPoint); so'rovnoma; postni qayta ulashish; shu yerdan joylangan post matnini o'zgartirish, postni o'chirish; izoh yozish, o'zgartirish, o'chirish; reaksiya qo'yish va olib tashlash. Har bir o'zgarishni avval odam aynan qanday bo'lishini ko'rib tasdiqlaydi. Bu mahsulotlar bilan LinkedIn bermaydigan narsalar: postlarni, statistikani, izohlarni yoki xabarlarni o'qish, kompaniya sahifasi, belgilangan vaqtda joylash. Token 60 kun ishlaydi; keyin yangisi olinib shu yerga qo'yiladi. Qanday ulanadi: docs/linkedin.md."
+sources:
+- https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin
+- https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2
+- https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/posts-api
+- https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/little-text-format
+- https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/images-api
+- https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/videos-api
+- https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/documents-api
+- https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/poll-post-api
+- https://learn.microsoft.com/en-us/linkedin/shared/authentication/token-introspection
+docs: https://learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/share-on-linkedin
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  LINKEDIN_CLIENT_ID:
+    label: {en: "Client ID", uz: "Client ID"}
+    where: {en: "linkedin.com/developers → the app → Auth: Client ID", uz: "linkedin.com/developers → ilova → Auth: Client ID"}
+    secret: false
+    example: "86abcd1234efgh"
+  LINKEDIN_CLIENT_SECRET:
+    label: {en: "Primary Client Secret", uz: "Primary Client Secret"}
+    where: {en: "linkedin.com/developers → the app → Auth: Primary Client Secret (WPL_AP1.…)", uz: "linkedin.com/developers → ilova → Auth: Primary Client Secret (WPL_AP1.…)"}
+    secret: true
+  LINKEDIN_ACCESS_TOKEN:
+    label: {en: "Access token of the profile's owner (60 days)", uz: "Profil egasining access token'i (60 kun)"}
+    where: {en: "linkedin.com/developers/tools/oauth → Create token: the app, the scopes openid, profile, email and w_member_social, signed in as the profile's owner. It works 60 days: then a new one — docs/linkedin.md", uz: "linkedin.com/developers/tools/oauth → Create token: ilova, openid, profile, email va w_member_social ruxsatlari, profil egasi sifatida kirib. 60 kun ishlaydi: keyin yangisi — docs/linkedin.md"}
+    secret: true

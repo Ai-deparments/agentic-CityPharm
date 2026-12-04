@@ -1,0 +1,69 @@
+# Template for ONE company. Copy it into that company's own private repository (client-<id>/company.yaml),
+# never into this platform repository. Check it with: agentco plan company.yaml
+company:
+  id: my-company
+  name: My Company
+  industry_pack: fast-food        # retail-clothing | fast-food | solar
+  language: uz                    # uz | ru | en
+  timezone: Asia/Tashkent
+  currency: UZS
+  description: ""                 # what the business does; goes into every agent's prompt
+  locations: []                   # branches / sites: agents with scope location get one copy each
+  categories: []                  # product categories: agents with scope category get one copy each
+
+llm:
+  api_key_env: ANTHROPIC_API_KEY  # one Claude API key per company, billed to that company
+  daily_budget_usd: 25
+  parallel_delegations: 4         # colleagues one reply asks that work at the same time (1 = in turn)
+
+executive:
+  provider: builtin               # builtin = our CEO agent · openexecutive = Open Executive as the CEO layer
+
+# Departments: on / off. Inside a department, single agents can be switched on or off.
+departments:
+  data:
+    enabled: true
+    agents:
+      auditor: off
+  taminot:
+    enabled: true
+    agents:
+      head:
+        authority: {level: propose, spend_limit_uzs: 20000000, approver: owner}
+  sifat: on
+  hr: on
+  bi: on
+  moliya: off
+  savdo: off
+  marketing: off
+
+connectors:
+  pos: {use: billz, mode: mock}                 # mock = demo data · real = their system · off = connect later
+  stock: {use: billz, mode: mock}
+  attendance: {use: attendance, mode: off}
+  inspection: {use: inspections, mode: off}
+
+people:
+  - {name: Owner, telegram_id: null, owner: true}
+  # Everyone else gets `can_ask`: whom they may ask (docs/permissions.md). Easiest: ./bin/agentco invite … --can-ask …
+  # - {name: Dilshod, telegram_id: 222, role: Bosh direktor, can_ask: "*"}
+  # - {name: Sardor, telegram_id: 333, role: Ta'minot direktori, can_ask: [taminot, data], approver_for: [taminot]}
+  # - {name: Aziz, telegram_id: 444, role: HR menejeri, can_ask: [hr], fronts: [hr]}   # HR only, and only the HR bot
+
+# Voice messages (docs/voice.md): on for every agent and answered aloud, through Gemini on OpenRouter (its key on the
+# Connections page), without a line here. To change who takes them or how:
+# voice:
+#   agents: [ceo]                 # departments, agents or personas; "*" = everyone (the default); [] = off
+#   terms: [QQS]                  # names and words the company says a lot
+#   answer: text                  # voice (default) | text
+# connectors: speech: {use: elevenlabs, mode: real}   # openrouter (default) | elevenlabs | groq | whisper-local (on this server)
+
+# Fewer model calls per question: the main bot's questions go to the COO, who passes them to a head, who passes them
+# to a worker (up to 3 model calls). A question that starts at its department skips the COO: `/hr …` in the main bot,
+# a Telegram group approved for one department (or one agent: the head is skipped too), or a department's own bot
+# below. Staff whose `can_ask` is one department start there already.
+# More doors besides the main bot (docs/fronts.md). Easiest: ./bin/agentco front add … (it also stores the token or key).
+# fronts:
+#   hr:      {label: HR bot, entry: hr, reach: [hr]}                  # its own bot; people there reach only HR
+#   ceo:     {label: CEO bot, entry: ceo, access: owner}              # only the owner
+#   website: {type: api, label: Website, entry: cx, port: 8300}       # an HTTP API for the client's own app

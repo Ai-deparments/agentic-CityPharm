@@ -1,0 +1,24 @@
+id: bitrix24
+name: Bitrix24 CRM
+capabilities:
+- crm
+transport: python
+entry: tools.py
+modes: [mock]           # demo answers from the contract; real mode: fill in tools.py (docs/integrations.md)
+status: mock-only
+env:
+- BITRIX24_WEBHOOK_URL
+tools: [list_contacts]   # the crm contract
+data_policy:
+  copies:
+    en: Won deals and companies with INN
+    uz: Yutilgan bitimlar va INN bilan kompaniyalar
+  personal_data: true
+sources:
+- finance-agent/src/integrations/bitrix24
+docs: https://apidocs.bitrix24.com/
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  BITRIX24_WEBHOOK_URL:
+    label: {en: "Incoming webhook address", uz: "Kiruvchi webhook manzili"}
+    where: {en: "Bitrix24 → Developer resources → Other → Incoming webhook", uz: "Bitrix24 → Developer resources → Other → Incoming webhook"}
+    example: "https://company.bitrix24.ru/rest/1/…/"

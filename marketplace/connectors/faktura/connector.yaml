@@ -1,0 +1,45 @@
+id: faktura
+name: Faktura.uz (e-invoices)
+capabilities: [einvoice]
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env:
+- FAKTURA_LOGIN
+- FAKTURA_PASSWORD
+- FAKTURA_CLIENT_ID
+- FAKTURA_CLIENT_SECRET
+- COMPANY_TIN            # GetDocuments asks for the company's INN (companyInn) on every call
+tools: [list_invoices]   # the einvoice contract
+data_policy:
+  copies:
+    en: "nothing — read from Faktura.uz when asked: invoices with their counterparties' names and TINs"
+    uz: "hech narsa — so'ralganda Faktura.uz'dan o'qiladi: hisob-fakturalar, kontragentlar nomi va STIR'i bilan"
+  personal_data: true    # a counterparty can be a sole trader: a person's name and TIN
+notes:
+  en: "Faktura.uz API (an accredited e-invoice operator: the company's my.soliq invoices), built from its official Swagger file on 2026-10-13: a token from account.faktura.uz/token (OAuth2 password grant, 168 hours, kept), then GetDocuments (incoming and outgoing invoices by invoice date, 500 a page), GetDocumentTypes, GetDocumentStatuses and GetDocumentsContent for the number, date and VAT. Only reads: nothing is created, signed, sent or rejected; signing stays in Faktura.uz with the company's e-signature. Not yet tried on a real account (the docs do not show the documents' content or the status names): check it with ./bin/agentco check faktura --real on the first client."
+  uz: "Faktura.uz API (akkreditatsiyalangan operator: kompaniyaning my.soliq hisob-fakturalari), rasmiy Swagger fayli asosida 2026-10-13 da yozilgan: account.faktura.uz/token dan token (OAuth2 password grant, 168 soat, saqlab turiladi), keyin GetDocuments (kiruvchi va chiquvchi fakturalar faktura sanasi bo'yicha, sahifasiga 500 ta), GetDocumentTypes, GetDocumentStatuses va raqam, sana, QQS uchun GetDocumentsContent. Faqat o'qiydi: hech narsa yaratilmaydi, imzolanmaydi, yuborilmaydi va rad etilmaydi; imzolash Faktura.uz da kompaniya ERI si bilan. Haqiqiy akkauntda hali sinalmagan (hujjatlarda hujjat mazmuni va holat nomlari ko'rsatilmagan): birinchi mijozda ./bin/agentco check faktura --real bilan tekshiring."
+sources:
+- https://api.faktura.uz/swagger/docs/V1
+docs: https://api.faktura.uz/swagger/ui/index
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  FAKTURA_LOGIN:
+    label: {en: "Login", uz: "Login"}
+    where: {en: "The Faktura.uz login of a user of the company (best: one only for the AI)", uz: "Kompaniya foydalanuvchisining Faktura.uz logini (yaxshisi: faqat AI uchun alohida foydalanuvchi)"}
+    secret: false
+  FAKTURA_PASSWORD:
+    label: {en: "Password", uz: "Parol"}
+    where: {en: "That user's Faktura.uz password", uz: "Shu foydalanuvchining Faktura.uz paroli"}
+  FAKTURA_CLIENT_ID:
+    label: {en: "API client id", uz: "API mijoz ID"}
+    where: {en: "Faktura.uz → account settings → API tab: Client Id", uz: "Faktura.uz → akkaunt sozlamalari → API bo'limi: Client Id"}
+    secret: false
+  FAKTURA_CLIENT_SECRET:
+    label: {en: "API client secret", uz: "API mijoz siri"}
+    where: {en: "Faktura.uz → account settings → API tab: Client Secret", uz: "Faktura.uz → akkaunt sozlamalari → API bo'limi: Client Secret"}
+  COMPANY_TIN:
+    label: {en: "Company TIN (INN)", uz: "Kompaniya STIR (INN)"}
+    where: {en: "The company's 9-digit tax number, the one its invoices are issued under", uz: "Kompaniyaning 9 xonali soliq raqami (hisob-fakturalar shu raqamga yoziladi)"}
+    secret: false
+    example: "123456789"

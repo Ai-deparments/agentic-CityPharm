@@ -1,0 +1,20 @@
+id: checkin
+name: Check-in bot (attendance without devices)
+capabilities:
+- attendance
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env: []                 # no key: the marks are in the company's own database
+tools:                  # the attendance contract, with its two optional questions
+- attendance_day
+- attendance_period
+- work_schedules
+data_policy:
+  copies:
+    en: "Nothing more: it reads the marks the attendance-checkin package keeps in the company's own database, and the schedules in company.yaml."
+    uz: "Boshqa hech narsa: attendance-checkin paketi kompaniyaning o'z bazasida saqlaydigan belgilarni va company.yaml dagi jadvallarni o'qiydi."
+  personal_data: true

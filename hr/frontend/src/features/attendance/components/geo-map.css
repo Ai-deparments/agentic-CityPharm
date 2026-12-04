@@ -1,0 +1,77 @@
+/* The office map (geo-map.tsx): the pin, the geofence circle and Leaflet's controls in the HR palette, light and dark.
+   Flat: one colour, no glow. The CSP has no inline styles, so nothing here is set from an HTML string. */
+
+.hr-geo-map.leaflet-container {
+  font: inherit;
+  background: var(--hr-subtle);
+  outline: none;
+}
+.hr-geo-map.leaflet-container:focus-visible {
+  box-shadow: 0 0 0 3px var(--hr-brand-ring);
+}
+
+.hr-geo-pin span {
+  display: block;
+  width: 30px;
+  height: 30px;
+  box-sizing: border-box;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--hr-brand-fill);
+  border: 3px solid #ffffff;
+  box-shadow: 0 1px 3px rgba(10, 14, 26, 0.35);
+  cursor: grab;
+}
+.hr-geo-pin span::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #ffffff;
+}
+.leaflet-dragging .hr-geo-pin span {
+  cursor: grabbing;
+}
+
+/* the geofence: CSS wins over the SVG's presentation attributes, so it follows the brand colour and the theme */
+.hr-geo-circle {
+  stroke: var(--hr-brand-fill);
+  stroke-width: 2;
+  fill: var(--hr-brand-fill);
+  fill-opacity: 0.12;
+}
+
+.hr-geo-map .leaflet-bar a {
+  background: var(--hr-surface);
+  color: var(--hr-ink);
+  border-bottom-color: var(--hr-line);
+}
+.hr-geo-map .leaflet-bar a:hover {
+  background: var(--hr-subtle);
+}
+.hr-geo-map .leaflet-bar {
+  border: 1px solid var(--hr-line-strong);
+  box-shadow: none;
+}
+.hr-geo-map .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--hr-surface) 85%, transparent);
+  color: var(--hr-muted);
+  font-size: 10px;
+}
+.hr-geo-map .leaflet-control-attribution a {
+  color: var(--hr-muted);
+}
+
+/* dark theme: the light OSM tiles turned dark (the pin and the circle are above the tile pane, untouched) */
+:root[data-theme="dark"] .hr-geo-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hr-geo-map .leaflet-tile-pane {
+    filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.6);
+  }
+}

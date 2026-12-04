@@ -1,0 +1,18 @@
+id: hr
+number: 4
+name:
+  en: HR
+  uz: HR Departamenti
+description: ''
+color: '#CF5577'
+category: department
+always_on: false
+default_enabled: false
+readiness: build
+director:
+  persona: Hamza
+  title: Inson Resurslari Direktori · CHRO AI
+  order: 7
+sources:
+- finance-agent/src/agents/hr-payroll
+- internal/agents/hr

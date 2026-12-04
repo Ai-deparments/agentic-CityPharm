@@ -1,0 +1,169 @@
+id: attendance
+name:
+  en: Staff attendance
+  uz: Xodimlar davomati
+description:
+  en: >-
+    Who came to work and when, from the company's attendance system (face or card terminals such as Verifix, and others
+    later). Only reads.
+  uz: >-
+    Kim ishga keldi va qachon — kompaniyaning davomat tizimidan (Verifix kabi yuz yoki karta terminallari, keyinroq
+    boshqalar). Faqat o'qiydi.
+tools:
+- name: attendance_day
+  description:
+    en: "Attendance for one day (default today): each employee's arrival, departure and status (present, late, absent, off)."
+    uz: "Bir kunlik davomat (standart bugun): har bir xodimning kelishi, ketishi va holati (keldi, kechikdi, kelmadi, dam olish)."
+  input_schema:
+    type: object
+    properties:
+      date: {type: string, description: YYYY-MM-DD}
+      branch: {type: string, description: one branch; empty = all}
+  returns:
+    type: object
+    required: [date, people, summary]
+    properties:
+      date: {type: string}
+      people:
+        type: array
+        items:
+          type: object
+          required: [employee, status]
+          properties:
+            employee: {type: string}
+            branch: {type: [string, "null"]}
+            check_in: {type: [string, "null"]}
+            check_out: {type: [string, "null"]}
+            status: {type: string, enum: [present, late, absent, "off"]}   # quoted: YAML reads a bare off as false
+            late_minutes: {type: [integer, "null"]}
+      summary:
+        type: object
+        required: [present, late, absent]
+        properties:
+          present: {type: integer}
+          late: {type: integer}
+          absent: {type: integer}
+  sample: {}
+  demo:
+    date: "2026-10-01"
+    people:
+    - {employee: Demo Xodim 1, branch: Chilonzor, check_in: "08:52", check_out: null, status: present, late_minutes: 0}
+    - {employee: Demo Xodim 2, branch: Chilonzor, check_in: "09:24", check_out: null, status: late, late_minutes: 24}
+    - {employee: Demo Xodim 3, branch: Yunusobod, check_in: null, check_out: null, status: absent, late_minutes: null}
+    summary: {present: 1, late: 1, absent: 1}
+- name: attendance_period
+  optional: true                 # systems that keep only days (Verifix, terminals) may leave it out: ask day by day
+  description:
+    en: "Attendance over a period (default from the 1st of this month to today; at most 62 days): per employee the days worked, the days late and the minutes late, the days absent and off, and the hours worked; totals."
+    uz: "Bir davr bo'yicha davomat (standart: shu oyning 1-sanasidan bugungacha; ko'pi bilan 62 kun): har bir xodimning ishlagan kunlari, kechikkan kunlari va daqiqalari, kelmagan va dam olgan kunlari, ishlagan soatlari; jami."
+  input_schema:
+    type: object
+    properties:
+      date_from: {type: string, description: "YYYY-MM-DD; default the 1st of this month"}
+      date_to: {type: string, description: "YYYY-MM-DD; default today"}
+      branch: {type: string, description: "one branch; empty = all"}
+      employee: {type: string, description: "one employee's name or a part of it; empty = everyone"}
+  returns:
+    type: object
+    required: [date_from, date_to, people, summary]
+    properties:
+      date_from: {type: string}
+      date_to: {type: string}
+      people:
+        type: array
+        items:
+          type: object
+          required: [employee, days_worked, late_days, absent_days]
+          properties:
+            employee: {type: string}
+            branch: {type: [string, "null"]}
+            days_scheduled: {type: [integer, "null"]}
+            days_worked: {type: integer}
+            late_days: {type: integer}
+            late_minutes: {type: [integer, "null"]}
+            absent_days: {type: integer}
+            off_days: {type: [integer, "null"]}
+            hours: {type: [number, "null"]}
+      summary:
+        type: object
+        required: [days_worked, late_days, absent_days]
+        properties:
+          days_worked: {type: integer}
+          late_days: {type: integer}
+          late_minutes: {type: [integer, "null"]}
+          absent_days: {type: integer}
+          hours: {type: [number, "null"]}
+  sample: {date_from: "2026-10-01", date_to: "2026-10-07"}
+  demo:
+    date_from: "2026-10-01"
+    date_to: "2026-10-07"
+    people:
+    - {employee: Demo Xodim 1, branch: Chilonzor, days_scheduled: 6, days_worked: 6, late_days: 0, late_minutes: 0, absent_days: 0, off_days: 1, hours: 53.5}
+    - {employee: Demo Xodim 2, branch: Chilonzor, days_scheduled: 6, days_worked: 5, late_days: 2, late_minutes: 41, absent_days: 1, off_days: 1, hours: 43.0}
+    summary: {days_worked: 11, late_days: 2, late_minutes: 41, absent_days: 1, hours: 96.5}
+- name: work_schedules
+  optional: true                 # only systems that keep the schedules themselves
+  description:
+    en: "Each employee's work schedule as the company set it, today: start and end of the day, weekly days off, branch, and days off ahead (leave), with any change of hours ahead (from a date); the default schedule and the company's holidays. Past days are counted with the hours in force then. Only reads."
+    uz: "Har bir xodimning kompaniya belgilagan bugungi ish jadvali: ish kuni boshlanishi va tugashi, haftalik dam olish kunlari, filial va oldindagi dam olish kunlari (ta'til), oldindagi ish vaqti o'zgarishi (biror sanadan) bilan; standart jadval va kompaniyaning bayram kunlari. O'tgan kunlar o'sha paytdagi ish vaqti bilan hisoblanadi. Faqat o'qiydi."
+  input_schema:
+    type: object
+    properties:
+      employee: {type: string, description: "one employee's name or a part of it; empty = everyone"}
+      branch: {type: string, description: "one branch; empty = all"}
+  returns:
+    type: object
+    required: [people]
+    properties:
+      people:
+        type: array
+        items:
+          type: object
+          required: [employee, start, end, days_off]
+          properties:
+            employee: {type: string}
+            branch: {type: [string, "null"]}
+            start: {type: [string, "null"]}
+            end: {type: [string, "null"]}
+            days_off: {type: array, items: {type: string}}
+            leave: {type: array, items: {type: string}}
+            own_hours: {type: boolean}
+            since: {type: string}
+            changes:
+              type: array
+              items:
+                type: object
+                required: [from]
+                properties:
+                  from: {type: string}
+                  start: {type: [string, "null"]}
+                  end: {type: [string, "null"]}
+                  days_off: {type: array, items: {type: string}}
+      default: {type: object}
+      holidays: {type: array, items: {type: string}}
+  sample: {}
+  demo:
+    people:
+    - {employee: Demo Xodim 1, branch: Chilonzor, start: "09:00", end: "18:00", days_off: [sun], leave: [], own_hours: false}
+    - {employee: Demo Xodim 2, branch: Yunusobod, start: "08:00", end: "17:00", days_off: [sat, sun], leave: ["2026-10-20"], own_hours: true, since: "2026-09-01", changes: [{from: "2026-11-01", start: "09:00", end: "18:00", days_off: [sat, sun]}]}
+    default: {start: "09:00", end: "18:00", days_off: [sun], grace_minutes: 5}
+    holidays: ["2026-12-31"]
+pulse:                                  # the owner's business page (docs/business-home.md)
+- id: attendance.at_work
+  name: {en: At work now, uz: Hozir ishda}
+  tool: attendance_day
+  args: {date: "{today}"}
+  value: count(people[status=present|late,check_out=null])     # came and not gone yet
+  slot: people
+  every: 5
+  breakdown: {rows: "people[status=present|late,check_out=null]", label: employee, value: check_in}
+- id: attendance.late
+  name: {en: Late today, uz: Bugun kechikkanlar}
+  tool: attendance_day
+  args: {date: "{today}"}
+  value: summary.late
+  good: down
+  slot: attention
+  attention_when: "> 0"
+  every: 5
+  breakdown: {rows: "people[status=late]", label: employee, value: late_minutes}

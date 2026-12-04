@@ -1,0 +1,108 @@
+/* The procurement pages (TaminotViews.tsx) and the framed HR pages (hr/HrView.tsx), in the City Pharm skin
+   (citypharm.css): white cards, 16px corners, big type, flat colours. */
+.tm-page { display: flex; flex-direction: column; gap: 18px; }
+.tm-source { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 14.5px; }
+.tm-badge { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; font-weight: 700; font-size: 13px; }
+.tm-badge.demo { background: var(--warn-soft); color: var(--warn); }
+.tm-ask { flex-basis: 100%; font-size: 14px; }
+
+.tm-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.tm-kpi { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--cp-shadow, none);
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tm-kpi-label { font-size: 14.5px; font-weight: 600; color: var(--muted); }
+.tm-kpi-value { font-size: 30px; font-weight: 700; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.tm-kpi-sub { font-size: 13.5px; color: var(--muted); }
+.tm-kpi.bad .tm-kpi-value { color: var(--bad); }
+.tm-kpi.good .tm-kpi-value { color: var(--accent); }
+
+.tm-grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 18px; }
+@container main (max-width: 900px) { .tm-grid2 { grid-template-columns: minmax(0, 1fr); } }
+
+.tm-card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--cp-shadow, none);
+  padding: 20px 22px; min-width: 0; }
+.tm-card > header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.tm-card h2 { margin: 0; font-size: 19px; font-weight: 700; color: var(--ink); }
+.tm-card-note { font-size: 15px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tm-error p { margin: 0 0 10px; font-size: 16px; }
+
+.tm-lead { margin-bottom: 14px; }
+.tm-lead p { margin: 0 0 4px; font-size: 15px; color: var(--ink-2); }
+.tm-lead .tm-lead-main { font-size: 17px; font-weight: 700; color: var(--ink); }
+.tm-rule { margin: 8px 0 12px; font-size: 14px; color: var(--muted); }
+.tm-empty { color: var(--muted); font-size: 15px; margin: 4px 0; }
+
+.tm-plan { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.tm-plan li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 14px; border: 1px solid var(--line);
+  border-left: 4px solid var(--line-strong); border-radius: 12px; background: var(--panel); }
+.tm-plan li.u-high { border-left-color: var(--bad); }
+.tm-plan li.u-mid { border-left-color: var(--warn); }
+.tm-plan li.u-low { border-left-color: var(--accent); }
+.tm-plan b { font-size: 15.5px; }
+.tm-plan span { grid-column: 1; font-size: 14px; color: var(--muted); }
+.tm-plan em { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-style: normal; font-weight: 700; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+
+.tm-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+.tm-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.tm-table th { position: sticky; top: 0; background: var(--cp-head, var(--sunk)); color: var(--cp-head-ink, var(--ink-2)); font-size: 13.5px;
+  font-weight: 700; text-align: left; padding: 11px 14px; white-space: nowrap; border-bottom: 1px solid var(--line); }
+.tm-table td { padding: 11px 14px; border-bottom: 1px solid var(--line-2); vertical-align: top; }
+.tm-table tbody tr:nth-child(even) { background: var(--cp-zebra, transparent); }
+.tm-table tbody tr:hover { background: var(--cp-hover, var(--sunk)); }
+.tm-table tbody tr:last-child td { border-bottom: 0; }
+.tm-table .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tm-more { margin: 0; width: 100%; border: 0; border-top: 1px solid var(--line); background: var(--panel); color: var(--accent-ink);
+  font-weight: 700; font-size: 15px; padding: 12px; cursor: pointer; }
+.tm-more:hover { background: var(--cp-hover, var(--sunk)); }
+
+.tm-chart { margin: 0; }
+.tm-chart svg { width: 100%; height: 220px; display: block; }
+.tm-chart .grid { stroke: var(--line); stroke-width: 1; }
+.tm-chart .tm-bar { fill: var(--accent); }
+.tm-chart .tm-bar:hover { fill: var(--accent-ink); }
+.tm-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 13.5px; color: var(--muted); }
+.tm-chart figcaption { margin-top: 8px; font-size: 14.5px; color: var(--muted); }
+
+.tm-shares-bar { display: flex; height: 22px; border-radius: 8px; overflow: hidden; background: var(--sunk); gap: 2px; }
+.tm-shares ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 15px; }
+.tm-shares li { display: flex; align-items: center; gap: 8px; }
+.tm-shares li b { font-variant-numeric: tabular-nums; }
+.tm-shares i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.tone-a { background: var(--accent); }
+.tone-b { background: #7fb894; }
+.tone-c { background: #c9ddd0; }
+.tone-d { background: var(--warn); }
+:root[data-theme="dark"] .tone-b { background: #3f8a5e; }
+:root[data-theme="dark"] .tone-c { background: #2a4a37; }
+
+.tm-filter { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.tm-filter button { height: 38px; min-width: 52px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: var(--panel); font-weight: 700; font-size: 15px; color: var(--ink-2); }
+.tm-filter button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.tm-cls { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; font-weight: 800; font-size: 14px; }
+.tm-cls.c-a { background: var(--accent); color: var(--on-accent); }
+.tm-cls.c-b { background: #cfe5d7; color: #1c6239; }
+.tm-cls.c-c { background: var(--sunk); color: var(--muted); }
+
+.tm-budget { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 4px 0; }
+.tm-budget label { font-weight: 600; font-size: 15px; }
+.tm-budget input { height: 42px; width: 200px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--panel); font-size: 16px; }
+
+/* HR framed inside the monitor: the whole page under the bar */
+.hr-frame-wrap { margin: -24px -32px -72px; height: calc(100dvh - 69px); }
+.hr-frame { display: block; width: 100%; height: 100%; border: 0; background: var(--bg); }
+
+@container main (max-width: 640px) {
+  .tm-kpi-value { font-size: 26px; }
+  .tm-card { padding: 16px; }
+  .hr-frame-wrap { margin: -18px -16px -64px; }
+}
+
+/* City Pharm's home page (bosh/BoshView.tsx) */
+.bosh-hello { margin: 0; font-size: 26px; font-weight: 700; color: var(--ink); }
+.bosh-sections h2 { margin: 8px 0 12px; font-size: 19px; font-weight: 700; }
+.bosh-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.bosh-tile { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 14px 18px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--cp-shadow, none); text-decoration: none;
+  color: var(--ink); font-size: 16px; font-weight: 600; transition: border-color .15s, background .15s; }
+.bosh-tile .i { color: var(--accent); width: 24px; height: 24px; }
+.bosh-tile:hover { border-color: var(--accent); background: var(--cp-hover, var(--sunk)); }

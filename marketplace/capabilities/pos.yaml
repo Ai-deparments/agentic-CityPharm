@@ -1,0 +1,259 @@
+id: pos
+name:
+  en: Sales (POS)
+  uz: Savdo (kassa)
+description:
+  en: >-
+    Branches, sales and products from the company's point-of-sale system. Every sales connector (BILLZ, iiko, MoySklad…)
+    answers these questions in this shape, so Finance, Sales, Marketing and the rest work with any of them.
+  uz: >-
+    Kompaniyaning kassa tizimidan filiallar, savdo va mahsulotlar. Har bir savdo konnektori (BILLZ, iiko, MoySklad…) bu
+    savollarga shu shaklda javob beradi, shuning uchun Moliya, Savdo, Marketing va boshqalar ularning istalgani bilan ishlaydi.
+tools:
+- name: list_branches
+  description:
+    en: List the branches (shops, restaurants, warehouses that sell)
+    uz: Filiallar ro'yxati (do'konlar, restoranlar, sotadigan omborlar)
+  input_schema:
+    type: object
+    properties: {}
+  returns:
+    type: object
+    required: [branches]
+    properties:
+      branches:
+        type: array
+        items:
+          type: object
+          required: [id, name]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            address: {type: [string, "null"]}
+  sample: {}
+  demo:
+    branches:
+    - {id: demo-1, name: Chilonzor, address: "Chilonzor 9"}
+    - {id: demo-2, name: Yunusobod, address: "Amir Temur 108"}
+- name: sales_summary
+  description:
+    en: Sales per branch for a date range (default today) — revenue by currency, units, receipts, returns and top products where the system has them
+    uz: Sana oralig'ida filiallar savdosi (standart bugun) — valyuta bo'yicha tushum, dona, cheklar, qaytarishlar va bor bo'lsa eng ko'p sotilganlar
+  input_schema:
+    type: object
+    properties:
+      date_from: {type: string, description: YYYY-MM-DD}
+      date_to: {type: string, description: YYYY-MM-DD}
+      branch_id: {type: string, description: one branch; empty = all}
+  returns:
+    type: object
+    required: [date_from, date_to, branches]
+    properties:
+      date_from: {type: string}
+      date_to: {type: string}
+      branches:
+        type: array
+        items:
+          type: object
+          required: [branch_id, branch, revenue]
+          properties:
+            branch_id: {type: string}
+            branch: {type: string}
+            revenue: {type: object, description: "{currency: amount}"}
+            units: {type: [number, "null"]}
+            receipts: {type: [integer, "null"]}
+            returns: {type: [integer, "null"]}
+            average_receipt: {type: [number, "null"]}
+            gross_profit: {type: [number, "null"]}
+            top_products:
+              type: array
+              items:
+                type: object
+                required: [product]
+                properties:
+                  product: {type: string}
+                  units: {type: [number, "null"]}
+  sample: {}
+  demo:
+    date_from: "2026-10-01"
+    date_to: "2026-10-01"
+    branches:
+    - branch_id: demo-1
+      branch: Chilonzor
+      revenue: {UZS: 18450000}
+      units: 214
+      receipts: 131
+      returns: 2
+      average_receipt: 140840
+      gross_profit: 5210000
+      top_products: [{product: Lavash klassik, units: 64}, {product: Burger, units: 41}]
+    - branch_id: demo-2
+      branch: Yunusobod
+      revenue: {UZS: 12930000}
+      units: 158
+      receipts: 97
+      returns: 0
+      average_receipt: 133300
+      gross_profit: 3480000
+      top_products: [{product: Shaurma, units: 52}, {product: Lavash klassik, units: 37}]
+- name: product_search
+  description:
+    en: Find products by name, SKU, barcode or brand, with price and stock where the system has them
+    uz: Nomi, SKU, shtrix-kod yoki brend bo'yicha mahsulot qidirish, bor bo'lsa narxi va qoldig'i bilan
+  input_schema:
+    type: object
+    properties:
+      query: {type: string}
+    required: [query]
+  returns:
+    type: object
+    required: [products]
+    properties:
+      products:
+        type: array
+        items:
+          type: object
+          required: [id, name]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            sku: {type: [string, "null"]}
+            price: {type: [number, "null"]}
+            currency: {type: [string, "null"]}
+            stock: {type: [number, "null"], description: "all branches together; null = unknown"}
+  sample: {query: a}
+  demo:
+    products:
+    - {id: demo-p1, name: Lavash klassik, sku: LV-001, price: 32000, currency: UZS, stock: null}
+    - {id: demo-p2, name: Lavash sirli, sku: LV-002, price: 36000, currency: UZS, stock: null}
+- name: product_sales
+  optional: true
+  description:
+    en: Sales per product, supplier, category or brand for a date range (default today) — units sold and returned, net sales, gross profit and stock left, best first
+    uz: Sana oralig'ida (standart bugun) mahsulot, ta'minotchi, kategoriya yoki brend bo'yicha savdo — sotilgan va qaytarilgan dona, sof savdo, yalpi foyda va qoldiq, eng ko'pi birinchi
+  input_schema:
+    type: object
+    properties:
+      date_from: {type: string, description: YYYY-MM-DD}
+      date_to: {type: string, description: YYYY-MM-DD}
+      branch_id: {type: string, description: one branch; empty = all}
+      group_by: {type: string, enum: [product, supplier, category, brand], description: "default product"}
+      query: {type: string, description: "only rows whose name, SKU, supplier, category or brand contains this"}
+      limit: {type: integer, description: "rows to return, default 50, at most 500"}
+  returns:
+    type: object
+    required: [date_from, date_to, group_by, rows]
+    properties:
+      date_from: {type: string}
+      date_to: {type: string}
+      group_by: {type: string}
+      rows:
+        type: array
+        items:
+          type: object
+          required: [name, units, net_sales]
+          properties:
+            name: {type: string}
+            sku: {type: [string, "null"]}
+            supplier: {type: [string, "null"]}
+            category: {type: [string, "null"]}
+            brand: {type: [string, "null"]}
+            units: {type: [number, "null"]}
+            returned: {type: [number, "null"]}
+            net_sales: {type: object, description: "{currency: amount}, after discounts and returns"}
+            gross_profit: {type: [number, "null"]}
+            stock_left: {type: [number, "null"], description: "units on hand at the end of the period; null = unknown"}
+      total_rows: {type: integer, description: "rows before the limit"}
+  sample: {}
+  demo:
+    date_from: "2026-10-01"
+    date_to: "2026-10-07"
+    group_by: product
+    rows:
+    - {name: Lavash klassik, sku: LV-001, supplier: Un Savdo, category: Lavash, brand: null, units: 412, returned: 2, net_sales: {UZS: 13184000}, gross_profit: 4120000, stock_left: null}
+    - {name: Burger, sku: BG-001, supplier: Go'sht Market, category: Burger, brand: null, units: 268, returned: 0, net_sales: {UZS: 10184000}, gross_profit: 3216000, stock_left: null}
+    total_rows: 2
+- name: customer_purchases
+  optional: true
+  description:
+    en: Who bought what — purchases by customers for a date range (default today) with the customer's name and phone, the product, units, amount and seller; filter by customer or product
+    uz: Kim nima sotib oldi — sana oralig'ida (standart bugun) mijozlar xaridlari, mijozning ismi va telefoni, mahsulot, dona, summa va sotuvchi bilan; mijoz yoki mahsulot bo'yicha saralash
+  input_schema:
+    type: object
+    properties:
+      date_from: {type: string, description: YYYY-MM-DD}
+      date_to: {type: string, description: YYYY-MM-DD}
+      branch_id: {type: string, description: one branch; empty = all}
+      customer: {type: string, description: "part of the customer's name or phone"}
+      product: {type: string, description: "part of the product's name or SKU"}
+      limit: {type: integer, description: "purchases to return, default 100, at most 500"}
+  returns:
+    type: object
+    required: [date_from, date_to, purchases]
+    properties:
+      date_from: {type: string}
+      date_to: {type: string}
+      purchases:
+        type: array
+        items:
+          type: object
+          required: [customer, product, units, amount]
+          properties:
+            time: {type: [string, "null"], description: "the company's local time"}
+            branch: {type: [string, "null"]}
+            receipt: {type: [string, "null"]}
+            customer: {type: string}
+            phone: {type: [string, "null"]}
+            product: {type: string}
+            sku: {type: [string, "null"]}
+            units: {type: [number, "null"]}
+            returned: {type: [number, "null"]}
+            amount: {type: object, description: "{currency: amount}, after discounts and returns"}
+            seller: {type: [string, "null"]}
+      total_purchases: {type: integer, description: "purchases before the limit"}
+      customers:
+        type: array
+        description: "per customer over all purchases (not only those shown): receipts, lines, units, amount"
+        items:
+          type: object
+          required: [customer, amount]
+          properties:
+            customer: {type: string}
+            phone: {type: [string, "null"]}
+            receipts: {type: [integer, "null"]}
+            lines: {type: integer}
+            units: {type: [number, "null"]}
+            amount: {type: object, description: "{currency: amount}"}
+      sellers:
+        type: array
+        description: "per seller, the same totals"
+        items:
+          type: object
+          required: [seller, amount]
+          properties:
+            seller: {type: string}
+            receipts: {type: [integer, "null"]}
+            lines: {type: integer}
+            units: {type: [number, "null"]}
+            amount: {type: object}
+      total_amount: {type: object, description: "{currency: amount} of all purchases"}
+  sample: {}
+  demo:
+    date_from: "2026-10-01"
+    date_to: "2026-10-01"
+    purchases:
+    - {time: "2026-10-01 12:40", branch: Chilonzor, receipt: "1042", customer: Demo mijoz 1, phone: "+998 90 000 00 01", product: Lavash klassik, sku: LV-001, units: 2, returned: 0, amount: {UZS: 64000}, seller: Demo sotuvchi}
+    - {time: "2026-10-01 18:05", branch: Yunusobod, receipt: "2210", customer: Demo mijoz 2, phone: null, product: Burger, sku: BG-001, units: 1, returned: 0, amount: {UZS: 38000}, seller: null}
+    total_purchases: 2
+pulse:                                  # the owner's business page (docs/business-home.md)
+- id: pos.sales_today
+  name: {en: Sales today, uz: Bugungi savdo}
+  tool: sales_summary
+  args: {date_from: "{today}", date_to: "{today}"}
+  value: branches[].revenue
+  unit: money
+  compare: same_time_last_week
+  slot: sales
+  rank: 0
+  every: 5
+  breakdown: {rows: "branches[]", label: branch, value: revenue}

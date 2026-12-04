@@ -1,0 +1,39 @@
+id: instagram-planner
+version: 0.1.0
+name: {en: Instagram planner, uz: Instagram rejalashtiruvchi}
+description:
+  en: >-
+    Ready videos on each brand's Instagram account at a set time. The team sends a video to the content bot, which
+    keeps it under a code (V-0412); on the main bot they say "V-0412 → sadaf, tomorrow 19:00, story", the
+    targetologist or the SMM manager queues it (the planner contract, one approval), and at that time the package
+    uploads the file to Meta directly and publishes it, then tells the owner the link. A post that cannot go out within
+    15 minutes of its time is never published later: the owner is told why, with "Publish now" and "Move".
+  uz: >-
+    Tayyor videolar har brendning Instagram akkauntiga belgilangan vaqtda. Jamoa videoni kontent botga yuboradi, u
+    uni kod bilan saqlaydi (V-0412); asosiy botda "V-0412 → sadaf, ertaga 19:00, istoriya" deyiladi, targetolog yoki
+    SMM menejer uni navbatga qo'yadi (planner kontrakti, bitta tasdiq), o'sha vaqtda paket faylni Meta'ga to'g'ridan-
+    to'g'ri yuklab joylaydi va egaga havolasini yuboradi. Vaqtidan 15 daqiqadan ko'p kechikkan post keyin joylanmaydi:
+    egaga sababi, "Hozir joylash" va "Ko'chirish" tugmalari bilan yoziladi.
+category: feature
+core: ">=0.4"
+provider: provider.py
+features:                      # a role gives its holders (company.yaml roles: features:, the Roles page)
+  content: {en: Content bot, uz: Kontent bot}   # may send videos to the content bot
+config:
+  bot_token_env: CONTENT_BOT_TOKEN   # the content bot's token is in the company's .env under this name; empty = no bot
+  max_mb: 20                   # the largest video the bot takes (Telegram's Bot API gives bots at most 20 MB)
+  late_minutes: 15             # a post is published at most this many minutes after its time, else it is missed
+  keep_days: 14                # a video no post needs is deleted after this many days (1 day after it is published)
+env:
+- CONTENT_BOT_TOKEN
+- META_BRANDS
+- META_SYSTEM_USER_TOKEN
+data_policy:
+  copies:
+    en: "The videos sent to the content bot, in a private folder of the company's server (never in its database), until published or 14 days unused; each scheduled post (brand, kind, video code, caption, time, status, link)."
+    uz: "Kontent botga yuborilgan videolar kompaniya serverining yopiq papkasida (hech qachon bazasida emas), joylanguncha yoki 14 kun ishlatilmasa o'chiriladi; har bir rejalashtirilgan post (brend, turi, video kodi, matni, vaqti, holati, havolasi)."
+  personal_data: false
+  retention_days: 90
+notes:
+  en: "Publishing a file needs the Facebook token (META_SYSTEM_USER_TOKEN) with instagram_content_publish, which Meta grants through App Review; until then a due post fails with that reason and the owner is told. Videos only: reels ≤ 15 min and 300 MB, stories ≤ 60 s and 100 MB."
+  uz: "Faylni joylash uchun instagram_content_publish ruxsatli Facebook tokeni (META_SYSTEM_USER_TOKEN) kerak; Meta uni App Review orqali beradi. Ungacha vaqti kelgan post shu sabab bilan joylanmaydi va egaga aytiladi. Faqat video: reels ≤ 15 daqiqa va 300 MB, istoriya ≤ 60 soniya va 100 MB."

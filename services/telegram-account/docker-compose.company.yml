@@ -1,0 +1,59 @@
+# The bridge beside a company that runs in Docker (services/company), on the same computer:
+#   C="docker compose -f services/telegram-account/docker-compose.company.yml"
+#   $C build
+#   $C run --rm keys                       # copies only the bridge's keys from the company's .env (again after a change)
+#   $C run --rm telegram-account login     # once: the account's phone, the code Telegram sends, its password if any
+#   $C up -d telegram-account              # logs: $C logs -f telegram-account
+#
+# It shares the runtime container's network (COMPANY_RUNTIME), so the seller's API front on the runtime's 127.0.0.1 is
+# the bridge's 127.0.0.1, as on a server with network_mode: host, and the desk reaches the bridge's door there too.
+# The account is a channel of the seller desk (TG_DESK_URL: the seller front's /webhook/telegram-account); set
+# TG_DESK_URL= (empty) to answer through the API front `telegram-account` instead. Its session and its copy of the keys
+# are in its own volume; the company's volume is read only by the `keys` step, read-only.
+x-bridge: &bridge
+  build: .
+  image: agentco/telegram-account
+  volumes:
+    - telegram-account:/data      # the session file and keys.env: they open the account and the front, never leave it
+
+services:
+  telegram-account:
+    <<: *bridge
+    restart: unless-stopped
+    network_mode: "container:${COMPANY_RUNTIME:-agentco-demo-runtime-1}"
+    environment:
+      COMPANY_ENV: /data/keys.env
+      TG_DESK_URL: ${TG_DESK_URL-http://127.0.0.1:8300/webhook/telegram-account}
+      AGENTCO_API_URL: ${AGENTCO_API_URL:-http://127.0.0.1:8300}
+      TG_ONLY: ${TG_ONLY:-}
+      TZ: Asia/Tashkent
+
+  keys:
+    <<: *bridge
+    profiles: ["keys"]
+    user: root
+    network_mode: none
+    volumes:
+      - telegram-account:/data
+      - company:/company:ro
+    entrypoint:
+      - python
+      - -c
+      - |
+        import os, re
+        wanted = ("TELEGRAM_APP_ID", "TELEGRAM_APP_HASH", "TELEGRAM_ACCOUNT_API_KEY", "OPENROUTER_API_KEY",
+                  "TELEGRAM_ACCOUNT_SECRET")
+        lines = [l for l in open("/company/.env", encoding="utf-8").read().splitlines()
+                 if re.match(r"^\s*(%s)\s*=" % "|".join(wanted), l)]
+        os.umask(0o077)
+        with open("/data/keys.env", "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+        os.chown("/data/keys.env", 10001, 10001)
+        found = sorted({l.split("=", 1)[0].strip() for l in lines})
+        print("copied:", ", ".join(found) or "nothing", "| missing:", ", ".join(k for k in wanted if k not in found) or "nothing")
+
+volumes:
+  telegram-account:
+  company:
+    external: true
+    name: ${COMPANY_VOLUME:-agentco-demo_company}

@@ -1,0 +1,53 @@
+id: google-meet
+name: Google Meet (online meetings with automatic transcription)
+capabilities:
+- meetings
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready     # real calls written from the Meet REST API v2 reference; not yet run against a real Workspace account
+env:
+- GOOGLE_MEET_CLIENT_ID
+- GOOGLE_MEET_CLIENT_SECRET
+- GOOGLE_MEET_REFRESH_TOKEN
+env_optional:
+- GOOGLE_MEET_ACCESS
+tools:        # the meetings contract (marketplace/capabilities/meetings.yaml)
+- create_meeting
+- meeting_transcript
+data_policy:
+  copies:
+    en: nothing in this connector — a meeting room and its transcript live in the company's Google account; the HR package keeps only the room's id and link on the invitation and its own review of the interview
+    uz: bu konnektorda hech narsa — uchrashuv xonasi va transkripti kompaniyaning Google akkauntida turadi; HR paketi taklifnomada faqat xona ID si va havolasini hamda suhbat boʻyicha oʻz xulosasini saqlaydi
+  personal_data: true
+notes:
+  en: "The company's own Google Workspace account through Google Meet's official REST API v2 (meet.googleapis.com): spaces.create makes a meeting room with config.artifactConfig.transcriptionConfig.autoTranscriptionGeneration = ON (transcription starts by itself when the meeting starts; the Workspace edition must allow Meet transcripts), and after the meeting conferenceRecords → transcripts → entries give who said what. Only the official API: no browser, no bot in the call. OAuth 2.0 with a refresh token of the company account that organises the interviews, scopes https://www.googleapis.com/auth/meetings.space.created and https://www.googleapis.com/auth/meetings.space.settings. Not yet run against a real account: check it with ./bin/hrapp check google-meet --real on the first client."
+  uz: "Kompaniyaning o'z Google Workspace akkaunti, Google Meet'ning rasmiy REST API v2 orqali (meet.googleapis.com): spaces.create config.artifactConfig.transcriptionConfig.autoTranscriptionGeneration = ON bilan uchrashuv xonasini ochadi (uchrashuv boshlanganda transkripsiya o'zi yoqiladi; Workspace tarifi Meet transkriptlariga ruxsat berishi kerak), uchrashuvdan keyin conferenceRecords → transcripts → entries kim nima deganini beradi. Faqat rasmiy API: brauzer ham, qo'ng'iroqdagi bot ham yo'q. OAuth 2.0, suhbatlarni tashkil qiladigan kompaniya akkauntining refresh tokeni, scope'lar: https://www.googleapis.com/auth/meetings.space.created va https://www.googleapis.com/auth/meetings.space.settings. Haqiqiy akkauntda hali sinalmagan: birinchi mijozda ./bin/hrapp check google-meet --real bilan tekshiring."
+sources:
+- https://developers.google.com/workspace/meet/api/reference/rest/v2/spaces/create
+- https://developers.google.com/workspace/meet/api/reference/rest/v2/spaces#SpaceConfig
+- https://developers.google.com/workspace/meet/api/reference/rest/v2/conferenceRecords/list
+- https://developers.google.com/workspace/meet/api/reference/rest/v2/conferenceRecords.transcripts.entries/list
+- https://developers.google.com/workspace/meet/api/guides/authenticate-authorize
+docs: https://developers.google.com/workspace/meet/api/guides/overview
+env_help:          # what the web page asks for each key (hrapp/apps/pages/services/data.py)
+  GOOGLE_MEET_CLIENT_ID:
+    label: {en: "OAuth client ID", uz: "OAuth client ID"}
+    where: {en: "Google Cloud console → APIs & Services → Credentials → OAuth 2.0 Client IDs (the project with the Google Meet REST API enabled)", uz: "Google Cloud console → APIs & Services → Credentials → OAuth 2.0 Client IDs (Google Meet REST API yoqilgan loyiha)"}
+    secret: false
+    example: "1234567890-abc.apps.googleusercontent.com"
+  GOOGLE_MEET_CLIENT_SECRET:
+    label: {en: "OAuth client secret", uz: "OAuth client secret"}
+    where: {en: "The same OAuth client in Google Cloud console → Credentials", uz: "Google Cloud console → Credentials dagi o'sha OAuth client"}
+    secret: true
+  GOOGLE_MEET_REFRESH_TOKEN:
+    label: {en: "Refresh token of the company account", uz: "Kompaniya akkauntining refresh tokeni"}
+    where: {en: "Signed in once as the account that organises the interviews, with the scopes meetings.space.created and meetings.space.settings (offline access)", uz: "Suhbatlarni tashkil qiladigan akkaunt bilan bir marta kirib, meetings.space.created va meetings.space.settings scope'lari bilan (offline access) olinadi"}
+    secret: true
+  GOOGLE_MEET_ACCESS:
+    label: {en: "Who may join without asking (default TRUSTED)", uz: "Kim so'ramasdan kira oladi (standart TRUSTED)"}
+    where: {en: "OPEN = anyone with the link (a candidate outside the company's domain joins at once); TRUSTED = the company's people, others knock; RESTRICTED = invited only", uz: "OPEN = havolasi bor har kim (kompaniya domenidan tashqaridagi nomzod darhol kiradi); TRUSTED = kompaniya xodimlari, boshqalar ruxsat so'raydi; RESTRICTED = faqat taklif qilinganlar"}
+    secret: false
+    example: "OPEN"

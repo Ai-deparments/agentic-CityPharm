@@ -1,0 +1,19 @@
+id: moliya
+number: 1
+name:
+  en: Finance
+  uz: Moliya Departamenti
+description: ''
+color: '#13917F'
+category: department
+always_on: false
+default_enabled: false
+readiness: adapt
+director:
+  persona: Zakiy
+  title: Bosh Moliyachi · CFO AI
+  order: 2
+sources:
+- finance-agent/src
+- finance-agent-2/src
+- internal/agents/fin

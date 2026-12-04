@@ -1,0 +1,47 @@
+# @MARK@
+# @BREND@ (bots). deploy/install.sh shu shablondan @XIZMAT@-bots.service ni yozadi; --qaytar olib tashlaydi.
+# Qoʻlda oʻzgartirsangiz, --bajar qayta yozib yuboradi.
+[Unit]
+Description=@BREND@ — Telegram botlari
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@FOYDALANUVCHI@
+Group=@FOYDALANUVCHI@
+WorkingDirectory=@PAPKA@
+EnvironmentFile=@PAPKA@/company/.env
+Environment=COMPANY_DIR=@PAPKA@/company
+Environment=HOME=@PAPKA@
+Environment=PYTHONUNBUFFERED=1
+Environment=PATH=@PAPKA@/.local/bin:@PAPKA@/venv/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=@PAPKA@/venv/bin/hrapp bots
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+MemoryMax=2G
+UMask=0077
+
+# himoya: faqat @PAPKA@ ga yozadi (claude CLI kirishi: @PAPKA@/.claude)
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=@PAPKA@
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

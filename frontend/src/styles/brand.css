@@ -1,0 +1,50 @@
+/* City Pharm's brand over the design system (branding/BRAND.md): the ONE place the company's colours and faces live.
+   tokens.css imports it, so wherever the tokens go these go too; the doubled :root wins over the tokens' own blocks
+   whatever the order, so every page and component reads the same names and none writes a hex of its own. Flat colours only: no gradients, no glow. Green is the brand and the action colour;
+   red is the logo's second colour, kept for the logo and a few quiet accents, never instead of a status colour. */
+:root:root {
+  --brand-green: #0b8f43; --brand-red: #e21d24;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  --bg: #f8f9fa; --nav: #ffffff; --panel: #ffffff; --raised: #ffffff; --sunk: #f4f6f5;
+  --ink: #212529; --ink-2: #343a40; --muted: #5c636a; --faint: #98a2b3;
+  --line: #e3e7e5; --line-2: #eef1ef; --line-strong: #cfd6d2;
+  --accent: #237a47; --on-accent: #ffffff; --accent-ink: #1c6239;
+  --accent-soft: rgba(35, 122, 71, .09); --accent-ring: rgba(35, 122, 71, .28);
+  --series-1: #237a47; --series-3: #2a78d6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:root:not([data-theme="light"]) {
+    --bg: #0d1210; --nav: #111815; --panel: #151d19; --raised: #1a231f; --sunk: #101613;
+    --ink: #eef3f0; --ink-2: #c8d1cc; --muted: #93a099; --faint: #67736d;
+    --line: #25302b; --line-2: #1c2521; --line-strong: #33413a;
+    --accent: #4cc47f; --on-accent: #08130d; --accent-ink: #7ed9a4;
+    --accent-soft: rgba(76, 196, 127, .14); --accent-ring: rgba(76, 196, 127, .36);
+    --series-1: #4cc47f;
+  }
+}
+:root:root[data-theme="dark"] {
+  --bg: #0d1210; --nav: #111815; --panel: #151d19; --raised: #1a231f; --sunk: #101613;
+  --ink: #eef3f0; --ink-2: #c8d1cc; --muted: #93a099; --faint: #67736d;
+  --line: #25302b; --line-2: #1c2521; --line-strong: #33413a;
+  --accent: #4cc47f; --on-accent: #08130d; --accent-ink: #7ed9a4;
+  --accent-soft: rgba(76, 196, 127, .14); --accent-ring: rgba(76, 196, 127, .36);
+  --series-1: #4cc47f;
+}
+
+/* the logo's four squares as the mark, on no coloured tile */
+.mark.logo, .auth-brand .mark.logo { background: none; box-shadow: none; }
+.auth-brand .mark.logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* the sign-in page's picture side: one flat brand green, white words, no wash behind it */
+/* (.auth-split before it: the page's own login.css comes later and would win at the same weight) */
+.auth-split .auth-art { background: var(--brand-green); color: #ffffff; border-right: 0; justify-content: space-between; }
+.auth-split .auth-art .auth-art-copy h2 { color: #ffffff; }
+.auth-split .auth-art .auth-art-copy ul { color: rgba(255, 255, 255, .9); }
+.auth-split .auth-art .auth-art-copy li::before { background: #ffffff; }
+.auth-split .auth-art .auth-ambient,
+.auth-split .auth-art .auth-art-pic { display: none; }   /* the coloured diagram: the logo and the words say it plainer */
+.auth-split .auth-art-logo { display: block; width: 240px; height: auto; }
+

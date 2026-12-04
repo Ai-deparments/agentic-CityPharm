@@ -1,0 +1,11 @@
+id: cctv
+name: CCTV / NVR
+capabilities:
+- cctv
+transport: python
+entry: tools.py
+modes: [mock]           # demo answers from the contract; real mode: fill in tools.py (docs/integrations.md)
+status: mock-only
+env: []
+tools: [camera_status]   # the cctv contract
+sources: []

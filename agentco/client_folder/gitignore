@@ -1,0 +1,23 @@
+# Never in git: the company's own data and keys stay on its server (the platform's docs/clients-and-privacy.md).
+# The commit hook (.githooks/pre-commit) refuses them even when forced in.
+.env
+.env.*
+# the company's settings: a draft in the office, then only on its server (two servers: in its database)
+company.yaml
+company.yaml.bak
+company.private.yaml
+knowledge/*
+!knowledge/README.md
+sheets/
+# the video studio's photos, voices and videos (faces of real people) and the videos the agents watch
+video/
+videos/
+quotes/
+backups/
+data/
+logs/
+run/
+build/
+*.db
+.company.yaml.lock
+.company*.tmp

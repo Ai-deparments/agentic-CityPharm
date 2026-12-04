@@ -1,0 +1,15 @@
+id: workflow
+number: 10
+name:
+  en: Workflow Studio
+  uz: Workflow Studio
+description:
+  en: Coordination has fixed workflow templates for solar projects. There is no visual builder anywhere.
+  uz: Coordination'da quyosh loyihalari uchun qat'iy jarayon shablonlari bor. Vizual konstruktor hech qayerda yo'q.
+color: '#D9503A'
+category: ai-service
+always_on: false
+default_enabled: false
+readiness: adopt
+director: null
+sources: []

@@ -1,0 +1,23 @@
+id: lexuz
+name: lex.uz (Uzbek law)
+capabilities:
+- legal
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env: []
+tools: [search_law, get_article, law_updates]   # the legal contract
+data_policy:
+  copies:
+    en: nothing — law texts are the files the company saved in knowledge/law/, read where they are; changes are read from lex.uz's RSS when asked
+    uz: hech narsa — qonun matnlari kompaniya knowledge/law/ ga saqlagan fayllar, joyida o'qiladi; o'zgarishlar so'ralganda lex.uz RSS dan o'qiladi
+  personal_data: false
+sources:
+- yuridik-yordamchi/src/lib/lex-codex.ts
+- yuridik-yordamchi/src/lib/lex-rss.ts
+- yuridik-yordamchi/src/lib/legal-agent.ts
+notes:
+  en: "Official sources only: lex.uz has no API, so its pages are never read. The codes and laws the company needs are saved from lex.uz by a person and uploaded on the monitor's Knowledge page (For: Laws), as Word, PDF or text named after the law (Mehnat kodeksi.pdf); law changes come from lex.uz's official RSS feed. Agents cite only the articles these files contain (decisions/014)."
+  uz: "Faqat rasmiy manbalar: lex.uz da API yo'q, shuning uchun uning sahifalari o'qilmaydi. Kompaniyaga kerakli kodeks va qonunlarni odam lex.uz dan saqlab, monitoringning Bilimlar sahifasiga yuklaydi (Kim uchun: Qonunlar), Word, PDF yoki matn ko'rinishida, qonun nomi bilan (Mehnat kodeksi.pdf); qonun o'zgarishlari lex.uz ning rasmiy RSS lentasidan keladi. Agentlar faqat shu fayllardagi moddalarga tayanadi (decisions/014)."
+docs: https://lex.uz

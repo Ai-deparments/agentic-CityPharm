@@ -1,0 +1,19 @@
+# Namuna — yangi kompaniya sozlamasi uchun NAMUNA (uydirma kompaniya). Nusxa oling, oʻzgartiring, saqlang:
+#   haqiqiy kompaniyalarning fayllari repoda EMAS: ~/hr-kompaniyalar/<id>.yaml (+ logosi) — ularda server haqida
+#   maʼlumot bor. paket.sh --kompaniya <id> va install.sh --kompaniya <yaml> ikkala joydan oʻqiydi.
+# Kalitlar (tokenlar, parollar) BU YERDA YOʻQ: ular serverdagi <papka>/company/ ichidagi muhit faylida (600).
+# Format: deploy/kompaniya.py boshidagi izoh (sodda YAML: bitta pogʻona ichkariga). Tekshirish:
+#   python3 deploy/kompaniya.py shell deploy/kompaniyalar/namuna.yaml
+#   deploy/install.sh --kompaniya deploy/kompaniyalar/namuna.yaml --reja
+
+kompaniya: {id: namuna, nomi: "Namuna Savdo", tavsif: "Namuna Savdo — HR boʻlimi: xodimlar, davomat, taʼtillar, ish haqi, ishga olish, onboarding."}
+# logo / fon: shu fayl yonidagi papkadan nisbiy yoʻl (masalan namuna/logo.png); boʻlmasa — harflar (qisqa) va rang
+brend: {nomi: "Namuna HR", qisqa: "NS", rang: "#1F6FEB"}
+tillar: [uz, ru]
+asosiy_til: uz
+vaqt_zonasi: Asia/Tashkent
+valyuta: UZS
+ornatish: {foydalanuvchi: namunahr, papka: /opt/namuna-hr, baza: namunahr, rol: namunahr, xizmat: namuna-hr, portlar: "8270-8279", domen: "hr.namuna.example.uz"}
+
+# Shu serverdagi begona xizmatlar (oʻrnatuvchi ularga tegmaydi): server maʼlum boʻlgach toʻldiring
+tegilmasin: []

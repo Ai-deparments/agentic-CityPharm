@@ -1,0 +1,21 @@
+# Without Docker, beside a native install (README.md → Without Docker). An example: change client-acme and agentco-acme
+# to the company's folder and its runtime unit (systemctl list-units "agentco-*").
+# Copy to /etc/systemd/system/, sign in once (README), then: systemctl enable --now agentco-telegram-account
+[Unit]
+Description=Agent Company: a Telegram account answered by the agents
+After=network-online.target agentco-acme.service
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/root/agentco/telegram-account
+# the three keys it needs are read from the company's own .env, nothing else of it
+Environment=COMPANY_ENV=/root/agentco/client-acme/.env
+Environment=TG_SESSION=/root/agentco/telegram-account/account
+Environment=AGENTCO_API_URL=http://127.0.0.1:8300
+ExecStart=/root/agentco/telegram-account/.venv/bin/python bridge.py
+Restart=always
+RestartSec=10
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

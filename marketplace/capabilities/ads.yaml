@@ -1,0 +1,561 @@
+id: ads
+name:
+  en: Paid ads
+  uz: Pullik reklama
+description:
+  en: >-
+    The company's ad account (Meta: Instagram and Facebook; others later): results per campaign, targeting, and changes
+    that spend money — each one previewed and approved by a person, within the company's limits in the connector's code.
+  uz: >-
+    Kompaniyaning reklama kabineti (Meta: Instagram va Facebook; keyinroq boshqalar): kampaniyalar natijasi, targeting va
+    pul sarflaydigan o'zgarishlar — har biri oldindan ko'rsatiladi va odam tasdiqlaydi, konnektor kodidagi chegaralar ichida.
+tools:
+- name: ad_account
+  description:
+    en: "The ad account: currency, status (can it pay?), total spent, and the company's limits for a daily budget and a campaign's length."
+    uz: "Reklama kabineti: valyuta, holati (to'lay oladimi?), jami sarf va kompaniyaning kunlik byudjet hamda kampaniya muddati chegaralari."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's ad account when the company has several (its name, e.g. Brand A); empty = the only one, every brand for ad_account and campaign_stats, the campaign's own account for a change"}
+  returns:
+    type: object
+    required: [currency, status, can_spend, limits]
+    properties:
+      id: {type: string}
+      currency: {type: string}
+      status: {type: string}
+      can_spend: {type: boolean}
+      spent_total: {type: [number, "null"]}
+      limits: {type: object}
+  sample: {}
+  demo: {id: act_demo, currency: USD, status: ACTIVE, can_spend: true, spent_total: 412.3, limits: {max_daily_budget: 50, max_days: 90}}
+- name: campaign_stats
+  description:
+    en: "Every campaign with status, daily budget and end date, and for the last N days spend, reach, frequency, clicks, CTR, CPC, results and cost per result, the people it brought (leads, Direct/Messenger conversations started, cost per lead and per conversation), 3-second video views, with warnings (tired audience, few clicks, no end date). Each campaign's changes asked for in the last 3 days (`changes`: approval number, pause/activate/budget/create, waiting, done, or failed = approved but Meta did not make it, rejected, when) and new campaigns still waiting (`waiting`): whether a pause, an activation or a new campaign was approved and made is read here, with its status from Meta, never said to be unknown or «not approved» when it was. An ad account Meta has stopped (`account_problem`: UNSETTLED with a balance due, DISABLED…) makes no change and runs no ad until it is settled in Ads Manager, though its campaigns still say ACTIVE. by_day=true adds the account's numbers day by day."
+    uz: "Har bir kampaniya: holati, kunlik byudjeti, tugash sanasi va oxirgi N kunda sarf, qamrov, chastota, klik, CTR, CPC, natija va natija narxi, olib kelgan odamlar (lidlar, boshlangan Direct/Messenger yozishmalari, bitta lid va bitta yozishma narxi), 3 soniyalik video ko'rishlar, ogohlantirishlar bilan. Har bir kampaniyaning oxirgi 3 kunda so'ralgan o'zgarishlari (`changes`: tasdiq raqami, pause/activate/budget/create, kutmoqda, bajarildi yoki failed = tasdiqlangan, lekin Meta bajarmadi, rad etildi, qachon) va hali kutayotgan yangi kampaniyalar (`waiting`): to'xtatish, yoqish yoki yangi kampaniya tasdiqlanib bajarilganmi — shu yerdan, Meta'dagi holati bilan o'qiladi, hech qachon «bilmayman» yoki tasdiqlangan bo'lsa «tasdiqlanmagan» deyilmaydi. Meta to'xtatgan kabinet (`account_problem`: qarzi bor UNSETTLED, DISABLED…) Ads Manager'da hal qilinmaguncha hech narsani o'zgartirmaydi va reklama ko'rsatmaydi, kampaniyalari ACTIVE ko'rinsa ham. by_day=true kabinet raqamlarini kunma-kun qo'shadi."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's ad account when the company has several (its name, e.g. Brand A); empty = the only one, every brand for ad_account and campaign_stats, the campaign's own account for a change"}
+      days: {type: integer, description: "1–90, default 7"}
+      by_day: {type: boolean, description: "also the account's spend, clicks, leads, conversations and video views for each day"}
+  returns:
+    type: object
+    required: [days, currency, campaigns]
+    properties:
+      days: {type: integer}
+      currency: {type: string}
+      campaigns:
+        type: array
+        items:
+          type: object
+          required: [id, name, status, spend]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            status: {type: string}
+            daily_budget: {type: [number, "null"]}
+            ends: {type: [string, "null"]}
+            spend: {type: number}
+            impressions: {type: [integer, "null"]}
+            clicks: {type: [integer, "null"]}
+            ctr_pct: {type: [number, "null"]}
+            results: {type: [integer, "null"]}
+            result_type: {type: [string, "null"], description: "what a result is: link_click, leads, conversations, reach…"}
+            cost_per_result: {type: [number, "null"]}
+            leads: {type: [integer, "null"], description: "leads (forms, the pixel), as Meta counts them"}
+            conversations: {type: [integer, "null"], description: "Direct/Messenger conversations started from the ad (within 7 days of the click)"}
+            video_views: {type: [integer, "null"], description: "3-second video views"}
+            cost_per_lead: {type: [number, "null"]}
+            cost_per_conversation: {type: [number, "null"]}
+            warnings: {type: array}
+            lead_form: {type: object, description: "a running lead campaign's form as people see it, read from Meta now: id, name, status, questions [{question, answer: one of the options | written | full_name | phone…, options}]. What its form asks is this, never what an earlier message, a note or a test's preview said"}
+            ads_not_shown: {type: array, items: {type: object}, description: "its ads Meta keeps from being shown (WITH_ISSUES, DISAPPROVED): ad, name, status, why (Meta's own words). The campaign may say ACTIVE while nothing runs"}
+            changes:
+              type: array
+              description: "changes people were asked to approve for it in the last 3 days, newest first"
+              items:
+                type: object
+                required: [approval, change, status]
+                properties:
+                  approval: {type: integer, description: "the approval's number (#33)"}
+                  change: {type: string, enum: [pause, activate, budget, create]}
+                  status: {type: string, enum: [waiting, running, done, failed, rejected, expired, interrupted], description: "waiting: nobody has decided it; done: approved and made; failed: approved, but Meta did not make it; rejected: refused by the approver"}
+                  note: {type: string}
+                  when: {type: [string, "null"], description: "asked (waiting) or approved (done), YYYY-MM-DD HH:MM on the company's clock"}
+                  daily_budget: {type: [number, string, "null"], description: "a budget change: the new daily budget"}
+      waiting:
+        type: array
+        description: "new campaigns asked for in the last 3 days that nobody has approved yet"
+        items:
+          type: object
+          required: [approval, change, status]
+          properties:
+            approval: {type: integer}
+            change: {type: string}
+            status: {type: string}
+            when: {type: [string, "null"]}
+            name: {type: [string, "null"]}
+            brand: {type: string}
+      account_problem:
+        type: object
+        description: "the ad account is not active (UNSETTLED with a balance due, DISABLED…): Meta makes no change and runs no ad until it is settled"
+        properties:
+          status: {type: string}
+          balance_due: {type: [number, "null"]}
+          can_spend: {type: boolean}
+          note: {type: string}
+      account_problems: {type: array, description: "every brand: each ad account that is not active, with its brand"}
+      totals: {type: object}
+      by_day:
+        type: array
+        description: "with by_day=true: the account's numbers for each day, oldest first"
+        items:
+          type: object
+          required: [day]
+          properties:
+            day: {type: string, description: "YYYY-MM-DD"}
+            spend: {type: number}
+            impressions: {type: integer}
+            clicks: {type: integer}
+            leads: {type: integer}
+            conversations: {type: integer}
+            video_views: {type: integer}
+  sample: {days: 7}
+  demo:
+    days: 7
+    currency: USD
+    campaigns:
+    - {id: demo-c1, name: "Kuzgi aksiya — trafik", status: ACTIVE, daily_budget: 10, ends: "2026-10-09", spend: 65.14, impressions: 27140, clicks: 434, ctr_pct: 1.6, results: 434, result_type: link_click, cost_per_result: 0.15, leads: 15, conversations: 48, video_views: 7600, cost_per_lead: 4.343, cost_per_conversation: 1.357, warnings: []}
+    - {id: demo-c3, name: "Hafta oxiri — keng auditoriya", status: ACTIVE, daily_budget: 15, ends: "2026-10-02", spend: 102.02, impressions: 32910, clicks: 164, ctr_pct: 0.5, results: 164, result_type: link_click, cost_per_result: 0.62, leads: 5, conversations: 18, video_views: 8900, cost_per_lead: 20.404, cost_per_conversation: 5.668, warnings: ["the audience is tired (each person saw it 3.8 times): new creative or a wider audience"]}
+    totals: {spend: 167.16, clicks: 598, active: 2, leads: 20, conversations: 66, video_views: 16500, cost_per_lead: 8.358, cost_per_conversation: 2.533}
+- name: find_targeting
+  description:
+    en: "Look up targeting for create_campaign: interests (with audience size), cities (whole cities only: Meta takes no district or village among cities) or regions (viloyat), with Meta's own names."
+    uz: "create_campaign uchun targeting qidirish: qiziqishlar (auditoriya hajmi bilan), shaharlar (faqat butun shahar: Meta tuman yoki qishloqni shahar sifatida olmaydi) yoki viloyatlar — Meta'ning o'z nomlari bilan."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's ad account when the company has several (its name, e.g. Brand A); empty = the only one, every brand for ad_account and campaign_stats, the campaign's own account for a change"}
+      query: {type: string, description: "e.g. fast food, coffee, Samarkand, Karakalpakstan"}
+      kind: {type: string, enum: [interest, city, region]}
+    required: [query]
+  returns:
+    type: object
+    required: [kind, results]
+    properties:
+      kind: {type: string}
+      query: {type: string}
+      results: {type: array}
+  sample: {query: coffee}
+  demo: {kind: interest, query: coffee, results: [{id: demo-6003, name: Coffee, audience: "3–12 mln"}]}
+- name: create_campaign
+  description:
+    en: "Create a campaign for one goal — Direct messages, profile visits, engagement, link clicks, reach, video views or a lead form — showing our Instagram post (post_id) or a video or picture file from the company's ads/ or videos/ folder (media: an ad only, never posted to the profile). Where: cities, regions (viloyat), countries, or a 1–80 km radius around a point (the shop); each city or region is looked up on Meta and the preview names Meta's own place for it. No age or gender = Advantage+ (Meta finds the buyers). Several posts or files become several ads in the one ad set (at most 5), so the budget is not split between campaigns. The placements may be chosen by hand (instagram_positions, e.g. reels and story, leaving out the feed). Created PAUSED, with an end date (or none with no_end), within the company's daily limit, and switching it on is a separate approval; with start=true (the person asked to run it) the one approval of this preview also switches it on at once. A lead form that cannot run yet is made with the Direct messages goal, and the preview says why."
+    uz: "Bitta maqsad uchun kampaniya yaratish — Direct'ga xabar, profilga tashrif, faollik, havolaga o'tish, qamrov, video ko'rish yoki lid formasi — Instagram'dagi postimizni (post_id) yoki kompaniyaning ads/ yoki videos/ papkasidagi video yoki rasm faylini (media: faqat reklama, profilga joylanmaydi) ko'rsatadi. Qayerda: shaharlar, viloyatlar, davlatlar yoki nuqta (do'kon) atrofida 1–80 km radius; har bir shahar yoki viloyat Meta'da qidiriladi va oldindan ko'rishda Meta'dagi aniq joy nomi aytiladi. Yosh va jins berilmasa — Advantage+ (xaridorlarni Meta o'zi topadi). Bir nechta post yoki fayl bitta to'plam ichida bir nechta reklama bo'ladi (ko'pi bilan 5 ta), shunda byudjet kampaniyalarga bo'linib ketmaydi. Joylashuvni qo'lda tanlash mumkin (instagram_positions: masalan reels va story, lentasiz). PAUSED holatda, tugash sanasi bilan (yoki no_end bilan — sanasiz), kompaniyaning kunlik chegarasida yaratiladi, yoqish — alohida tasdiq; start=true bo'lsa (odam ishga tushirishni so'ragan) shu bitta tasdiq uni darhol yoqadi ham. Hali ishlay olmaydigan lid formasi Direct'ga xabar maqsadida tayyorlanadi va oldindan ko'rishda sababi aytiladi."
+  input_schema:
+    type: object
+    properties: &campaign_args
+      brand: {type: string, description: "which brand's ad account when the company has several (its name, e.g. Brand A); empty = the only one, every brand for ad_account and campaign_stats, the campaign's own account for a change"}
+      name: {type: string}
+      goal:
+        type: string
+        enum: [messages, profile_visits, engagement, link_clicks, reach, video_views, lead_form]
+        description: "what one result is: messages = a Direct conversation started (the seller desk answers it), profile_visits, engagement, link_clicks (needs link), reach, video_views (a reel or a video file), lead_form (name and phone in a form); default link_clicks"
+      post_id: {type: string, description: "our Instagram post to promote: its id from social:post_stats, its share code (DfZkVQZAw4c) or its link, which are looked up among our posts; several (a list, or one line separated by commas) become several ads in the one ad set, at most 5; or media instead"}
+      media: {type: string, description: "instead of post_id: a video (mp4, mov) or picture (jpg, png) file name in the company's ads/, videos/, media/ or video/inbox/ folder (video/inbox: what a person sent in a chat, kept for the video studio); several make several ads in the one ad set, at most 5; needs text"}
+      text: {type: string, description: "with media: the words shown with the ad (offer, what to do); a list of them when each file has its own"}
+      headline: {type: string, description: "with media: a short title (at most 40 characters), optional"}
+      daily_budget: {type: number, description: "in the ad account's currency"}
+      end_date: {type: string, description: "YYYY-MM-DD; every campaign must end"}
+      link: {type: string, description: "link_clicks only: where clicks go, https:// website, Telegram bot or profile"}
+      cities: {type: array, items: {type: string}, description: "whole cities by name (Nukus, Buxoro, Toshkent); a region (viloyat) goes in regions, never here: Meta takes no district or village among cities. No cities and no regions = the whole country"}
+      regions: {type: array, items: {type: string}, description: "regions (viloyat) by name: Toshkent viloyati, Sirdaryo, Farg'ona, Qoraqalpog'iston (Karakalpakstan); with cities or instead of them"}
+      countries: {type: array, items: {type: string}, description: "country codes, default UZ"}
+      latitude: {type: number, description: "with longitude: a point (the shop) instead of cities"}
+      longitude: {type: number}
+      radius_km: {type: number, description: "around the point 1–80 km (default 5); around cities 17–80"}
+      age_min: {type: integer, description: "13–65; leave age and gender out for Advantage+"}
+      age_max: {type: integer}
+      gender: {type: string, enum: [all, male, female]}
+      interests: {type: array, items: {type: string}, description: interest names or ids from find_targeting}
+      placements: {type: string, enum: [instagram, instagram_and_facebook, automatic], description: "default: Instagram for every goal but link_clicks (automatic)"}
+      instagram_positions: {type: array, items: {type: string}, description: "the Instagram placements by hand, instead of all of them: reels, story, stream (the feed), explore, profile_feed, ig_search. Reels and Stories alone leave out the feed, where a result cost about twice as much on both accounts tested. Empty = Meta places the ad itself"}
+      facebook_positions: {type: array, items: {type: string}, description: "the Facebook placements by hand: feed, facebook_reels, story, video_feeds, marketplace, search. A goal that ends inside Instagram (messages, profile_visits) takes none"}
+      no_end: {type: boolean, description: "true = a campaign with no end date, for one meant to run on; it is still created paused and still approved. Without it an end_date is required"}
+      form_question: {type: string, description: "lead_form: one optional open question after name and phone"}
+      form_questions:
+        type: array
+        description: "lead_form: the form's own questions after the name and phone, at most 5 in all with form_question: each {question, options}; with options (2–10) the person picks one answer from the list (Meta's multiple choice), without them they write a short answer; at most 80 characters each; no question about health (pregnancy, illness: Meta refuses it). The Marketing API's documented questions take one answer: a question with several answers ticked (Ads Manager's «Allow multiple responses») and a placeholder are not made here"
+        items:
+          type: object
+          required: [question]
+          properties:
+            question: {type: string}
+            options: {type: array, items: {type: string}}
+      start: {type: boolean, description: "true when the person asked to run the ad now: this one approval creates it and switches it on (the preview says it starts spending at once); false (default): it stays paused for activate_campaign"}
+    required: [name, daily_budget]            # end_date too, unless no_end is asked for (checked in the connector)
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, campaign_id, status]
+    properties:
+      ok: {type: boolean}
+      campaign_id: {type: string}
+      status: {type: string, enum: [PAUSED, ACTIVE, NOT_SHOWN], description: "ACTIVE only with start=true; NOT_SHOWN: switched on, but Meta keeps its ad(s) from being shown (not_shown says why): nothing runs and nothing is spent"}
+      not_shown: {type: array, items: {type: object}, description: "each ad Meta keeps from being shown right after it was switched on: ad, status (WITH_ISSUES, DISAPPROVED), why (Meta's own words)"}
+      too_narrow: {type: object, description: "with the error: file, width, height, min_width — a picture or video narrower than 500 px, which Meta never shows on Instagram; the person is asked for the original file"}
+      start_error: {type: string, description: "start=true but Meta refused switching it on: it was made and stays paused"}
+      goal: {type: string, description: "the goal it was made with (messages when a lead form could not run)"}
+      fallback: {type: string, description: "why the lead form became Direct messages"}
+      lead_form_id: {type: string}
+      ads: {type: integer, description: "how many ads were made in the one ad set, when more than one"}
+  demo: {ok: true, campaign_id: demo-c4, status: PAUSED, goal: messages}
+- name: ads_report
+  description:
+    en: "The ad account's results computed here, for the agent to interpret: per campaign, ad set or ad — status, goal, budget, dates, audience, spend, reach, frequency, link clicks and CTR, CPM, CPC, the result its goal optimizes for (Direct conversations, leads, profile visits, ThruPlays…) and its cost, the people it brought; the same numbers for the period before with the change in %, flags (in review or disapproved, learning or learning limited, audience fatigue, CTR down, CPM up, cost per result up, spend with no result); totals; optionally a breakdown by age and gender, placement, region, country or the hour of the day (the cheapest hours). Today's partial day is out unless include_today."
+    uz: "Reklama kabineti natijalari shu yerda hisoblangan, agent faqat izohlaydi: har bir kampaniya, reklama to'plami yoki reklama — holati, maqsadi, byudjeti, sanalari, auditoriyasi, sarf, qamrov, chastota, havola kliklari va CTR, CPM, CPC, maqsadi bo'yicha natija (Direct yozishmalar, lidlar, profilga tashrif, ThruPlay…) va uning narxi, olib kelgan odamlar; oldingi davr raqamlari va % o'zgarish, belgilar (tekshiruvda yoki rad etilgan, o'rganish yoki cheklangan o'rganish, auditoriya charchagan, CTR tushgan, CPM oshgan, natija narxi oshgan, natijasiz sarf); jami; xohlasa yosh va jins, joylashuv, hudud, davlat yoki kun soati bo'yicha (eng arzon soatlar). Bugungi to'liq bo'lmagan kun include_today berilmasa kirmaydi."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's ad account when the company has several (its name, e.g. Brand A); empty = the only one, every brand for ad_account and campaign_stats, the campaign's own account for a change"}
+      level: {type: string, enum: [campaign, adset, ad], description: "rows per campaign (default), ad set (audience, learning) or ad (creative, review)"}
+      days: {type: integer, description: "1–90, default 7: the last N full days"}
+      since: {type: string, description: "YYYY-MM-DD, instead of days"}
+      until: {type: string, description: "YYYY-MM-DD, default today"}
+      include_today: {type: boolean}
+      compare: {type: boolean, description: "also the period before (default true)"}
+      breakdown: {type: string, enum: [age_gender, placement, region, country, hour], description: "hour: each hour of the day in the ad account's time zone, with the cheapest hours and the best clicked"}
+      campaign_ids: {type: array, items: {type: string}}
+      include_paused: {type: boolean, description: "also paused ones with no spend in the period"}
+      limit: {type: integer, description: "rows, 1–50, default 20"}
+      goal: {type: string, enum: [messages, profile_visits, engagement, link_clicks, reach, video_views, lead_form], description: "only the campaigns that optimize for this goal (as create_campaign names it), so a breakdown's cost per result is that goal's: where leads came cheapest is ads_report(breakdown: region, goal: lead_form, days: 90)"}
+  returns:
+    type: object
+    required: [currency, level, period, totals, rows]
+    properties:
+      account: {type: object}
+      currency: {type: string}
+      level: {type: string}
+      period: {type: object, description: "since, until, days, previous {since, until}"}
+      totals: {type: object}
+      rows_total: {type: integer}
+      rows:
+        type: array
+        items:
+          type: object
+          required: [id, spend]
+          properties:
+            id: {type: string}
+            name: {type: [string, "null"]}
+            status: {type: [string, "null"]}
+            goal: {type: [string, "null"], description: "Meta's optimization goal: CONVERSATIONS, LEAD_GENERATION, LINK_CLICKS, THRUPLAY…"}
+            spend: {type: number}
+            impressions: {type: integer}
+            reach: {type: integer}
+            frequency: {type: [number, "null"]}
+            link_clicks: {type: integer}
+            ctr_link_pct: {type: [number, "null"]}
+            cpm: {type: [number, "null"]}
+            cpc_link: {type: [number, "null"]}
+            result: {type: object, description: "name, count, cost_per_result: what the goal optimizes for"}
+            engagement: {type: object, description: "what people did with the ad itself: reactions (likes), comments, shares, saves, page_likes"}
+            video: {type: object, description: "a video ad watched: plays_3s, thruplays, avg_watch_s, watched_25pct… watched_100pct (how many plays reached a quarter, half, three quarters, the end)"}
+            previous: {type: object}
+            change_pct: {type: object}
+            flags: {type: array, items: {type: string}}
+            interests: {type: array, items: {type: string}, description: "an ad set's interests (behaviours, life events too) by Meta's name, the ones it ran with: ad sets compared by cost per result show which interests brought results"}
+            lead_form: {type: object, description: "a lead ad's form as people see it, read from Meta now (on the rows of a lead campaign, its ad sets and ads): id, name, status, questions [{question, answer: one of the options | written | full_name | phone…, options}]. What a running form asks is this, never a launch_check preview (that one tests a new campaign from the arguments given)"}
+            issues: {type: array, items: {type: string}, description: "Meta's own reasons this campaign, ad set or ad is not shown (issues_info), in Meta's words"}
+            ads_not_shown: {type: array, items: {type: object}, description: "a campaign or ad set row: its ads Meta keeps from being shown (WITH_ISSUES, DISAPPROVED) — ad, name, status, why (Meta's words); it may itself say ACTIVE while nothing runs"}
+      breakdown: {type: object, description: "by, segments [{segment, spend, spend_share_pct, leads, conversations, result…}], cheapest (the segments where one result cost least, with 3+ results), note; by hour cheapest_hours and best_ctr_hours instead; note_goals when the campaigns' goals differ (ask with goal); note_results when Meta gives the result no split (Direct conversations by region): each segment's result is then unknown, never 0"}
+      notes: {type: array}
+      as_of: {type: string}
+  sample: {days: 7}
+  demo:
+    account: {name: Demo ad account, id: act_demo, currency: USD, status: ACTIVE}
+    currency: USD
+    level: campaign
+    period: {since: "2026-10-01", until: "2026-10-07", days: 7, previous: {since: "2026-09-24", until: "2026-09-30"}}
+    totals: {spend: 167.16, impressions: 60050, reach: 24110, frequency: 2.49, link_clicks: 598, ctr_link_pct: 1.0, cpm: 2.78, cpc_link: 0.28, leads: 20, conversations: 66, previous: {spend: 150.4, ctr_link_pct: 1.21, cpm: 2.35, frequency: 2.1}, change_pct: {spend: 11.1, ctr_link_pct: -17.4, cpm: 18.3, frequency: 18.6}}
+    rows_total: 2
+    rows:
+    - {id: demo-c3, name: "Hafta oxiri — keng auditoriya", status: ACTIVE, goal: LINK_CLICKS, objective: OUTCOME_TRAFFIC, spend: 102.02, impressions: 32910, reach: 8660, frequency: 3.8, link_clicks: 164, ctr_link_pct: 0.5, cpm: 3.1, cpc_link: 0.62, result: {name: link clicks, count: 164, cost_per_result: 0.62}, previous: {spend: 90.1, ctr_link_pct: 0.82, cpm: 2.6, frequency: 2.9, results: 210, cost_per_result: 0.43}, change_pct: {spend: 13.2, ctr_link_pct: -39.0, cpm: 19.2, frequency: 31.0, results: -21.9, cost_per_result: 44.2}, budget: "15.00 USD / day", flags: ["frequency 3.8: 2.5–4, the warning fatigue band for a cold audience", "link CTR -39.0% against the previous period"]}
+    - {id: demo-c1, name: "Kuzgi aksiya — trafik", status: ACTIVE, goal: CONVERSATIONS, objective: OUTCOME_ENGAGEMENT, spend: 65.14, impressions: 27140, reach: 15078, frequency: 1.8, link_clicks: 434, ctr_link_pct: 1.6, cpm: 2.4, cpc_link: 0.15, conversations: 48, result: {name: Direct/Messenger conversations started, count: 48, cost_per_result: 1.36}, engagement: {reactions: 212, comments: 19, shares: 31, saves: 14}, video: {plays_3s: 9100, thruplays: 2300, avg_watch_s: 6.2, watched_25pct: 5200, watched_50pct: 3100, watched_75pct: 1900, watched_100pct: 1200}, budget: "10.00 USD / day", flags: []}
+    notes: ["Results use Meta's own attribution (by default 7-day click / 1-day view); today's partial day is out unless include_today."]
+    as_of: "2026-10-08 09:00"
+- name: ad_comments
+  optional: true
+  description:
+    en: "Comments under the ads themselves (the ad's Instagram post, a post made only for the ad too) of the last N days: each one's text, date, likes and whether it was answered, with the ad and campaign it is under, and each ad's comment count; never who wrote them. What people ask under an ad (the price, delivery) and what puts them off."
+    uz: "Reklamalarning o'zi ostidagi izohlar (reklamaning Instagram posti, faqat reklama uchun qilingan post ham) oxirgi N kunda: har birining matni, sanasi, layklari va javob berilganmi, qaysi reklama va kampaniya ostida ekani, har bir reklamaning izohlar soni; kim yozgani hech qachon berilmaydi. Reklama ostida odamlar nimani so'rayapti (narx, yetkazish) va nima ularni qaytaryapti."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's ad account when the company has several (its name, e.g. Brand A); empty = the only one"}
+      days: {type: integer, description: "1–30, default 7: the ads that ran in these days, and their comments of these days"}
+      campaign_ids: {type: array, items: {type: string}}
+      limit: {type: integer, description: "comments, at most 200, default 100"}
+  returns:
+    type: object
+    required: [count, comments]
+    properties:
+      days: {type: integer}
+      count: {type: integer}
+      unanswered: {type: integer}
+      ads: {type: array, description: "each ad read: ad, campaign, link, comments_total (every comment it has)"}
+      comments:
+        type: array
+        items:
+          type: object
+          required: [text, date]
+          properties:
+            text: {type: [string, "null"]}
+            date: {type: string}
+            likes: {type: [integer, "null"]}
+            answered: {type: [boolean, "null"]}
+            ad: {type: [string, "null"]}
+            campaign: {type: [string, "null"]}
+      note: {type: string}
+      as_of: {type: string}
+  sample: {days: 7}
+  demo:
+    days: 7
+    count: 3
+    unanswered: 2
+    ads:
+    - {ad: "Kuzgi aksiya — video", campaign: "Kuzgi aksiya — trafik", link: "https://www.instagram.com/p/DEMOAD1/", comments_total: 3}
+    comments:
+    - {text: "Narxi qancha?", date: "2026-10-07 20:14", likes: 2, answered: false, ad: "Kuzgi aksiya — video", campaign: "Kuzgi aksiya — trafik"}
+    - {text: "Chilonzorga yetkazib berasizlarmi?", date: "2026-10-07 21:40", likes: 0, answered: false, ad: "Kuzgi aksiya — video", campaign: "Kuzgi aksiya — trafik"}
+    - {text: "Kecha oldim, zo'r ekan", date: "2026-10-06 13:02", likes: 5, answered: true, ad: "Kuzgi aksiya — video", campaign: "Kuzgi aksiya — trafik"}
+    note: "Authors are left out on purpose. Group the comments by theme, count them, quote short examples."
+    as_of: "2026-10-08 09:00"
+- name: readiness
+  description:
+    en: "What each brand lacks to launch ads: its settings (ad account, Facebook page, Instagram account, the token and whether it can run ads), then, with the real system, what Meta says — the token's permissions, the ad account's state and payment method, the daily limit in its currency, the page linked to the Instagram account, that account added to the ad account, and whether a lead form can run. Reads only. Each check is an id with ok true, false or null (could not be told); missing = the ones that stop a launch."
+    uz: "Har bir brendga reklama yoqish uchun nima yetmaydi: sozlamalari (reklama kabineti, Facebook sahifa, Instagram akkaunt, token va u reklama boshqara oladimi), keyin haqiqiy tizimda Meta nima deydi — token ruxsatlari, kabinet holati va to'lov usuli, kabinet valyutasidagi kunlik chegara, sahifa shu Instagram'ga ulanganmi, akkaunt kabinetga qo'shilganmi, lid formasi ishlay oladimi. Faqat o'qiydi. Har tekshiruv: id va ok true, false yoki null (aniqlab bo'lmadi); missing — reklamani to'xtatadiganlari."
+  optional: true                 # a system may leave it out: its agents work without it
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "one brand (its name or Instagram username); empty = every brand"}
+  returns:
+    type: object
+    required: [brands]
+    properties:
+      mode: {type: string}
+      brands:
+        type: array
+        items:
+          type: object
+          required: [brand, ready, checks]
+          properties:
+            brand: {type: string}
+            instagram: {type: string}
+            ready: {type: boolean}
+            missing: {type: array, items: {type: string}}
+            ad_account: {type: [object, "null"]}
+            goals: {type: object, description: "each campaign goal of create_campaign: {ok: true|false|null, why: the checks that stop it}"}
+            checks:
+              type: array
+              items:
+                type: object
+                required: [id, ok]
+                properties:
+                  id: {type: string}
+                  ok: {type: [boolean, "null"], description: "true, false, or null when it could not be told"}
+      limits: {type: object}
+      note: {type: string}
+      as_of: {type: string}
+  sample: {}
+  demo:
+    mode: mock
+    brands:
+    - {brand: "Alfa", instagram: alfa_official, ready: false, missing: [connector_real, ad_account_id], ad_account: null, goals: {messages: {ok: false, why: [connector_real, ad_account_id]}, lead_form: {ok: false, why: [connector_real, ad_account_id, lead_form]}}, checks: [{id: connector_real, ok: false}, {id: ad_account_id, ok: false}, {id: page_id, ok: true}, {id: ig_user_id, ok: true}, {id: token, ok: true, var: META_SYSTEM_USER_TOKEN}, {id: token_kind, ok: true}]}
+    limits: {max_daily_budget: 50, max_days: 90}
+    as_of: "2026-10-08 09:00"
+- name: launch_check
+  description:
+    en: "Can this exact campaign be launched on this brand's ad account now? A real test, nothing made, changed or spent: the brand's readiness (token, permissions, the account and its payment, the page and its Instagram, a lead form), the campaign as create_campaign checks it (goal, limits, placements, files), the post found and promotable, the interests, cities and regions found (with Meta's own name for each place), and Meta's own validation (validate_only) of the campaign and of its ad set — the place, the people, the placements, the budget — under a campaign of the same goal already in the account. The same arguments as create_campaign; what is not known yet (the post, the budget, the end date) may be left out: a budget or end date is then assumed for the test and said. can: true, false (missing names what stops it) or null (something could not be told)."
+    uz: "Aynan shu kampaniyani shu brendning reklama kabinetida hozir yoqsa bo'ladimi? Haqiqiy sinov, hech narsa yaratilmaydi, o'zgartirilmaydi va sarflanmaydi: brend tayyorligi (token, ruxsatlar, kabinet va to'lov, sahifa va uning Instagram'i, lid formasi), kampaniya create_campaign tekshirgandek (maqsad, chegaralar, joylashuv, fayllar), post topildimi va reklama qilsa bo'ladimi, qiziqishlar, shaharlar va viloyatlar topildimi (har bir joy Meta'dagi nomi bilan), va Meta'ning o'zi kampaniyani hamda uning to'plamini (joy, auditoriya, joylashuv, byudjet) kabinetdagi shu maqsadli kampaniya ostida tekshiradi (validate_only). Argumentlar create_campaign bilan bir xil; hali noma'lumlari (post, byudjet, tugash sanasi) berilmasligi mumkin: unda sinov uchun byudjet yoki sana taxmin qilinadi va aytiladi. can: true, false (missing — nima to'xtatadi) yoki null (nimadir aniqlanmadi)."
+  optional: true                 # a system may leave it out: its agents then answer from readiness
+  input_schema:
+    type: object
+    properties: *campaign_args
+  returns:
+    type: object
+    required: [can, checks]
+    properties:
+      brand: {type: string}
+      goal: {type: string}
+      can: {type: [boolean, "null"], description: "true: it can be launched as asked; false: missing names what stops it; null: something could not be told (unknown)"}
+      missing: {type: array, items: {type: string}}
+      unknown: {type: array, items: {type: string}}
+      checks:
+        type: array
+        items:
+          type: object
+          required: [id, ok]
+          properties:
+            id: {type: string}
+            ok: {type: [boolean, "null"]}
+      preview: {type: string, description: "the campaign as create_campaign would make it"}
+      assumed: {type: object, description: "what the test assumed because it was not given (daily_budget, end_date)"}
+      limited: {type: boolean, description: "true: Meta's request limit for this ad account (its calls of the hour) stopped the test; it resets within the hour"}
+      say: {type: string, description: "with limited: the reason in words, to tell the person as it is"}
+      note: {type: string}
+      as_of: {type: string}
+  sample: {goal: lead_form}
+  demo:
+    brand: "Alfa"
+    goal: lead_form
+    can: false
+    missing: [connector_real]
+    unknown: [creative]
+    checks: [{id: connector_real, ok: false}, {id: ad_account_id, ok: true}, {id: token, ok: true}, {id: creative, ok: null, needs: "post_id or media"}, {id: campaign, ok: true}]
+    note: "a test: nothing was created, changed or spent"
+    as_of: "2026-10-08 09:00"
+- name: activate_campaign
+  description:
+    en: "Switch a paused campaign on, or back on (it starts spending). Refused while the ad account cannot pay or above the daily limit. A campaign without an end date (made in Ads Manager) or past its end needs end_date: the day the person gave, set on it with the switch-on."
+    uz: "To'xtatilgan kampaniyani yoqish yoki qayta yoqish (pul sarflay boshlaydi). Kabinet to'lay olmasa yoki kunlik chegaradan oshsa — rad etiladi. Tugash sanasi yo'q (Ads Manager'da qilingan) yoki muddati o'tgan kampaniyaga end_date kerak: odam aytgan kun, yoqish bilan birga qo'yiladi."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's ad account when the company has several (its name, e.g. Brand A); empty = the only one, every brand for ad_account and campaign_stats, the campaign's own account for a change"}
+      campaign_id: {type: string}
+      end_date: {type: string, description: "YYYY-MM-DD, asked of the person: needed when the campaign has no end date or its end has passed; it becomes the campaign's end"}
+    required: [campaign_id]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, status]
+    properties:
+      ok: {type: boolean}
+      status: {type: string}
+  demo: {ok: true, status: ACTIVE}
+- name: pause_campaign
+  description:
+    en: "Pause a campaign (it stops spending)."
+    uz: "Kampaniyani to'xtatish (sarf to'xtaydi)."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's ad account when the company has several (its name, e.g. Brand A); empty = the only one, every brand for ad_account and campaign_stats, the campaign's own account for a change"}
+      campaign_id: {type: string}
+    required: [campaign_id]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, status]
+    properties:
+      ok: {type: boolean}
+      status: {type: string}
+  demo: {ok: true, status: PAUSED}
+- name: set_daily_budget
+  description:
+    en: "Change a campaign's daily budget, within the company's limit."
+    uz: "Kampaniyaning kunlik byudjetini kompaniya chegarasi doirasida o'zgartirish."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's ad account when the company has several (its name, e.g. Brand A); empty = the only one, every brand for ad_account and campaign_stats, the campaign's own account for a change"}
+      campaign_id: {type: string}
+      daily_budget: {type: number, description: "in the ad account's currency"}
+    required: [campaign_id, daily_budget]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, daily_budget]
+    properties:
+      ok: {type: boolean}
+      daily_budget: {type: number}
+  demo: {ok: true, daily_budget: 12}
+- name: form_leads
+  description:
+    en: "The people who filled the brand's instant forms (lead ads) after a time: name, phone, the other answers, the form, the campaign and the ad. Reads only. The runtime reads it every few minutes for the seller desk's Leads (docs/seller-desk.md → Lead forms); it is given to no agent: people's names and phones stay on the page."
+    uz: "Brendning tezkor formalarini (lid reklamalari) shu vaqtdan keyin to'ldirgan odamlar: ismi, telefoni, boshqa javoblari, forma, kampaniya va reklama. Faqat o'qiydi. Runtime uni bir necha daqiqada sotuvchi panelining Lidlari uchun o'qiydi (docs/seller-desk.md → Lead forms); hech bir agentga berilmaydi: odamlarning ismi va telefoni sahifada qoladi."
+  optional: true                 # a system may leave it out: its leads then stay in its own place
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's page when the company has several (its name)"}
+      since: {type: string, description: "ISO time: only entries after it"}
+      days: {type: integer, description: "without since: the last N days, default 3"}
+  returns:
+    type: object
+    required: [leads]
+    properties:
+      since: {type: string}
+      forms: {type: integer}
+      complete: {type: boolean, description: "false when a form had more entries than one read takes: the rest come next time"}
+      leads:
+        type: array
+        items:
+          type: object
+          required: [id, created_time]
+          properties:
+            id: {type: string, description: "Meta's id of the entry"}
+            created_time: {type: string}
+            form_id: {type: string}
+            form: {type: string}
+            campaign: {type: string}
+            ad: {type: string}
+            ad_id: {type: string}
+            ad_link: {type: string, description: "the ad as people saw it, to open (its Instagram post, else Meta's shareable preview); empty when not known"}
+            ad_account: {type: string, description: "the ad account the ad is in (its id, without act_); empty without an ad or when not known: brands sharing one page each keep only their own ads' entries"}
+            organic: {type: boolean}
+            name: {type: string}
+            phone: {type: string}
+            email: {type: string}
+            other_names: {type: array, items: {type: string}, description: "a second name the form also asked (Meta's prefilled one)"}
+            other_phones: {type: array, items: {type: string}}
+            answers: {type: array, items: {type: object}}
+      as_of: {type: string}
+  sample: {days: 1}
+  demo:
+    since: "2026-10-05T09:00:00+00:00"
+    forms: 1
+    complete: true
+    leads:
+    - {id: "demo-l1", created_time: "2026-10-08T08:12:00+0000", form_id: demo-f1, form: "Kuzgi aksiya — forma", campaign: "Kuzgi aksiya — lidlar", ad: "Video 1", organic: false, name: "Demo Mijoz", phone: "+998900000000", email: "", answers: [{question: "qayerdansiz", answer: "Toshkent"}]}
+    as_of: "2026-10-08 09:00"
+- name: ad_links
+  description:
+    en: "Each ad's link to open (its Instagram post when it was made from one, else Meta's shareable preview of the ad), its name, its campaign's name and its own text, by the ad's id. Reads only. The runtime reads it for the seller desk's Leads → Ads, so the ad of a person who opened a chat from an ad opens a press away, and for the seller, who sees the ad's post such a chat starts with (docs/seller-desk.md); it is given to no agent."
+    uz: "Har bir reklamaning ochiladigan havolasi (u Instagram postidan yasalgan bo'lsa shu post, aks holda Meta'ning reklamani ko'rsatadigan havolasi), nomi, kampaniyasining nomi va o'z matni, reklama raqami bo'yicha. Faqat o'qiydi. Runtime uni sotuvchi panelining Lidlar → Reklama varag'i uchun va sotuvchi uchun o'qiydi: reklamadan suhbat ochgan odamning reklamasi bir bosishda ochiladi, sotuvchi esa shunday suhbat boshidagi reklama postini ko'radi (docs/seller-desk.md); hech bir agentga berilmaydi."
+  optional: true                 # a system may leave it out: the ad's number is then shown without a link
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "which brand's ad account when the company has several (its name)"}
+      ad_ids: {type: array, items: {type: string}, description: "the ads' ids, at most 100"}
+    required: [ad_ids]
+  returns:
+    type: object
+    required: [ads]
+    properties:
+      ads: {type: object, description: "ad id → {link (https, or empty), name, campaign, text (the ad's own words, or empty), media (the Instagram media id it runs as, or empty)}; an ad not found is left out"}
+      as_of: {type: string}
+  sample: {ad_ids: ["120200000000000001"]}
+  demo:
+    ads: {"120200000000000001": {link: "https://www.instagram.com/p/DEMO1/", name: "Video 1", campaign: "Kuzgi aksiya — Direct"}}
+    as_of: "2026-10-08 09:00"
+pulse:                                  # the owner's business page (docs/business-home.md)
+- id: ads.spend_today
+  name: {en: Ad spend since yesterday, uz: Kechadan beri reklama xarajati}   # days 1 = yesterday and today (Meta)
+  tool: campaign_stats
+  args: {days: 1}
+  value: campaigns[].spend
+  currency: currency
+  unit: money
+  good: none
+  slot: second
+  every: 60
+  breakdown: {rows: "campaigns[]", label: name, value: spend}

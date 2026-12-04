@@ -1,0 +1,36 @@
+id: openrouter-tts
+name: OpenRouter · Gemini (voice answers)
+capabilities:
+- tts
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- OPENROUTER_API_KEY
+tools:
+- name: speak
+  description:
+    en: Say an answer as a voice message (Gemini 3.8 Flash TTS through OpenRouter; Uzbek, Russian, English and 130+ other languages). Used by the fronts to answer voice messages by voice.
+    uz: Javobni ovozli xabar qilib aytadi (OpenRouter orqali Gemini 3.8 Flash TTS; o'zbek, rus, ingliz va yana 130 dan ortiq til). Frontlar ovozli xabarlarga ovoz bilan javob berish uchun ishlatadi.
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: what to say (already without links and markup)}
+      folder: {type: string, description: a private folder on this server for the voice message file}
+      language: {type: string, description: "uz, ru or en; empty = the text's own language"}
+      voice: {type: string, description: "a Gemini voice (Kore, Puck, Charon, …); empty = OPENROUTER_TTS_VOICE or Kore"}
+    required: [text, folder]
+data_policy:
+  copies:
+    en: nothing — the answer's text goes through OpenRouter to Google for this one request; the voice message file here is deleted once it is sent
+    uz: hech narsa — javob matni shu bitta so'rov uchun OpenRouter orqali Google'ga yuboriladi; bu yerdagi ovozli xabar fayli yuborilgach o'chiriladi
+  personal_data: true
+docs: https://openrouter.ai/google/gemini-3.8-flash-tts
+env_help:          # what the web page asks for each key (hrapp/apps/pages/services/data.py)
+  OPENROUTER_API_KEY:
+    label: {en: "API key", uz: "API kaliti"}
+    where: {en: "openrouter.ai → Settings → API Keys → Create (the same key as for voice messages)", uz: "openrouter.ai → Settings → API Keys → Create (ovozli xabarlar uchun bilan bir xil kalit)"}
+    example: "sk-or-v1-…"

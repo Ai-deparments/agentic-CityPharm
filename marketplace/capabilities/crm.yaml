@@ -1,0 +1,268 @@
+id: crm
+name:
+  en: Customers (CRM)
+  uz: Mijozlar (CRM)
+description:
+  en: >-
+    The company's customer base (Bitrix24, amoCRM, a loyalty system…): customers, segments and deals. Phone numbers come
+    masked: agents plan and count, people call.
+  uz: >-
+    Kompaniyaning mijozlar bazasi (Bitrix24, amoCRM, sodiqlik tizimi…): mijozlar, segmentlar va bitimlar. Telefon
+    raqamlari yopiq holda keladi: agentlar rejalashtiradi va sanaydi, odamlar qo'ng'iroq qiladi.
+tools:
+- name: list_contacts
+  description:
+    en: "Customers matching a name or a segment, with their last purchase and total spent; phones masked."
+    uz: "Ism yoki segmentga mos mijozlar, oxirgi xaridi va jami xarajati bilan; telefonlar yopiq."
+  input_schema:
+    type: object
+    properties:
+      query: {type: string, description: "a name, or a segment such as inactive-60-days, vip"}
+      limit: {type: integer}
+  returns:
+    type: object
+    required: [contacts]
+    properties:
+      total: {type: [integer, "null"]}
+      contacts:
+        type: array
+        items:
+          type: object
+          required: [id, name]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            phone: {type: [string, "null"], description: "masked: +998 90 *** ** 12"}
+            segment: {type: [string, "null"]}
+            last_purchase: {type: [string, "null"]}
+            total_spent: {type: [number, "null"]}
+  sample: {query: vip}
+  demo:
+    total: 2
+    contacts:
+    - {id: demo-cust-1, name: Demo Mijoz 1, phone: "+998 90 *** ** 12", segment: vip, last_purchase: "2026-09-27", total_spent: 4820000}
+    - {id: demo-cust-2, name: Demo Mijoz 2, phone: "+998 93 *** ** 47", segment: inactive-60-days, last_purchase: "2026-07-18", total_spent: 910000}
+- name: segments
+  description:
+    en: "Customer segments and how many customers are in each."
+    uz: "Mijoz segmentlari va har birida nechta mijoz borligi."
+  input_schema: {type: object, properties: {}}
+  optional: true
+  returns:
+    type: object
+    required: [segments]
+    properties:
+      segments:
+        type: array
+        items:
+          type: object
+          required: [name, count]
+          properties:
+            name: {type: string}
+            count: {type: integer}
+  sample: {}
+  demo:
+    segments:
+    - {name: vip, count: 184}
+    - {name: regular, count: 2410}
+    - {name: inactive-60-days, count: 960}
+- name: deals
+  optional: true
+  description:
+    en: "Deals (leads) created or closed in a date range (default today), filtered by pipeline, stage, status (open, won, lost) or responsible person; the totals of their count and amount overall, won, lost and open, per stage and per responsible person, counted by the system, not by the agent"
+    uz: "Sana oralig'ida (standart bugun) yaratilgan yoki yopilgan bitimlar (lidlar), voronka, bosqich, holat (ochiq, yutilgan, yutqazilgan) yoki mas'ul xodim bo'yicha saralangan; ularning soni va summasi jami, yutilgan, yutqazilgan va ochiq, har bosqich va har mas'ul xodim bo'yicha, agent emas, tizim hisoblaydi"
+  input_schema:
+    type: object
+    properties:
+      date_from: {type: string, description: YYYY-MM-DD}
+      date_to: {type: string, description: YYYY-MM-DD}
+      date_field: {type: string, enum: [created, closed], description: "which date the range is about: created (default) or closed (the default for won and lost)"}
+      status: {type: string, enum: [all, open, won, lost], description: "default all"}
+      pipeline: {type: string, description: "a pipeline's name or id; empty = all"}
+      stage: {type: string, description: "a stage's name or id; empty = all"}
+      responsible: {type: string, description: "part of the responsible person's name, or their id"}
+      query: {type: string, description: "words to search for in the deals (the system's own search)"}
+      limit: {type: integer, description: "deals to list, default 50, at most 500; the totals count every deal found"}
+  returns:
+    type: object
+    required: [date_from, date_to, date_field, total, amount, deals]
+    properties:
+      date_from: {type: string}
+      date_to: {type: string}
+      date_field: {type: string}
+      currency: {type: [string, "null"], description: "the account's currency; null = not reported"}
+      total: {type: integer, description: "deals found"}
+      amount: {type: number, description: "the sum of their amounts, in whole units"}
+      without_amount: {type: [integer, "null"], description: "deals with no amount entered (counted as 0 in the sums)"}
+      won: {type: object, properties: {count: {type: integer}, amount: {type: number}}}
+      lost: {type: object, properties: {count: {type: integer}, amount: {type: number}}}
+      open: {type: object, properties: {count: {type: integer}, amount: {type: number}}}
+      by_stage:
+        type: array
+        items:
+          type: object
+          required: [stage, count, amount]
+          properties:
+            pipeline: {type: [string, "null"]}
+            stage: {type: string}
+            status: {type: string, enum: [open, won, lost]}
+            count: {type: integer}
+            amount: {type: number}
+      by_responsible:
+        type: array
+        items:
+          type: object
+          required: [responsible, count, amount]
+          properties:
+            responsible: {type: string}
+            count: {type: integer}
+            amount: {type: number}
+            won: {type: [integer, "null"]}
+            won_amount: {type: [number, "null"]}
+      deals:
+        type: array
+        items:
+          type: object
+          required: [id, name, status]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            amount: {type: [number, "null"]}
+            pipeline: {type: [string, "null"]}
+            stage: {type: [string, "null"]}
+            status: {type: string, enum: [open, won, lost]}
+            responsible: {type: [string, "null"]}
+            created: {type: [string, "null"], description: "the company's local time"}
+            closed: {type: [string, "null"], description: "the company's local time; null = still open"}
+      partial: {type: string, description: "present when there were more deals than could be read: the totals are of those read"}
+  sample: {}
+  demo:
+    date_from: "2026-10-01"
+    date_to: "2026-10-07"
+    date_field: created
+    currency: UZS
+    total: 3
+    amount: 41500000
+    without_amount: 0
+    won: {count: 1, amount: 18000000}
+    lost: {count: 1, amount: 3500000}
+    open: {count: 1, amount: 20000000}
+    by_stage:
+    - {pipeline: Sotuv, stage: Muzokaralar, status: open, count: 1, amount: 20000000}
+    - {pipeline: Sotuv, stage: Muvaffaqiyatli, status: won, count: 1, amount: 18000000}
+    - {pipeline: Sotuv, stage: Yopilgan va amalga oshmagan, status: lost, count: 1, amount: 3500000}
+    by_responsible:
+    - {responsible: Demo Menejer 1, count: 2, amount: 38000000, won: 1, won_amount: 18000000}
+    - {responsible: Demo Menejer 2, count: 1, amount: 3500000, won: 0, won_amount: 0}
+    deals:
+    - {id: demo-deal-1, name: Demo bitim 1, amount: 20000000, pipeline: Sotuv, stage: Muzokaralar, status: open, responsible: Demo Menejer 1, created: "2026-10-06 11:20", closed: null}
+    - {id: demo-deal-2, name: Demo bitim 2, amount: 18000000, pipeline: Sotuv, stage: Muvaffaqiyatli, status: won, responsible: Demo Menejer 1, created: "2026-10-02 09:05", closed: "2026-10-05 16:40"}
+    - {id: demo-deal-3, name: Demo bitim 3, amount: 3500000, pipeline: Sotuv, stage: Yopilgan va amalga oshmagan, status: lost, responsible: Demo Menejer 2, created: "2026-10-01 14:30", closed: "2026-10-03 10:15"}
+- name: pipelines
+  optional: true
+  description:
+    en: "Sales pipelines and their stages, with how many open deals and how much money are in each stage now"
+    uz: "Sotuv voronkalari va ularning bosqichlari, har bosqichda hozir nechta ochiq bitim va qancha pul turgani bilan"
+  input_schema:
+    type: object
+    properties:
+      pipeline: {type: string, description: "a pipeline's name or id; empty = every pipeline in use"}
+  returns:
+    type: object
+    required: [pipelines]
+    properties:
+      as_of: {type: string}
+      currency: {type: [string, "null"]}
+      pipelines:
+        type: array
+        items:
+          type: object
+          required: [id, name, stages]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            is_main: {type: [boolean, "null"]}
+            open_deals: {type: [integer, "null"], description: "deals in its unsorted and open stages; null = not all could be counted"}
+            open_amount: {type: [number, "null"]}
+            stages:
+              type: array
+              items:
+                type: object
+                required: [id, name, kind]
+                properties:
+                  id: {type: string}
+                  name: {type: string}
+                  kind: {type: string, enum: [unsorted, open, won, lost]}
+                  deals: {type: [integer, "null"], description: "deals in it now; null for won and lost (every deal ever closed: ask deals for a period) or when there were too many to count"}
+                  amount: {type: [number, "null"]}
+  sample: {}
+  demo:
+    as_of: "2026-10-07T10:00:00+05:00"
+    currency: UZS
+    pipelines:
+    - id: demo-pipe-1
+      name: Sotuv
+      is_main: true
+      open_deals: 14
+      open_amount: 212000000
+      stages:
+      - {id: demo-st-1, name: "Yangi so'rov", kind: unsorted, deals: 3, amount: 0}
+      - {id: demo-st-2, name: "Aloqa o'rnatildi", kind: open, deals: 6, amount: 84000000}
+      - {id: demo-st-3, name: Muzokaralar, kind: open, deals: 5, amount: 128000000}
+      - {id: "142", name: Muvaffaqiyatli, kind: won, deals: null, amount: null}
+      - {id: "143", name: Yopilgan va amalga oshmagan, kind: lost, deals: null, amount: null}
+- name: lead_fields
+  optional: true
+  description:
+    en: "A lead card's own fields in the CRM (Face type, Region, Interested in…) with the answers to pick from in each: the fields' definitions only, never a customer's value. For a lead form whose questions are the card's own: copy a field's name and its options exactly, so the CRM's form matching puts each answer into its field."
+    uz: "CRM'dagi lid kartochkasining o'z maydonlari (Yuz turi, Viloyati, Qiziqqan kategoriyasi…) va har birida tanlanadigan javoblar: faqat maydonlar ta'rifi, hech qachon mijozning qiymati emas. Savollari kartochkanikidek bo'lgan lid forma uchun: maydon nomi va variantlarini aynan ko'chir, shunda CRM'ning forma moslashtiruvi har javobni o'z maydoniga qo'yadi."
+  input_schema:
+    type: object
+    properties:
+      name: {type: string, description: "a field's name or a part of it; empty = every field"}
+  returns:
+    type: object
+    required: [fields]
+    properties:
+      as_of: {type: string}
+      fields:
+        type: array
+        items:
+          type: object
+          required: [id, name, kind]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            kind: {type: string, enum: [choice, choices, text, number, date, yes_no, other], description: "choice = one answer from options; choices = several in the CRM (a lead form still takes one); text, number, date, yes_no: written"}
+            options: {type: array, items: {type: string}, description: "choice and choices: the answers, in the CRM's order"}
+      partial: {type: string}
+  sample: {}
+  demo:
+    as_of: "2026-10-07T10:00:00+05:00"
+    fields:
+    - {id: demo-f-1, name: Mijoz manbasi, kind: choice, options: [Instagram, Telegram, Target]}
+    - {id: demo-f-2, name: Yuz turi, kind: choices, options: [yog'li, quruq, normal, aralash]}
+    - {id: demo-f-3, name: Viloyati, kind: choice, options: [Toshkent shahar, Toshkent viloyati, Samarqand viloyati]}
+    - {id: demo-f-4, name: Izoh, kind: text}
+pulse:                                  # the owner's business page (docs/business-home.md)
+- id: crm.won_today
+  name: {en: Deals won today, uz: Bugun yutilgan bitimlar}
+  tool: deals
+  args: {date_from: "{today}", date_to: "{today}", date_field: closed, status: won}
+  value: won.amount
+  currency: currency
+  unit: money
+  compare: same_time_last_week
+  slot: sales
+  rank: 1
+  every: 15
+  breakdown: {rows: "by_stage[]", label: stage, value: amount}
+- id: crm.open_deals
+  name: {en: Deals in progress, uz: Jarayondagi bitimlar}
+  tool: pipelines
+  value: pipelines[].open_amount
+  currency: currency
+  unit: money
+  slot: second
+  every: 60
+  breakdown: {rows: "pipelines[]", label: name, value: open_amount}

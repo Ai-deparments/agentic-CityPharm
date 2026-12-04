@@ -1,0 +1,85 @@
+/* The design system's tokens (docs/design.md): every colour, face, radius, shadow and timing the pages use, by the role
+   it plays, light and dark from the same names (the person's choice on <html data-theme>, else the system's). A page
+   never writes a hex of its own for one of these roles. The fonts come with the pages (no CDN, CSP 'self'):
+   Geist for the interface, Newsreader for headings and big numbers, Geist Mono for codes; all SIL OFL 1.1. */
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+@import "@fontsource-variable/newsreader/wght.css";
+@import "./brand.css";   /* the company's colours over these names (City Pharm: src/styles/brand.css) */
+
+:root {
+  /* faces */
+  --font-sans: "Geist Variable", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Newsreader Variable", "Iowan Old Style", Georgia, serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* surfaces: the page, the menu, a card, something raised over it, something sunk into it */
+  --bg: #f5f6f8; --nav: #fafbfc; --panel: #ffffff; --raised: #ffffff; --sunk: #f7f8fa;
+  /* text: primary, secondary, muted (labels, axes), faint (placeholders, never body text) */
+  --ink: #0f1729; --ink-2: #344054; --muted: #667085; --faint: #98a2b3;
+  /* lines: a card's edge, a quiet divider, a field or a control's edge */
+  --line: #e4e7ec; --line-2: #eef0f3; --line-strong: #d0d5dd;
+  /* the accent (one blue): a fill, text on that fill, the accent as text, its wash and its focus ring */
+  --accent: #2563eb; --on-accent: #ffffff; --accent-ink: #1d4ed8;
+  --accent-soft: rgba(37, 99, 235, .08); --accent-ring: rgba(37, 99, 235, .26);
+  /* status: never a series colour, always with an icon or a word */
+  --ok: #067647; --ok-soft: rgba(6, 118, 71, .09);
+  --warn: #b54708; --warn-soft: rgba(181, 71, 8, .10);
+  --bad: #d92d20; --bad-soft: rgba(217, 45, 32, .08);
+  --info: var(--accent); --info-soft: var(--accent-soft);
+  /* charts: categories in this order, never cycled (validated for colour blindness on --panel); the grid and the axis */
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
+  --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6; --series-8: #e34948;
+  --grid: #eceef2; --axis: #c9ced8;
+
+  /* depth, shape, motion */
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, .05);
+  --shadow-2: 0 1px 3px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .07);
+  --shadow-3: 0 12px 48px rgba(16, 24, 40, .18);
+  --r-lg: 16px; --r: 12px; --r-sm: 8px;
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --skeleton: linear-gradient(90deg, rgba(0, 0, 0, .045) 25%, rgba(0, 0, 0, .085) 37%, rgba(0, 0, 0, .045) 63%);
+  --lift: 0%;                       /* how much department and person colours are lightened (dark mode) */
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0f17; --nav: #0e131c; --panel: #131a25; --raised: #18202d; --sunk: #0f151f;
+    --ink: #eef2f7; --ink-2: #c5ccd8; --muted: #8a94a6; --faint: #667085;
+    --line: #243042; --line-2: #1b2433; --line-strong: #2f3c51;
+    --accent: #6f94ff; --on-accent: #0b1220; --accent-ink: #9db6ff;
+    --accent-soft: rgba(111, 148, 255, .14); --accent-ring: rgba(111, 148, 255, .36);
+    --ok: #47cd89; --ok-soft: rgba(71, 205, 137, .12);
+    --warn: #fdb022; --warn-soft: rgba(253, 176, 34, .12);
+    --bad: #f97066; --bad-soft: rgba(249, 112, 102, .12);
+    --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+    --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
+    --grid: #1f2938; --axis: #34425a;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, .3);
+    --shadow-2: 0 2px 8px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .35);
+    --shadow-3: 0 16px 56px rgba(0, 0, 0, .55);
+    --skeleton: linear-gradient(90deg, rgba(255, 255, 255, .04) 25%, rgba(255, 255, 255, .08) 37%, rgba(255, 255, 255, .04) 63%);
+    --lift: 28%;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0f17; --nav: #0e131c; --panel: #131a25; --raised: #18202d; --sunk: #0f151f;
+  --ink: #eef2f7; --ink-2: #c5ccd8; --muted: #8a94a6; --faint: #667085;
+  --line: #243042; --line-2: #1b2433; --line-strong: #2f3c51;
+  --accent: #6f94ff; --on-accent: #0b1220; --accent-ink: #9db6ff;
+  --accent-soft: rgba(111, 148, 255, .14); --accent-ring: rgba(111, 148, 255, .36);
+  --ok: #47cd89; --ok-soft: rgba(71, 205, 137, .12);
+  --warn: #fdb022; --warn-soft: rgba(253, 176, 34, .12);
+  --bad: #f97066; --bad-soft: rgba(249, 112, 102, .12);
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+  --series-5: #d55181; --series-6: #008300; --series-7: #9085e9; --series-8: #e66767;
+  --grid: #1f2938; --axis: #34425a;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, .3);
+  --shadow-2: 0 2px 8px rgba(0, 0, 0, .35), 0 12px 32px rgba(0, 0, 0, .35);
+  --shadow-3: 0 16px 56px rgba(0, 0, 0, .55);
+  --skeleton: linear-gradient(90deg, rgba(255, 255, 255, .04) 25%, rgba(255, 255, 255, .08) 37%, rgba(255, 255, 255, .04) 63%);
+  --lift: 28%;
+  color-scheme: dark;
+}

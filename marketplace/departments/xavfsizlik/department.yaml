@@ -1,0 +1,16 @@
+id: xavfsizlik
+number: 5
+name:
+  en: Security
+  uz: Xavfsizlik Departamenti
+description: ''
+color: '#C9433B'
+category: department
+always_on: false
+default_enabled: false
+readiness: build
+director:
+  persona: Xolid
+  title: Xavfsizlik Direktori · CISO AI
+  order: 9
+sources: []

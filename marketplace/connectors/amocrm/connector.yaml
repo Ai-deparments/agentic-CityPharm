@@ -1,0 +1,97 @@
+id: amocrm
+name: amoCRM / Kommo
+capabilities: [crm]
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env:
+- AMOCRM_URL
+- AMOCRM_TOKEN
+env_optional:            # only for the AI seller in amoCRM's chats (docs/seller-desk.md → amoCRM)
+- AMOCRM_HOOK_KEY
+- AMOCRM_ANSWER_FIELD
+- AMOCRM_ANSWER_BOT
+- AMOCRM_STAGE_ACCEPTED   # the lead's stages the seller moves it to (docs/seller-desk.md → amoCRM 7); empty = never
+- AMOCRM_STAGE_INFORMED
+- AMOCRM_STAGE_NEED
+- AMOCRM_STAGE_THINKING
+- AMOCRM_TASKS            # on = a new handoff, lead or order leaves a task «talk to this customer»; off unless said
+- AMOCRM_TASK_USERS       # the managers who get the seller's tasks in turn (a → b → c → a); empty = the lead's own
+- AMOCRM_TASK_MINUTES     # how long they have for it (60 unless said)
+tools: [list_contacts, deals, pipelines, lead_fields]   # the crm contract; segments left out: amoCRM has tags, not segments with counts
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: true
+notes:
+  en: "amoCRM (or Kommo) REST API v4 with a private integration's long-lived token, read only: deals in a period with their amounts, won and lost, per pipeline, stage and responsible person; pipelines with the open deals and money in each stage; contacts with their won deals (phones masked). Paced under amoCRM's 7 requests a second. Real mode built from the official docs (amocrm.ru/developers, developers.kommo.com) on 2026-10-13 and tested against a fake API: check it with ./bin/agentco check amocrm --real on the first client before relying on it."
+  uz: "amoCRM (yoki Kommo) REST API v4, shaxsiy integratsiyaning uzoq muddatli tokeni bilan, faqat o'qiydi: davr ichidagi bitimlar summalari bilan, yutilgan va yutqazilganlar, voronka, bosqich va mas'ul xodim bo'yicha; voronkalar va har bosqichdagi ochiq bitimlar va pul; kontaktlar va ularning yutilgan bitimlari (telefonlar yopiq). amoCRM ning soniyasiga 7 so'rov chegarasidan oshmaydi. Haqiqiy rejim rasmiy hujjatlar (amocrm.ru/developers, developers.kommo.com) asosida 2026-10-13 da yozilgan va soxta API bilan sinalgan: ishonishdan oldin birinchi mijozda ./bin/agentco check amocrm --real bilan tekshiring."
+sources:
+- https://www.amocrm.ru/developers/content/crm_platform/leads-api
+- https://www.amocrm.ru/developers/content/crm_platform/filters-api
+- https://www.amocrm.ru/developers/content/crm_platform/leads_pipelines
+- https://www.amocrm.ru/developers/content/crm_platform/contacts-api
+- https://www.amocrm.ru/developers/content/crm_platform/users-api
+- https://www.amocrm.ru/developers/content/crm_platform/custom-fields
+- https://www.amocrm.ru/developers/content/api/recommendations
+- https://www.amocrm.ru/developers/content/oauth/step-by-step
+- https://developers.kommo.com/reference/leads-list
+- https://developers.kommo.com/reference/account-parameters
+docs: https://www.amocrm.ru/developers
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  AMOCRM_URL:
+    label: {en: "Account address", uz: "Akkaunt manzili"}
+    where: {en: "Your amoCRM address, e.g. https://yourcompany.amocrm.ru (Kommo: …kommo.com)", uz: "amoCRM manzilingiz, masalan https://kompaniya.amocrm.ru (Kommo: …kommo.com)"}
+    secret: false
+    example: "https://yourcompany.amocrm.ru"
+  AMOCRM_TOKEN:
+    label: {en: "Long-lived token", uz: "Uzoq muddatli token"}
+    where: {en: "amoCRM → amoMarket → Create integration (private) → Keys → Generate token: choose how long it lives (up to 5 years); it is shown once. Made by an administrator, it also gives people's names.", uz: "amoCRM → amoMarket → Integratsiya yaratish (shaxsiy) → Kalitlar → Token yaratish: amal qilish muddatini tanlang (5 yilgacha); u bir marta ko'rsatiladi. Administrator yaratsa, xodimlar ismlari ham ko'rinadi."}
+  AMOCRM_HOOK_KEY:
+    label: {en: "Webhook key (AI seller)", uz: "Webhook kaliti (AI sotuvchi)"}
+    where: {en: "Only for the AI seller in amoCRM's chats: any long random text (32+ characters) you make up. amoCRM signs nothing, so its webhook address carries it: https://<the seller's address>/webhook/amocrm?key=<this>.", uz: "Faqat amoCRM chatlaridagi AI sotuvchi uchun: o'zingiz o'ylab topgan uzun tasodifiy matn (32+ belgi). amoCRM hech narsani imzolamaydi, shuning uchun webhook manzili uni o'zida olib yuradi: https://<sotuvchi manzili>/webhook/amocrm?key=<shu>."}
+  AMOCRM_ANSWER_FIELD:
+    label: {en: "Contact field for the answer (its ID)", uz: "Javob uchun kontakt maydoni (ID)"}
+    where: {en: "amoCRM → a contact's card → add field: a «Text area» field named «AI javob» on contacts (not leads: writing to a lead in Unsorted accepts it); its ID.", uz: "amoCRM → kontakt kartasi → maydon qo'shish: kontaktlarda «Text area» turidagi «AI javob» maydoni (lidda emas: Unsorted'dagi lidga yozish uni qabul qilib yuboradi); uning ID raqami."}
+    secret: false
+    example: "1234567"
+  AMOCRM_ANSWER_BOT:
+    label: {en: "Salesbot that sends the answer (its ID)", uz: "Javobni yuboradigan Salesbot (ID)"}
+    where: {en: "A Salesbot with one Message step to the main contact whose text is {{contact.cf.<the field's ID>}}; its ID (in its address).", uz: "Bitta Message qadamli Salesbot, asosiy kontaktga, matni {{contact.cf.<maydon ID>}}; uning ID raqami (manzilida)."}
+    secret: false
+    example: "54321"
+  AMOCRM_STAGE_ACCEPTED:
+    label: {en: "Stage: phone left", uz: "Bosqich: telefon qoldirildi"}
+    where: {en: "Where a lead goes once the customer left a phone (e.g. «Қабул қилинди»). The stage's ID in the pipeline (Leads → pipeline settings, or GET /api/v4/leads/pipelines); empty = the seller never moves a lead there.", uz: "Mijoz telefon qoldirganda lid o'tadigan bosqich (masalan «Қабул қилинди»). Voronkadagi bosqich ID si (Leads → voronka sozlamalari yoki GET /api/v4/leads/pipelines); bo'sh = sotuvchi lidni u yerga hech qachon o'tkazmaydi."}
+    secret: false
+    example: "50000001"
+  AMOCRM_STAGE_INFORMED:
+    label: {en: "Stage: product explained", uz: "Bosqich: ma'lumot berildi"}
+    where: {en: "Where a lead goes once the seller told them about a product (e.g. «Маълумот берилди»). The stage's ID in the pipeline (Leads → pipeline settings, or GET /api/v4/leads/pipelines); empty = the seller never moves a lead there.", uz: "Sotuvchi mahsulot haqida ma'lumot bergach lid o'tadigan bosqich (masalan «Маълумот берилди»). Voronkadagi bosqich ID si (Leads → voronka sozlamalari yoki GET /api/v4/leads/pipelines); bo'sh = sotuvchi lidni u yerga hech qachon o'tkazmaydi."}
+    secret: false
+    example: "50000001"
+  AMOCRM_STAGE_NEED:
+    label: {en: "Stage: need found", uz: "Bosqich: ehtiyoj aniqlandi"}
+    where: {en: "Where a lead goes once the customer's need is known (e.g. «Эҳтиёж аниқланди»). The stage's ID in the pipeline (Leads → pipeline settings, or GET /api/v4/leads/pipelines); empty = the seller never moves a lead there.", uz: "Mijoz ehtiyoji aniqlangach lid o'tadigan bosqich (masalan «Эҳтиёж аниқланди»). Voronkadagi bosqich ID si (Leads → voronka sozlamalari yoki GET /api/v4/leads/pipelines); bo'sh = sotuvchi lidni u yerga hech qachon o'tkazmaydi."}
+    secret: false
+    example: "50000001"
+  AMOCRM_STAGE_THINKING:
+    label: {en: "Stage: thinking it over", uz: "Bosqich: o'ylab ko'radi"}
+    where: {en: "Where a lead goes once the customer has everything and only their decision is left (e.g. «Ўйлаб кўради»). The stage's ID in the pipeline (Leads → pipeline settings, or GET /api/v4/leads/pipelines); empty = the seller never moves a lead there.", uz: "Mijozga hamma ma'lumot berilib, faqat qarori kutilganda lid o'tadigan bosqich (masalan «Ўйлаб кўради»). Voronkadagi bosqich ID si (Leads → voronka sozlamalari yoki GET /api/v4/leads/pipelines); bo'sh = sotuvchi lidni u yerga hech qachon o'tkazmaydi."}
+    secret: false
+    example: "50000001"
+  AMOCRM_TASK_USERS:
+    label: {en: "Managers who get the tasks in turn", uz: "Vazifalarni navbat bilan oladigan menejerlar"}
+    where: {en: "The amoCRM users (their IDs, comma-separated, in order: Settings → Users, or GET /api/v4/users) who get the AI seller's tasks in turn: the first task goes to the first, the next to the second, after the last back to the first. Among them the hand-over at «need found» («talk to them about the price»). Empty = the lead's or the contact's responsible user, else amoCRM gives it to the token's owner.", uz: "AI sotuvchi vazifalarini navbat bilan oladigan amoCRM foydalanuvchilari (ID lari, vergul bilan, tartibda: Sozlamalar → Foydalanuvchilar yoki GET /api/v4/users): birinchi vazifa birinchisiga, keyingisi ikkinchisiga, oxirgisidan keyin yana birinchisiga. Shular orasida «ehtiyoj aniqlandi»dagi topshirish («narx bo'yicha gaplashing»). Bo'sh = lid yoki kontaktning mas'ul xodimi, bo'lmasa amoCRM uni token egasiga beradi."}
+    secret: false
+    example: "9000001, 9000002, 9000003"
+  AMOCRM_TASK_MINUTES:
+    label: {en: "Minutes for the task", uz: "Vazifa uchun daqiqa"}
+    where: {en: "How long the manager has for «talk to this customer»; empty = 60.", uz: "Menejerga «bu mijoz bilan gaplashing» uchun beriladigan vaqt; bo'sh = 60."}
+    secret: false
+    example: "60"
+  AMOCRM_TASKS:
+    label: {en: "Tasks for managers (on/off)", uz: "Menejerlarga vazifa (on/off)"}
+    where: {en: "on = every new handoff or order of the AI seller in amoCRM's chats leaves a task «talk to this customer»; empty or off = none. The hand-over at «need found» («talk to them about the price») always leaves its task: a person must take the customer.", uz: "on = amoCRM chatlarida AI sotuvchining har yangi uzatish yoki buyurtmasi «bu mijoz bilan gaplashing» vazifasini qoldiradi; bo'sh yoki off = yo'q. «Ehtiyoj aniqlandi»dagi topshirish («narx bo'yicha gaplashing») har doim vazifa qoldiradi: mijozni odam olishi kerak."}
+    secret: false
+    example: "on"

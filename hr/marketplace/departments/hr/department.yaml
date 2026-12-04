@@ -1,0 +1,17 @@
+id: hr
+number: 4
+name:
+  en: HR
+  uz: HR Departamenti
+description:
+  en: "The company's HR team of agents. Beside the staff list and attendance, they read the HR module (/hr) only through two sanitized contracts: time off (how many people are away and when, counts of waiting requests, balances as totals) and the payroll summary (a period's totals per department, never fewer than 3 people together). They get anonymized totals only: never a person's name, salary, bank details, documents, address, phone or the reason for a leave."
+  uz: "Kompaniyaning HR agentlar jamoasi. Xodimlar ro'yxati va davomatdan tashqari, HR modulini (/hr) faqat ikkita tozalangan shartnoma orqali o'qiydi: ta'til (nechta odam qachon yo'q, kutayotgan so'rovlar soni, qoldiqlar jami) va ish haqi jami (davr bo'yicha bo'limlar jami, hech qachon 3 kishidan kam emas). Faqat shaxssizlantirilgan jami raqamlarni oladi: hech qachon kishining ismi, maoshi, bank ma'lumotlari, hujjatlari, manzili, telefoni yoki ta'til sababini o'qimaydi."
+color: '#CF5577'
+category: department
+always_on: false
+default_enabled: false
+readiness: build
+director:
+  persona: Hamza
+  title: Inson Resurslari Direktori · CHRO AI
+  order: 7

@@ -1,0 +1,17 @@
+id: inspections
+name: Inspections engine (checklists, defects, acts)
+capabilities:
+- inspection
+transport: python
+entry: tools.py
+modes: [mock]           # demo answers from the contract; real mode: fill in tools.py (docs/integrations.md)
+status: mock-only
+env: []
+tools: [list_checklists, start_inspection, record_defect, open_defects]   # the inspection contract
+sources:
+- field-service/lib/oqim.ts
+- field-service/lib/checklist.ts
+- field-service/prisma/schema.prisma
+notes:
+  en: Internal module, not an outside system. Port Servis's flow and move checklists from code into data per industry.
+  uz: Ichki modul, tashqi tizim emas. Servis oqimini ko'chiring va cheklistlarni koddan har bir soha uchun ma'lumotga o'tkazing.

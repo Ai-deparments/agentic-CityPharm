@@ -1,0 +1,34 @@
+id: openai-images
+name: OpenAI (images)
+capabilities:
+- creative
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- OPENAI_API_KEY
+tools:        # the creative contract (marketplace/capabilities): pictures; the two video tools only say it makes none
+- get_cost
+- generate_image
+- generate_video
+- generation_status
+data_policy:
+  copies:
+    en: "the picture — the prompt goes to OpenAI, the picture comes back as a file and is kept on this server for two days (the system's temporary folder) so the chat can send it; OpenAI keeps neither for training (its API terms)"
+    uz: "rasm — prompt OpenAI'ga boradi, rasm fayl bo'lib qaytadi va chatga yuborilishi uchun shu serverda ikki kun saqlanadi (tizimning vaqtinchalik papkasi); OpenAI ikkalasini ham o'qitish uchun saqlamaydi (API shartlari)"
+notes:
+  en: "OpenAI's Image API (gpt-image-2 by default), pay as you go in US dollars from the OpenAI account's balance. The picture comes back as bytes, not a link: the front sends it as a picture (a Telegram bot, or the telegram-account bridge through GET /v1/media/<ref>). Safety in code: no generation above OPENAI_IMAGE_MAX_USD (default 0.30) or without a known price, and every price must fit in the day's budget, where it is counted (generations run without approval). OPENAI_IMAGE_MODEL, OPENAI_IMAGE_QUALITY (low, medium, high; default medium) change the model and the quality; a model without a price here needs OPENAI_IMAGE_USD (its price per picture)."
+  uz: "OpenAI'ning Image API'si (standart holatda gpt-image-2), OpenAI hisobining balansidan AQSh dollarida foydalanganingizcha to'lov. Rasm havola emas, fayl bo'lib qaytadi: front uni rasm qilib yuboradi (Telegram bot, yoki telegram-account ko'prigi GET /v1/media/<ref> orqali). Xavfsizlik kodda: OPENAI_IMAGE_MAX_USD dan (standart 0.30) qimmat yoki narxi noma'lum generatsiya yo'q, har bir narx kunlik byudjetga sig'ishi kerak va unda hisoblanadi (generatsiya tasdiqsiz ishlaydi). OPENAI_IMAGE_MODEL va OPENAI_IMAGE_QUALITY (low, medium, high; standart medium) modelni va sifatni o'zgartiradi; narxi bu yerda yo'q model uchun OPENAI_IMAGE_USD (bitta rasm narxi) kerak."
+sources:
+- https://platform.openai.com/docs/guides/image-generation
+- https://platform.openai.com/docs/api-reference/images/create
+- https://platform.openai.com/docs/pricing
+docs: https://platform.openai.com/docs/guides/image-generation
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  OPENAI_API_KEY:
+    label: {en: "API key", uz: "API kaliti"}
+    where: {en: "platform.openai.com → API keys → Create new secret key (the organization must be verified for gpt-image models)", uz: "platform.openai.com → API keys → Create new secret key (gpt-image modellari uchun tashkilot tasdiqlangan bo'lishi kerak)"}
+    example: "sk-proj-…"

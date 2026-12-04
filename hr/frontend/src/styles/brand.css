@@ -1,0 +1,42 @@
+/* The company's colours on the HR pages: the design stays as globals.css and the components draw it; only its colour
+   names are pointed at the palette (palette.css: near-black ink, the company's one brand colour). Loaded after globals.css
+   (main.tsx); unlayered and on a doubled :root, it wins over the @theme and its [data-theme="dark"] block. The
+   categorical chart colours (chart-kit.tsx) are data, not the brand. */
+@import "./palette.css";
+
+:root:root,
+:root:root[data-theme="dark"] {
+  --color-app: var(--hr-app);
+  --color-surface: var(--hr-surface);
+  --color-subtle: var(--hr-subtle);
+  --color-disabled: var(--hr-disabled);
+  --color-line: var(--hr-line);
+  --color-line-strong: var(--hr-line-strong);
+
+  --color-ink: var(--hr-ink);
+  --color-ink-2: var(--hr-muted);
+  --color-ink-3: var(--hr-faint);
+  --color-icon: var(--hr-icon);
+
+  --color-primary: var(--hr-primary);
+  --color-primary-hover: var(--hr-primary-hover);
+  --color-primary-fg: var(--hr-primary-fg);
+
+  /* the brand: the company's one flat colour (the menu's Home block, the logo, links) */
+  --color-brand: var(--hr-brand);
+  --color-brand-hover: var(--hr-brand-hover);
+  --color-brand-soft: var(--hr-brand-soft);
+  --color-brand-nav: var(--hr-brand-fill);
+  --color-focus: var(--hr-focus);
+  --color-info: var(--hr-brand);
+  --color-info-hover: var(--hr-brand-hover);
+  --color-info-soft: var(--hr-brand-soft);
+
+  --color-overlay: var(--hr-scrim);
+  --shadow-card: var(--hr-shadow-card);
+  --shadow-raised: var(--hr-shadow-raised);
+  --shadow-popover: var(--hr-shadow-popover);
+  --shadow-focus: 0 0 0 3px var(--hr-brand-wash);
+}
+
+::selection { background: var(--hr-brand-ring); color: inherit; }

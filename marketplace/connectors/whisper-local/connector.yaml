@@ -1,0 +1,31 @@
+id: whisper-local
+name: Whisper on this server (speech to text)
+capabilities:
+- speech
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env: []
+tools:
+- name: transcribe
+  description:
+    en: Turn a voice message into text on this server (faster-whisper); no audio leaves the machine. Used by the fronts for voice messages.
+    uz: Ovozli xabarni shu serverning o'zida matnga aylantiradi (faster-whisper); ovoz serverdan chiqmaydi. Frontlar ovozli xabarlar uchun ishlatadi.
+  input_schema:
+    type: object
+    properties:
+      path: {type: string, description: the audio file on this server}
+      language: {type: string, description: "uz, ru or en; empty = detect"}
+      terms: {type: array, items: {type: string}, description: names and words to listen for}
+    required: [path]
+data_policy:
+  copies:
+    en: nothing — the audio never leaves the server and the temporary file is deleted right after
+    uz: hech narsa — ovoz serverdan chiqmaydi, vaqtinchalik fayl darhol o'chiriladi
+  personal_data: true
+notes:
+  en: "No key and no per-minute price, but the server does the work: needs `pip install faster-whisper`; WHISPER_MODEL=small (default, quick, weaker Uzbek) · medium · large-v3 (best Uzbek, ~4 GB free memory, slow without a GPU)."
+  uz: "Kalit ham, daqiqalik to'lov ham yo'q, lekin ishni server bajaradi: `pip install faster-whisper` kerak; WHISPER_MODEL=small (standart, tez, o'zbekchada kuchsizroq) · medium · large-v3 (o'zbekcha uchun eng yaxshisi, ~4 GB bo'sh xotira, GPU'siz sekin)."

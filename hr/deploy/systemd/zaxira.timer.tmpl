@@ -1,0 +1,14 @@
+# @MARK@
+# @BREND@ — @XIZMAT@-zaxira.service ni har kecha 03:30 (Toshkent) da ishga tushiradi. Server oʻchiq boʻlgan kecha —
+# yoqilgach darhol (Persistent). Tekshirish: systemctl list-timers @XIZMAT@-zaxira.timer ; ls -l /var/backups/@XIZMAT@-db
+[Unit]
+Description=@BREND@ — bazaning tungi zaxirasi (har kecha)
+
+[Timer]
+OnCalendar=*-*-* 03:30:00 Asia/Tashkent
+RandomizedDelaySec=15min
+Persistent=true
+Unit=@XIZMAT@-zaxira.service
+
+[Install]
+WantedBy=timers.target

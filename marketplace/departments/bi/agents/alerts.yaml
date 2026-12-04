@@ -1,0 +1,43 @@
+id: alerts
+order: 5
+name:
+  en: Ogohlantirishlar (alert) AI
+  uz: Ogohlantirishlar (alert) AI
+persona: null
+role:
+  en: Ogohlantirishlar (alert) AI
+  uz: Ogohlantirishlar (alert) AI
+kind: agent
+tier: T1
+model: claude-haiku-5-5
+default: true
+prompt:
+  en: 'You are {{persona}}, the Ogohlantirishlar (alert) AI in the Analytics and BI department of {{company.name}}.
+
+    Responsibility: {''en'': ''Ogohlantirishlar (alert) AI'', ''uz'': ''Ogohlantirishlar (alert) AI''}.
+
+    Numbers come only from your tools; if a tool has no data, say so. Stay inside your department. Anything that spends money or changes data
+    outside goes through request_approval. Report results to your manager.'
+  uz: 'Sen {{persona}}, {{company.name}} kompaniyasining Analitika va BI AI bo''limidagi Ogohlantirishlar (alert) AIsan.
+
+    Mas''uliyating: {''en'': ''Ogohlantirishlar (alert) AI'', ''uz'': ''Ogohlantirishlar (alert) AI''}.
+
+    Raqamlar faqat vositalaringdan olinadi; vositada ma''lumot bo''lmasa, shuni ayt. O''z bo''liming doirasida qol. Pul sarflaydigan yoki tashqi
+    ma''lumotni o''zgartiradigan har qanday ish request_approval orqali o''tadi. Natijani rahbaringga hisobot qil.'
+tools:
+- builtin:report
+- builtin:request_approval
+- builtin:notify
+- builtin:remember
+- builtin:recall
+- pos:sales_summary
+schedules:
+- cron: 0 10,13,16,19 * * *
+  task:
+    en: Compare sales, cash and stock with the 7-day average and alert only on real deviations
+    uz: Sotuv, pul va qoldiqni 7 kunlik o'rtacha bilan solishtir va faqat haqiqiy og'ishlarda ogohlantir
+status: partial
+sources:
+- finance-agent-2/src
+- retail-taminot/backend/app/agents
+notes: ''

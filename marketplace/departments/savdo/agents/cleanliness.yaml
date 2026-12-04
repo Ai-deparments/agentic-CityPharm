@@ -1,0 +1,19 @@
+id: cleanliness
+order: 8
+name:
+  en: Do'kon tozalik xodimi
+  uz: Do'kon tozalik xodimi
+persona: null
+role:
+  en: Store cleanliness standard
+  uz: Do'kon tozaligi standarti
+kind: job
+tier: T0
+default: false
+prompt: ''
+tools:
+- builtin:notify
+status: none
+sources: []
+notes: ''
+reports_to: head

@@ -1,0 +1,54 @@
+id: odoo
+name: Odoo
+capabilities:
+- accounting
+- bank
+- erp
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env:          # all it needs on Odoo 19 and later
+- ODOO_URL
+- ODOO_API_KEY
+env_optional: # only where Odoo asks for them
+- ODOO_DB
+- ODOO_LOGIN
+tools:        # the accounting, bank and erp contracts (marketplace/capabilities)
+- journal_export
+- profit_and_loss
+- expenses
+- balances
+- transactions
+- list_objects
+- get_object
+data_policy:
+  copies:
+    en: "nothing — read from Odoo when asked: journal items, expenses, cash and bank movements with counterparty and employee names, projects"
+    uz: "hech narsa — so'ralganda Odoo'dan o'qiladi: provodkalar, xarajatlar, kassa va bank harakatlari (kontragent va xodim nomlari bilan), loyihalar"
+  personal_data: true
+notes:
+  en: "Odoo's external API with a user's API key: on Odoo 19 and later the address and the key are enough (JSON-2); older Odoo also needs the login (JSON-RPC), and a server with several databases its name. The books (journal entries, profit and loss), the Expenses app, the Bank and Cash journals (balances, money in and out) and projects; only reads. On Odoo Online the external API needs a Custom plan. Check it with ./bin/agentco check odoo --real on the first client."
+  uz: "Odoo tashqi API'si, foydalanuvchining API kaliti bilan: Odoo 19 va keyingilarida manzil va kalitning o'zi yetadi (JSON-2); eskiroq Odoo login ham so'raydi (JSON-RPC), bir nechta bazali server esa baza nomini. Buxgalteriya (provodkalar, foyda-zarar), Xarajatlar ilovasi, Bank va Kassa jurnallari (qoldiqlar, kirim-chiqim) va loyihalar; faqat o'qiydi. Odoo Online'da tashqi API faqat Custom tarifda ishlaydi. Birinchi mijozda ./bin/agentco check odoo --real bilan tekshiring."
+sources:
+- coordination-app/frontend/scripts/erp-objects-snapshot.mjs
+- https://www.odoo.com/documentation/19.0/developer/reference/external_api.html
+- https://www.odoo.com/documentation/19.0/developer/reference/external_rpc_api.html
+docs: https://www.odoo.com/documentation/19.0/developer/reference/external_api.html
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  ODOO_URL:
+    label: {en: "Odoo address", uz: "Odoo manzili"}
+    where: {en: "The address you open Odoo at", uz: "Odoo ochiladigan manzil"}
+    secret: false
+    example: "https://company.odoo.com"
+  ODOO_API_KEY:
+    label: {en: "API key", uz: "API kaliti"}
+    where: {en: "Odoo → the user the AI reads as (best: its own, with read rights to Invoicing or Accounting, Expenses and Project) → Preferences → Account Security → New API Key", uz: "Odoo → AI qaysi foydalanuvchi nomidan o'qisa (yaxshisi: alohida foydalanuvchi, Invoicing yoki Buxgalteriya, Xarajatlar va Loyihalarni o'qish huquqi bilan) → Preferences → Account Security → New API Key"}
+  ODOO_DB:
+    label: {en: "Database name (optional)", uz: "Baza nomi (ixtiyoriy)"}
+    where: {en: "Leave it empty, unless the check asks for it: only a server with several databases needs it", uz: "Bo'sh qoldiring, tekshiruv so'ramasa: faqat bir nechta bazali server uchun kerak"}
+    secret: false
+  ODOO_LOGIN:
+    label: {en: "Login (optional)", uz: "Login (ixtiyoriy)"}
+    where: {en: "Leave it empty, unless the check asks for it: only Odoo 18 and older sign in with the login (the e-mail) of the user who made the key", uz: "Bo'sh qoldiring, tekshiruv so'ramasa: faqat Odoo 18 va undan eskilari kalitni yaratgan foydalanuvchi logini (e-pochtasi) bilan kiradi"}
+    secret: false

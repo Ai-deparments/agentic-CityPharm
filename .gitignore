@@ -1,0 +1,41 @@
+build/
+# runtime data (DATA_DIR). Anchored: a bare "data/" would also hide marketplace/departments/data
+/data/
+clients/**/data/
+.env
+*.db
+__pycache__/
+.pytest_cache/
+.venv/
+.agentco/
+venv/
+*.egg-info/
+.DS_Store
+# a license signing key never enters a repository (it lives in ~/.agentco-vendor)
+*.pem
+signing-key*
+# backups hold a company's keys and data: never in a repository
+backups/
+*.dump
+# company.yaml's write lock and half-written copies
+.company.yaml.lock
+.company.yaml.*.tmp
+
+# Real companies never live in this repository: each has its own private client-<id> repository.
+clients/*
+!clients/_template/
+!clients/examples/
+
+# scripts/loadtest.py output (machine-specific measurements)
+loadtest-results.json
+
+# the web pages' sources (frontend/): `npm ci` installs their packages, never committed
+frontend/node_modules/
+# the built web pages: made from frontend/ where the platform runs (./install.sh, make pages), never committed
+agentco/apps/pages/static/app/
+
+# Claude Code: each person's own settings (the platform team's AGENTCO_PLATFORM lives there)
+.claude/settings.local.json
+
+# A company's own data (people, groups, roles, branches) never enters any repository: agentco/companyfile.py
+company.private.yaml

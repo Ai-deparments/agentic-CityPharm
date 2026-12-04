@@ -1,0 +1,13 @@
+# The runtime image contains only generic code and connector code. Nothing about our clients or our projects.
+.git
+clients
+docs
+scripts
+tests
+web
+build
+data
+**/*.db
+**/.env
+marketplace/departments
+marketplace/packs

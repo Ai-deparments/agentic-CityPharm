@@ -1,0 +1,370 @@
+id: hr-desk
+version: 0.5.1
+name: {en: "HR desk (full records for permitted people)", uz: "HR stoli (ruxsati borlar uchun to'liq ma'lumot)"}
+description:
+  en: >-
+    HR's agents read everything HR keeps — candidates and the reserve with contacts, resume text, the recruiter's dialog
+    and outreach status; employees with contacts; each person's pay, fines and bonuses; attendance day by day; vacancies —
+    and search it in one call, but only for the owner, HR's approvers and HR web accounts with the page's permission,
+    checked in code from who asked, only in a private chat. Everyone else keeps the anonymized totals. One action: the
+    recruiter writes to a candidate from the company Telegram account (and runs the interview when they answer). It
+    searches the reserve and the candidates by role, skills and resume words (any language and script), adds a person
+    to the reserve or onto an open vacancy and moves a reserve person onto a vacancy — each on an approval, never twice.
+  uz: >-
+    HR agentlari HR saqlaydigan hamma narsani o'qiydi — nomzodlar va rezerv (kontaktlar, rezyume, rekruter suhbati,
+    yozilgan xabar holati), xodimlar va kontaktlari, har bir kishining maoshi, jarima va bonuslari, kunma-kun davomat,
+    vakansiyalar — va bitta chaqiruvda qidiradi, lekin faqat egasi, HR tasdiqlovchilari va sahifa ruxsati bor HR
+    veb-akkauntlari uchun, kim so'raganini kod tekshiradi, faqat shaxsiy chatda. Boshqalar faqat shaxssiz jamini ko'radi.
+    Bitta amal: rekruter kompaniya Telegram akkauntidan nomzodga yozadi (u rozi bo'lsa suhbatni o'zi o'tkazadi). Rezerv
+    va nomzodlarni lavozim, ko'nikma va rezyume bo'yicha (har qanday til va yozuvda) qidiradi; odamni rezervga yoki
+    ochiq vakansiyaga qo'shadi, rezervdan vakansiyaga o'tkazadi — har biri tasdiq bilan, takror qo'shilmaydi.
+category: feature
+core: ">=0.4"
+provider: provider.py
+tools:
+  - name: hr_find
+    description: {en: "ONE search over everything HR keeps — candidates and the reserve, employees, vacancies, offices — by a name or surname as people write it (Cyrillic or Latin, with or without oʻ/gʻ, Polatov = Pulatov, typos forgiven), a K-number (K-12), @username, a phone, a vacancy's or an office's title. Use it FIRST whenever someone or something is named. A candidate's card: stage, vacancy, the recruiter's first message and the last lines of the chat, whether they answered, the AI score, interview invitations, the accounting system's state (when one is connected); an employee's: job, department, office, manager, status, contacts. `found` = how many; one match = that one; `note` says when it is only a guess.", uz: "HR saqlaydigan hamma narsa bo'yicha BITTA qidiruv — nomzodlar va rezerv, xodimlar, vakansiyalar, ofislar — odam qanday yozsa shunday ism yoki familiya (kirill yoki lotin, oʻ/gʻ bilan yoki usiz, Polatov = Pulatov, xatolar kechiriladi), K-raqam (K-12), @username, telefon, vakansiya yoki ofis nomi bo'yicha. Kimdir yoki nimadir aytilsa AVVAL shuni chaqir. Nomzod kartasi: bosqich, vakansiya, rekruterning birinchi xabari va yozishmaning oxirgi qatorlari, javob berganmi, ИИ bali, suhbatga takliflar, hisob tizimi holati (ulangan boʻlsa); xodim kartasi: lavozim, bo'lim, ofis, rahbar, holat, kontaktlar. `found` — nechta topilgani; bitta bo'lsa — o'sha; taxmin bo'lsa `note` aytadi."}
+    input_schema:
+      type: object
+      properties:
+        what: {type: string, description: "the name, K-number, @username, phone, vacancy or office as the person wrote it (Ali Valiyev, K-12, @ali_val)"}
+        kind: {type: string, enum: ["", "candidate", "employee", "vacancy", "office"], description: "only this kind; empty = everything"}
+        limit: {type: integer, description: "cards, 1–8 (default 8)"}
+  - name: hr_staff
+    description: {en: "Every employee (paged, never cut silently): job, department, filial, manager, status, hire date, phone, work e-mail, whether Telegram is linked; counts by status and filial. Filter by words (name, number), department, filial, status. `page.next_offset` gives the rest. Only for permitted askers in a private chat.", uz: "Barcha xodimlar (sahifalab, jimgina kesilmaydi): lavozim, bo'lim, filial, rahbar, holat, ishga kirgan sana, telefon, ish e-maili, Telegram ulanganmi; holat va filial bo'yicha soni. So'z (ism, raqam), bo'lim, filial, holat bo'yicha. Qolgani `page.next_offset` bilan. Faqat ruxsati bor odamga, shaxsiy chatda."}
+    input_schema:
+      type: object
+      properties:
+        query: {type: string, description: "name or employee number words; empty = everyone"}
+        department: {type: string}
+        filial: {type: string, description: "a filial's name or its first word (Chilonzor)"}
+        status: {type: string, description: "ACTIVE, ON_LEAVE, TERMINATED…"}
+        offset: {type: integer, description: "page.next_offset of the previous answer"}
+  - name: hr_person
+    description: {en: "One employee's whole card: job, contacts, base salary, the last 3 payslips with fines and bonuses, this month's attendance.", uz: "Bitta xodimning to'liq kartasi: lavozim, kontaktlar, oklad, oxirgi 3 oylik (jarima va bonuslar bilan), shu oy davomati."}
+    input_schema:
+      type: object
+      properties:
+        who: {type: string, description: "the person's name or employee number, as the asker wrote it"}
+      required: [who]
+  - name: hr_payroll
+    description: {en: "Each person's pay for a month (YYYY-MM; empty = the latest): base, gross, deductions, net, worked days, every fine, bonus and correction with its reason (so'm). `who` narrows to one person.", uz: "Oy bo'yicha har bir kishining maoshi (YYYY-MM; bo'sh = oxirgisi): oklad, hisoblangan, ushlangan, qo'lga, ish kunlari, har bir jarima, bonus va tuzatish sababi bilan (so'm). `who` bitta odamga toraytiradi."}
+    input_schema:
+      type: object
+      properties:
+        period: {type: string, description: "YYYY-MM"}
+        who: {type: string}
+        months: {type: integer, description: "how many latest months (1–12)"}
+  - name: hr_attendance
+    description: {en: "Attendance (davomat) of the whole company, a filial or one person for any period (default: this month to today): per person on time, late, absent, on leave, holiday, logged hours, late minutes; the days of `kind` (one person: every day). Every person, paged. Same as hr_attendance_report.", uz: "Butun kompaniya, filial yoki bitta odamning istalgan davrdagi davomati (standart: shu oy boshidan bugungacha): har bir kishi bo'yicha o'z vaqtida, kechikkan, kelmagan, ta'tilda, bayram, soatlar, kechikish daqiqalari; `kind` kunlari (bitta odam: hamma kunlar). Hamma odam, sahifalab. hr_attendance_report bilan bir xil."}
+    input_schema:
+      type: object
+      properties:
+        date_from: {type: string, description: "YYYY-MM-DD"}
+        date_to: {type: string, description: "YYYY-MM-DD"}
+        filial: {type: string}
+        who: {type: string}
+        kind: {type: string, description: "ON_TIME, LATE, ABSENT, ON_LEAVE"}
+        offset: {type: integer}
+  - name: hr_vacancies
+    description: {en: "Vacancies with status, department, office, how many people needed, closing date, applied and hired counts, a short description.", uz: "Vakansiyalar: holati, bo'lim, ofis, nechta odam kerak, yopilish sanasi, ariza va ishga olinganlar soni, qisqa tavsif."}
+    input_schema:
+      type: object
+      properties:
+        status: {type: string, description: "ACTIVE, DRAFT, CLOSED; empty = all"}
+  - name: hr_candidates
+    description: {en: "Candidates and the reserve with name, phone, e-mail, Telegram username, source and its link, vacancy, stage, score, decision. Filter by words (name, phone, @username, K-12), pool (inbound | reserve), stage, vacancy.", uz: "Nomzodlar va rezerv: ism, telefon, e-mail, Telegram username, manba va havola, vakansiya, bosqich, ball, qaror. So'z (ism, telefon, @username, K-12), pool (inbound | reserve), bosqich, vakansiya bo'yicha."}
+    input_schema:
+      type: object
+      properties:
+        query: {type: string}
+        pool: {type: string, enum: ["", "inbound", "reserve"]}
+        stage: {type: string}
+        vacancy: {type: string}
+        limit: {type: integer}
+  - name: hr_candidate
+    description: {en: "One candidate's whole card: contacts, source, stage, score, resume text, interview answers with points, the recruiter's dialog with them, the outreach messages and their status (draft, approved, sent, failed), what happened when.", uz: "Bitta nomzodning to'liq kartasi: kontaktlar, manba, bosqich, ball, rezyume, suhbat javoblari va ballari, rekruterning u bilan yozishmasi, yuborilgan xabarlar va holati, nima qachon bo'lgan."}
+    input_schema:
+      type: object
+      properties:
+        who: {type: string, description: "name, phone, @username or K-12"}
+      required: [who]
+  - name: hr_search
+    description: {en: "Fast search over HR's data in one call: candidates (name, contacts, headline, skills, city, resume text), employees and HR's materials, by words (a skill, a role, a city, a name). Use it first when you do not know where something is.", uz: "HR ma'lumotlari bo'yicha bitta chaqiruvda tez qidiruv: nomzodlar (ism, kontakt, sarlavha, ko'nikma, shahar, rezyume), xodimlar va HR materiallari, so'zlar bo'yicha (ko'nikma, lavozim, shahar, ism)."}
+    input_schema:
+      type: object
+      properties:
+        words: {type: string}
+        limit: {type: integer}
+      required: [words]
+  - name: write_to_candidate
+    description: {en: "The recruiter writes to this candidate from the company's Telegram account and, when they answer «yes», conducts the interview in that chat by itself (for «unga yoz», «suhbat o'tkaz», «напиши ему», «проведи собеседование»). Drafts the first message; it is approved at once when the asker may approve, otherwise it goes to HR for approval. Returns the text and its status. Only candidates found on Telegram can be written to.", uz: "Rekruter kompaniya Telegram akkauntidan nomzodga yozadi va u «ha» desa, suhbatni o'sha chatda o'zi o'tkazadi («unga yoz», «suhbat o'tkaz», «напиши ему», «проведи собеседование»). Birinchi xabar tayyorlanadi; so'ragan odam tasdiqlay olsa darhol tasdiqlanadi, bo'lmasa HR tasdig'iga boradi. Matn va holatini qaytaradi."}
+    input_schema:
+      type: object
+      properties:
+        who: {type: string, description: "name, @username or K-12 of the candidate"}
+      required: [who]
+  - name: hr_find_candidates
+    description: {en: "Who we have in the reserve or among the candidates for a role, a skill or any words of their resume, notes or interview answers (for «есть ли у нас в резерве продавец?», «rezervda sotuvchi bormi?», «who knows Excel?»). Any language and script: «продавец» also finds sotuvchi, savdo, seller, sales. pool reserve = only the reserve, vacancy = only people on a vacancy. It searches EVERY person in the pool (the wanted position, skills, resume, CV, notes, interview answers, their messages), not a page of them: `total` is every match, `searched` how many were searched; up to `limit` cards are shown, the rest with `offset`=`next_offset`. Never say you could not look at the others. Without words it gives the pool's total and what everyone wants to work as. Returns compact cards (name, wanted position, stage, vacancy, Telegram, phone, short resume, why it matched, when added, cabinet page): name every person found and show their card; when there is nobody, say so plainly.", uz: "Rezervda yoki nomzodlar orasida lavozim, ko'nikma yoki rezyume, izoh, suhbat javoblaridagi har qanday so'z bo'yicha kim bor («rezervda sotuvchi bormi?», «есть ли у нас в резерве продавец?»). Har qanday til va yozuv: «продавец» sotuvchi, savdo, seller, sales ni ham topadi. pool reserve = faqat rezerv, vacancy = faqat vakansiyadagilar. Hovuzdagi HAMMANI qidiradi (lavozim, ko'nikma, rezyume, CV, izoh, suhbat javoblari, xabarlari): `total` — barcha mos kelganlar, `searched` — nechta odam qidirilgani; `limit` tagacha karta ko'rsatiladi, qolgani `offset`=`next_offset` bilan. «Qolganlarini ko'ra olmadim» dema. Ixcham kartalar qaytaradi (ism, lavozim, bosqich, vakansiya, Telegram, telefon, qisqa rezyume, qachon qo'shilgan, kabinet sahifasi): topilgan har bir odamni nomi bilan ayt va kartasini ko'rsat; hech kim bo'lmasa, ochiq ayt."}
+    input_schema:
+      type: object
+      properties:
+        what: {type: string, description: "the role, skills or words to look for, as the person said them (продавец, sotuvchi, Excel, Ali, @username, phone)"}
+        pool: {type: string, enum: ["", "reserve", "vacancy"], description: "reserve = only the reserve; vacancy = only people on a vacancy; empty = both"}
+        vacancy: {type: string, description: "words of a vacancy's title, to narrow to its candidates"}
+        stage: {type: string, description: "a stage's name (Applied, Interview…)"}
+        limit: {type: integer, description: "cards to show, 1–20 (default 10); `total` counts every match anyway"}
+        offset: {type: integer, description: "skip this many matches: the `next_offset` of the previous answer"}
+  - name: hr_add_to_reserve
+    write: true
+    preview: true
+    description: {en: "Add a person to the reserve (for «rezervga qo'sh», «добавь в резерв») — only when no open vacancy fits them; a new person for a role that has an open vacancy goes onto it with hr_add_candidate: their name, Telegram username and/or phone, the position they want and notes or resume text as the person gave them — never invent any of it. Someone already known by that Telegram or phone is not added again: you get their card to show.", uz: "Odamni rezervga qo'shish («rezervga qo'sh», «добавь в резерв»): ismi, Telegram username va/yoki telefoni, xohlagan lavozimi va izoh yoki rezyume matni — odam qanday aytgan bo'lsa shunday, hech narsani o'ylab topma. Shu Telegram yoki telefon bilan allaqachon bor odam qayta qo'shilmaydi: uning kartasi qaytadi."}
+    input_schema:
+      type: object
+      properties:
+        name: {type: string, description: "first name and surname"}
+        telegram: {type: string, description: "@username or t.me link"}
+        phone: {type: string}
+        position: {type: string, description: "the position they want, e.g. Sotuvchi"}
+        notes: {type: string, description: "notes or resume text as given"}
+        interview: {type: boolean, description: "true when they also asked to write to the person / hold the interview («va suhbat qil», «и проведи собеседование»): the same approved call then writes to them on Telegram and the recruiter runs the interview"}
+        dry_run: {type: boolean, description: "check and describe it without adding"}
+      required: [name]
+  - name: hr_add_candidate
+    write: true
+    preview: true
+    description: {en: "Add a person as a candidate on an OPEN vacancy (stage Applied) — for «nomzod qilib qo'sh», «добавь кандидатом на вакансию». Same fields as hr_add_to_reserve plus the vacancy (its title words or id). A duplicate (same Telegram or phone) is not added: you get their card.", uz: "Odamni OCHIQ vakansiyaga nomzod qilib qo'shish (Applied bosqichi) — «nomzod qilib qo'sh», «добавь кандидатом». hr_add_to_reserve maydonlari va vakansiya (nomidagi so'zlar yoki id). Takror (shu Telegram yoki telefon) qo'shilmaydi: kartasi qaytadi."}
+    input_schema:
+      type: object
+      properties:
+        name: {type: string}
+        vacancy: {type: string, description: "the open vacancy: words of its title or its id"}
+        telegram: {type: string}
+        phone: {type: string}
+        position: {type: string}
+        notes: {type: string}
+        interview: {type: boolean, description: "true when they also asked to write to the person / hold the interview («va suhbat qil», «и проведи собеседование»): the same approved call then writes to them on Telegram and the recruiter runs the interview"}
+        dry_run: {type: boolean, description: "check and describe it without adding"}
+      required: [name, vacancy]
+  - name: hr_move_to_vacancy
+    write: true
+    preview: true
+    description: {en: "Put a person from the reserve onto an OPEN vacancy (stage Applied) — for «rezervdan vakansiyaga o'tkaz», «переведи на вакансию». who = their K-number, name or @username.", uz: "Rezervdagi odamni OCHIQ vakansiyaga o'tkazish (Applied bosqichi) — «rezervdan vakansiyaga o'tkaz». who = K-raqami, ismi yoki @username."}
+    input_schema:
+      type: object
+      properties:
+        who: {type: string}
+        vacancy: {type: string, description: "the open vacancy: words of its title or its id"}
+        interview: {type: boolean, description: "true when they also asked to write to the person / hold the interview («va suhbat qil», «и проведи собеседование»): the same approved call then writes to them on Telegram and the recruiter runs the interview"}
+        dry_run: {type: boolean, description: "check and describe it without moving"}
+      required: [who, vacancy]
+  - name: hr_update_candidate
+    write: true
+    preview: true
+    description: {en: "Correct a known person's card in the reserve or on a vacancy (for «K-532 ni yangila», «поменяй должность», «исправь имя»): a new name, wanted position or phone as the person said, and notes added under what is there. The Telegram username never changes (another username = another person: hr_add_to_reserve). Use it when hr_add_to_reserve said the person already exists and HR confirms it is them.", uz: "Rezervdagi yoki vakansiyadagi odam kartasini tuzatish («K-532 ni yangila», «lavozimini o'zgartir»): yangi ism, lavozim yoki telefon — odam aytgandek, izoh esa mavjudining ostiga qo'shiladi. Telegram username o'zgarmaydi (boshqa username = boshqa odam). hr_add_to_reserve odam allaqachon borligini aytsa va HR o'sha odam ekanini tasdiqlasa ishlat."}
+    input_schema:
+      type: object
+      properties:
+        who: {type: string, description: "K-number, @username or name"}
+        name: {type: string}
+        position: {type: string}
+        phone: {type: string}
+        notes: {type: string, description: "added under the notes already there"}
+        dry_run: {type: boolean, description: "check and describe it without changing"}
+      required: [who]
+  - name: hr_pay_sheet
+    description: {en: "The month's pay sheet exactly as the cabinet page «Ish haqi → Xodimlar ish haqi» shows it (so'm): per person filial, bo'lim, lavozim, oklad, ish kuni, kelmagan, davomat ushlanmasi, oklad (davomat bo'yicha), bonus, KPI %, KPI, kartada, naqd, qo'lga and own columns; the totals of what matched (the page's total row), by filial and by bo'lim; OPEN (counted live) or CLOSED (archived). For «oylik otchot», «qo'lga qancha», «filial bo'yicha». rows=false gives totals only. Paged: page.complete / page.next_offset.", uz: "Oyning ish haqi jadvali — kabinetdagi «Ish haqi → Xodimlar ish haqi» sahifasidagidek (so'm): har bir kishi bo'yicha filial, bo'lim, lavozim, oklad, ish kuni, kelmagan, davomat ushlanmasi, oklad (davomat bo'yicha), bonus, KPI %, KPI, kartada, naqd, qo'lga va o'z ustunlar; tanlanganlarning jami (sahifaning jami qatori), filial va bo'lim bo'yicha; OPEN (jonli) yoki CLOSED (arxiv). «oylik otchot», «qo'lga qancha», «filial bo'yicha» uchun. rows=false — faqat jami. Sahifalab: page.complete / page.next_offset."}
+    input_schema:
+      type: object
+      properties:
+        month: {type: string, description: "YYYY-MM; empty = this month"}
+        filial: {type: string, description: "a filial as the person said it (Chilonzor)"}
+        bolim: {type: string, description: "a department (Savdo)"}
+        lavozim: {type: string, description: "a job title (Kassir)"}
+        name: {type: string, description: "words of people's names: totals then of them"}
+        rows: {type: boolean, description: "false = totals only, no per-person rows"}
+        offset: {type: integer}
+        limit: {type: integer}
+  - name: hr_pay_months
+    description: {en: "The pay archive: every month of the sheet (closed ones newest first and this month while open) with people, qo'lga and kartada totals, when and by whom it was closed, edited after closing, edit requests waiting; and the older payroll v2 closed periods.", uz: "Ish haqi arxivi: jadvalning har bir oyi (yopilganlar yangisidan va ochiq joriy oy) — odamlar soni, qo'lga va kartada jami, kim qachon yopgan, yopilgandan keyin tahrirlanganmi, kutilayotgan so'rovlar; va eski payroll v2 yopilgan davrlari."}
+    input_schema: {type: object, properties: {}}
+  - name: hr_pay_person
+    description: {en: "One person's pay for a month: their row of the sheet (every column, as the page), bonuses given from the row with reasons, own KPI %, their payroll v2 fines/bonuses/corrections and advances/debts with balance.", uz: "Bitta odamning oylik maoshi: jadvaldagi qatori (sahifadagidek hamma ustun), qatordan berilgan bonuslar sababi bilan, o'z KPI %, payroll v2 jarima/bonus/tuzatishlari va avans/qarzlari qoldig'i bilan."}
+    input_schema:
+      type: object
+      properties:
+        who: {type: string, description: "the person's name or employee number"}
+        month: {type: string, description: "YYYY-MM; empty = this month"}
+      required: [who]
+  - name: hr_pay_entries
+    description: {en: "The month's pay entries as the payroll pages list them: bonuses from the sheet's rows, fines (jarima), bonuses and corrections (payroll v2), advances (avans) and debts (qarz) with their balance, the imported sales file (savdo); sums of all matched rows. kind: jarima | bonus | tuzatish | avans | qarz | savdo (empty = all).", uz: "Oyning yozuvlari — ish haqi sahifalaridagidek: jadval qatoridan bonuslar, jarimalar, bonus va tuzatishlar (payroll v2), avans va qarzlar qoldig'i bilan, yuklangan savdo fayli; tanlangan hamma qatorlarning summasi. kind: jarima | bonus | tuzatish | avans | qarz | savdo (bo'sh = hammasi)."}
+    input_schema:
+      type: object
+      properties:
+        month: {type: string, description: "YYYY-MM; empty = this month"}
+        kind: {type: string}
+        who: {type: string}
+        offset: {type: integer}
+  - name: hr_pay_rules
+    description: {en: "The pay rules as the settings pages show them: the default KPI percent, the sheet's own columns and formulas, how each column is counted, the sales percent with KPI tiers, seniority bonuses, the lateness fine, the fines and bonuses catalog.", uz: "Ish haqi qoidalari — sozlamalar sahifalaridagidek: standart KPI foizi, jadvalning o'z ustunlari va formulalari, har bir ustun qanday hisoblanadi, sotuv foizi va KPI pog'onalari, staj bonuslari, kechikish jarimasi, jarima va bonuslar katalogi."}
+    input_schema: {type: object, properties: {}}
+  - name: hr_pay_journal
+    description: {en: "The pay journal: requests to change a closed month (who, why, finance's decision) and every change made to a closed month (person, column, before, after, qo'lga before/after, who, when).", uz: "Ish haqi jurnali: yopilgan oyni o'zgartirish so'rovlari (kim, nega, moliya qarori) va yopilgan oydagi har bir o'zgarish (odam, ustun, oldin, keyin, qo'lga oldin/keyin, kim, qachon)."}
+    input_schema:
+      type: object
+      properties:
+        month: {type: string, description: "YYYY-MM; empty = every month"}
+        offset: {type: integer}
+  - name: hr_employee
+    description: {en: "One employee's page: job, department, filial, manager, status, hire date, phone, work e-mail, schedule, base salary, this month's pay row, this month's attendance summary, latest lesson and time off. Never passport, PINFL, birth date, home address or card numbers.", uz: "Bitta xodim sahifasi: lavozim, bo'lim, filial, rahbar, holat, ishga kirgan sana, telefon, ish e-maili, jadval, oklad, shu oydagi maosh qatori, shu oy davomati, oxirgi dars va ta'tillar. Pasport, JSHSHIR, tug'ilgan sana, uy manzili, karta raqami hech qachon."}
+    input_schema:
+      type: object
+      properties:
+        who: {type: string}
+      required: [who]
+  - name: hr_attendance_report
+    description: {en: "Attendance of the whole company, a filial or one person for any period (default: this month to today): per person on time, late, absent, on leave, holiday, logged hours, late minutes; with kind=LATE the late days (date, who, came at, minutes late), kind=ABSENT the absent days. Every person, paged. For «bu hafta kim kechikdi», «kim kelmadi».", uz: "Butun kompaniya, filial yoki bitta odamning istalgan davrdagi davomati (standart: shu oy boshidan bugungacha): har bir kishi bo'yicha o'z vaqtida, kechikkan, kelmagan, ta'tilda, bayram, soatlar, kechikish daqiqalari; kind=LATE — kechikkan kunlar (sana, kim, soat nechada, necha daqiqa), kind=ABSENT — kelmagan kunlar. Hamma odam, sahifalab. «bu hafta kim kechikdi», «kim kelmadi» uchun."}
+    input_schema:
+      type: object
+      properties:
+        date_from: {type: string, description: "YYYY-MM-DD"}
+        date_to: {type: string, description: "YYYY-MM-DD"}
+        filial: {type: string}
+        who: {type: string}
+        kind: {type: string, description: "LATE, ABSENT, ON_LEAVE, ON_TIME"}
+        offset: {type: integer}
+  - name: hr_checkin_today
+    description: {en: "Today's check-in board as the HR view of the Mini App shows it: per filial who came, who came late (minutes), who has not come yet, who checked out, who is off or on leave; correction requests waiting.", uz: "Bugungi belgilar taxtasi — Mini App'ning HR ko'rinishidagidek: filial bo'yicha kim keldi, kim kechikdi (daqiqa), kim hali kelmadi, kim ketdi, kim dam olishda yoki ta'tilda; kutilayotgan tuzatish so'rovlari."}
+    input_schema:
+      type: object
+      properties:
+        filial: {type: string}
+  - name: hr_checkin_month
+    description: {en: "One person's month of check-ins as the Mini App's HR view: every day with came at, left at, late minutes, worked minutes, auto-closed; the summary (workdays, came, late, absent) and their pay sheet numbers.", uz: "Bitta odamning oylik belgilari — Mini App'ning HR ko'rinishidagidek: har kuni kelgan, ketgan vaqti, kechikish, ishlagan daqiqalar, avtomatik yopilgan; jami (ish kunlari, kelgan, kechikkan, kelmagan) va jadvaldagi raqamlari."}
+    input_schema:
+      type: object
+      properties:
+        who: {type: string}
+        month: {type: string, description: "YYYY-MM; empty = this month"}
+      required: [who]
+  - name: hr_onboarding
+    description: {en: "Onboarding lessons and tests as the «Darslar» page: per department and in all (each person once, by their latest lesson) how many wait, study, are in the test, passed, weak, the average score; every lesson with the person, status, score, pass mark, passed, questions answered. status: waiting | active | testing | done | weak | cancelled.", uz: "O'qitish darslari va testlar — «Darslar» sahifasidagidek: bo'lim bo'yicha va jami (har kim bir marta, oxirgi darsi bo'yicha) nechtasi kutmoqda, o'qiyapti, testda, o'tgan, zaif, o'rtacha ball; har bir dars: odam, holat, ball, o'tish bali, o'tdimi, javob berilgan savollar. status: waiting | active | testing | done | weak | cancelled."}
+    input_schema:
+      type: object
+      properties:
+        status: {type: string}
+        offset: {type: integer}
+  - name: hr_lesson
+    description: {en: "One lesson's test: each question, the person's answer, verdict, points and feedback. By lesson_id or the person's latest lesson.", uz: "Bitta dars testi: har bir savol, odamning javobi, baho, ball va izoh. lesson_id yoki odamning oxirgi darsi bo'yicha."}
+    input_schema:
+      type: object
+      properties:
+        who: {type: string}
+        lesson_id: {type: integer}
+  - name: hr_recruitment
+    description: {en: "Recruiting as the Vakansiyalar / Rezerv pages: every vacancy with status, department, office, how many needed, closing date, its candidates (the page's count) and per stage; the reserve count; candidates added in the last 7 and 30 days; the outreach queue by status. status: ACTIVE | DRAFT | CLOSED (empty = all).", uz: "Yollash — Vakansiyalar / Rezerv sahifalaridagidek: har bir vakansiya (holati, bo'lim, ofis, nechta kerak, yopilish sanasi), nomzodlari (sahifadagi son) va bosqich bo'yicha; rezervdagilar soni; oxirgi 7 va 30 kunda qo'shilgan nomzodlar; outreach navbati holat bo'yicha. status: ACTIVE | DRAFT | CLOSED (bo'sh = hammasi)."}
+    input_schema:
+      type: object
+      properties:
+        status: {type: string}
+        offset: {type: integer}
+  - name: hr_recruiter_chats
+    description: {en: "The recruiter's conversations in the candidate bot over the last `days` (default 30), newest first: candidate, vacancy, stage, the bot's state, how many messages, the last one's time, who wrote it and its first words. The whole dialog: hr_candidate.", uz: "Rekruterning nomzod botidagi oxirgi `days` (standart 30) kundagi suhbatlari, yangisidan: nomzod, vakansiya, bosqich, bot holati, xabarlar soni, oxirgisining vaqti, kim yozgani va boshi. To'liq yozishma: hr_candidate."}
+    input_schema:
+      type: object
+      properties:
+        days: {type: integer}
+        offset: {type: integer}
+  - name: hr_time_off
+    description: {en: "Time-off requests overlapping a period (default: this month): person, type, from, to, days, status; counts by status. Waiting requests («nechta ariza kutyapti», «сколько заявок ждут»): status=PENDING and NO dates — then every waiting request is counted whatever its dates; do not make up a period yourself. With dates and PENDING the answer says how many waiting requests fall outside (pending_outside_period).", uz: "Davrga to'g'ri keladigan ta'til so'rovlari (standart: shu oy): odam, turi, qachondan, qachongacha, kunlar, holat; holat bo'yicha soni. Kutilayotgan arizalar («nechta ariza kutyapti»): status=PENDING va sanasiz — shunda sanasidan qat'i nazar hammasi sanaladi; davrni o'zingiz o'ylab topmang. Sana bilan PENDING bo'lsa, davrdan tashqaridagi kutilayotganlar soni (pending_outside_period) ham keladi."}
+    input_schema:
+      type: object
+      properties:
+        date_from: {type: string, description: "YYYY-MM-DD; leave empty for waiting (PENDING) requests"}
+        date_to: {type: string, description: "YYYY-MM-DD; leave empty for waiting (PENDING) requests"}
+        status: {type: string, description: "PENDING (kutilmoqda / ожидает), APPROVED, REJECTED, CANCELLED"}
+        offset: {type: integer}
+  - name: hr_stats
+    description: {en: "HR statistics for HR's leadership in one call, every number counted by the code (for «statistika ber», «nechta xodim», «vakansiyalar qanday», «kim darsdan o'tmadi», «дай статистику», «сколько сотрудников», «как идут вакансии», «кто не прошёл уроки»). section staff: headcount by status / filial / department / job, hired and left in the period, turnover %, probation ending, attendance of the period, the month's payroll fund (only with the payroll right). section vacancies: open / paused / closed, per vacancy candidates on every stage, conversion to hire, days open, days to the first hire, sources (bot, the recruiter's Telegram account, hh, HR), interviews of the period — counts only. section lessons: lesson materials, who passed / is weak / in progress / not started, average score and progress, overdue lessons, per course, per department, per person (who). Empty section = all three. Comes with `signals` (the problems found). A section the asker may not see comes back hidden.", uz: "HR rahbariyati uchun statistika bitta chaqiruvda, har bir raqamni kod hisoblaydi («statistika ber», «nechta xodim», «vakansiyalar qanday», «kim darsdan o'tmadi», «дай статистику»). section xodimlar: holat / filial / bo'lim / lavozim bo'yicha soni, davrda ishga kirgan va ketganlar, kadrlar qo'nimsizligi %, sinov muddati tugayotganlar, davr davomati, oyning ish haqi fondi (faqat maosh ruxsati bilan). section vakansiyalar: ochiq / to'xtatilgan / yopilgan, har bir vakansiya bo'yicha bosqichlardagi nomzodlar, ishga olishga konversiya, necha kun ochiq, birinchi ishga olishgacha kunlar, manbalar (bot, rekruter Telegram akkaunti, hh, HR), davrdagi suhbatlar — faqat sonlar. section darslar: dars materiallari, kim o'tdi / zaif / o'qiyapti / boshlamagan, o'rtacha ball va progress, muddati o'tgan darslar, kurs, bo'lim va xodim (who) bo'yicha. Bo'sh section = uchalasi. `signals` — topilgan muammolar. Ruxsat bo'lmagan bo'lim hidden bo'lib keladi."}
+    input_schema:
+      type: object
+      properties:
+        section: {type: string, description: "staff | vacancies | lessons (xodimlar | vakansiyalar | darslar); empty = all"}
+        period: {type: string, description: "today | yesterday | week | last_week | month | last_month | year (bugun, kecha, hafta, otgan_hafta, oy, otgan_oy, yil), YYYY-MM or a number of days; empty = this month"}
+        date_from: {type: string, description: "YYYY-MM-DD (own dates win over period)"}
+        date_to: {type: string, description: "YYYY-MM-DD"}
+        filial: {type: string, description: "a filial as the person said it (Chilonzor)"}
+        department: {type: string, description: "a department (Savdo)"}
+        who: {type: string, description: "lessons: one employee's name"}
+  - name: hr_db_schema
+    description: {en: "The HR database tables hr_db_query may read, with their columns and links (table = one table with column types). Personal columns and private tables are not there. Call it before writing a query. Owner and HR / finance approvers only.", uz: "hr_db_query o'qiy oladigan HR bazasi jadvallari, ustunlari va bog'lanishlari (table = bitta jadval ustun turlari bilan). Shaxsiy ustunlar va yopiq jadvallar yo'q. So'rov yozishdan oldin chaqir. Faqat egasi va HR / moliya tasdiqlovchilari."}
+    input_schema:
+      type: object
+      properties:
+        table: {type: string}
+        offset: {type: integer}
+  - name: hr_db_query
+    description: {en: "One read-only SELECT (or WITH … SELECT) over the tables hr_db_schema lists, for any question no other tool answers (e.g. candidates added per vacancy in the last 30 days). No schema prefix, no comments, one statement; aggregate with COUNT / SUM / GROUP BY. Runs read-only with a 5 s limit; up to 200 rows per call with the total and page.next_offset. Owner and HR / finance approvers only.", uz: "hr_db_schema ro'yxatidagi jadvallar bo'yicha bitta faqat o'qiydigan SELECT (yoki WITH … SELECT) — boshqa vosita javob bermaydigan savollar uchun (masalan oxirgi 30 kunda vakansiya bo'yicha qo'shilgan nomzodlar). Sxema prefiksi yo'q, izoh yo'q, bitta buyruq; COUNT / SUM / GROUP BY bilan jamla. Faqat o'qish, 5 soniya chegara; bir chaqiruvda 200 qatorgacha, jami va page.next_offset bilan. Faqat egasi va HR / moliya tasdiqlovchilari."}
+    input_schema:
+      type: object
+      properties:
+        sql: {type: string}
+        offset: {type: integer}
+      required: [sql]
+  - name: hr_db_write
+    write: true
+    preview: true
+    description: {en: "Change HR data yourself: one INSERT INTO / UPDATE … SET … WHERE / DELETE FROM … WHERE on candidates, the reserve, candidate cards, comments and tags, vacancies (hr_job) or the staff structure (hr_employee_profile, hr_department, hr_job_title, hr_office) — only for what the HR dashboard has no button for: dismissal, archive, time off, pay and lessons go through hr_api (their business rules live there); at most 30 rows; only the table it changes (look ids up first with hr_db_query and write them as values); never pay, attendance, accounts, keys or personal columns. The approver sees the statement and each row before → after; the old rows are kept in a journal (its number comes back to undo). Owner and HR / finance approvers only.", uz: "HR ma'lumotini o'zing o'zgartir: nomzodlar, rezerv, nomzod kartalari, izohlar va teglar, vakansiyalar (hr_job) yoki tuzilma (hr_employee_profile, hr_department, hr_job_title, hr_office) bo'yicha bitta INSERT INTO / UPDATE … SET … WHERE / DELETE FROM … WHERE — faqat HR dashboardda tugmasi yo'q narsa uchun: ishdan bo'shatish, arxiv, ta'til, maosh va darslar hr_api orqali (qoidalari o'sha yerda); ko'pi bilan 30 qator; faqat o'zgartiriladigan jadval (id larni avval hr_db_query bilan top va qiymat qilib yoz); maosh, davomat, akkauntlar, kalitlar va shaxsiy ustunlar hech qachon. Tasdiqlovchi so'rovni va har qatorning oldin → keyin holatini ko'radi; eski qatorlar jurnalda saqlanadi (qaytarish uchun raqami qaytadi). Faqat egasi va HR / moliya tasdiqlovchilari."}
+    input_schema:
+      type: object
+      properties:
+        sql: {type: string}
+        expect: {type: string, description: "leave empty: the approval fills it with the rows its preview showed"}
+      required: [sql]
+  - name: hr_api
+    description: {en: "The HR dashboard itself: whatever its pages can do (dismiss, archive, time off, pay, lessons, candidates, vacancies, the structure…), done as the person who asked — the very view the page calls, with their own rights (a refusal is the page's own). method LIST (path = a section or words, e.g. employees) → the catalog: addresses, methods, what each does, whether they may; then method GET / POST / PUT / PATCH / DELETE, path under /api/hr/ (employees/emp-7/status), body = the JSON the page sends. Reads run freely; a change runs at once when they asked for it; dismissal, archive, deleting, more than 10 at once and anything about pay are confirmed by them first (asks_first). Accounts, roles, keys and integrations are never reachable. Only in a private chat, for someone with an HR web account (the owner: the owner's).", uz: "HR dashboardning o'zi: sahifalari qila oladigan hamma narsa (ishdan bo'shatish, arxiv, ta'til, maosh, darslar, nomzodlar, vakansiyalar, tuzilma…) so'ragan odam nomidan — sahifa chaqiradigan aynan o'sha view, uning o'z huquqlari bilan (rad javobi sahifaning o'ziniki). method LIST (path = bo'lim yoki so'zlar, masalan employees) → katalog: manzillar, metodlar, har biri nima qiladi, unga ruxsat bormi; keyin method GET / POST / PUT / PATCH / DELETE, path /api/hr/ ostida (employees/emp-7/status), body = sahifa yuboradigan JSON. O'qish erkin; o'zgarish odam so'ragan bo'lsa darhol bajariladi; ishdan bo'shatish, arxiv, o'chirish, 10 tadan ko'pi birdaniga va maosh bo'yicha hamma narsa avval o'zidan so'raladi (asks_first). Akkauntlar, rollar, kalitlar va integratsiyalar hech qachon. Faqat shaxsiy chatda, HR veb-akkaunti bor odam uchun (egasi: egasining akkaunti)."}
+    input_schema:
+      type: object
+      properties:
+        method: {type: string, description: "LIST (the catalog) | GET | POST | PUT | PATCH | DELETE"}
+        path: {type: string, description: "under /api/hr/, e.g. employees/emp-7/status; for LIST: a section or words"}
+        body: {type: object, description: "the JSON the page sends (changes only)"}
+        query: {type: object, description: "?key=value of a GET (filters, page, pageSize)"}
+      required: [method]
+  - name: hr_make_file
+    description: {en: "A file for the person who asked, sent with your answer: format pdf, xlsx, csv or png (a picture of the table), its rows from one SELECT like hr_db_query (calculate in the SQL), with your own title and text. Nothing in the data changes. Owner and HR / finance approvers only.", uz: "So'ragan odamga fayl, javobing bilan boradi: format pdf, xlsx, csv yoki png (jadval rasmi), qatorlari hr_db_query kabi bitta SELECT dan (hisobni SQL da qil), sarlavha va matni o'zingdan. Ma'lumot o'zgarmaydi. Faqat egasi va HR / moliya tasdiqlovchilari."}
+    input_schema:
+      type: object
+      properties:
+        format: {type: string, description: "pdf | xlsx | csv | png"}
+        sql: {type: string}
+        title: {type: string}
+        text: {type: string}
+        name: {type: string}
+  - name: hr_tasks
+    description: {en: "Tasks (Vazifalar) — one tool. action list (default): the company's tasks with filters — source onboarding | offboarding | probation | manual | agent, state open (default) | overdue | done | all, who (the assignee: a name or emp-7), about (whom the task is about), q (words of the task) — with the summary (open, overdue, done this week); someone without HR rights gets only their own open tasks. action create: give a task — name (what to do), who (the assignee), about (optional, default the assignee), due YYYY-MM-DD, note; it goes to the person who asked to approve first, then the assignee is told in the bot with a «Bajarildi» button. action done: task (its id from list) is marked done — one's own at once, someone else's on approval. Overdue tasks count against a person only after the bot told them (told_in_bot).", uz: "Vazifalar — bitta vosita. action list (standart): kompaniya vazifalari filtr bilan — source onboarding | offboarding | probation | manual | agent, state open (standart) | overdue | done | all, who (kimga: ism yoki emp-7), about (kim haqida), q (vazifa soʻzlari) — jami bilan (ochiq, muddati oʻtgan, shu hafta bajarilgan); HR huquqi yoʻq odam faqat oʻz ochiq vazifalarini oladi. action create: vazifa berish — name (nima qilish kerak), who (kimga), about (ixtiyoriy, standart — oʻsha odam), due YYYY-MM-DD, note; avval soʻragan odam tasdiqlaydi, keyin bot ijrochiga «Bajarildi» tugmasi bilan yuboradi. action done: task (list dagi id) bajarildi deb belgilanadi — oʻziniki darhol, boshqaniki tasdiq bilan. Muddati oʻtgan vazifa odamga faqat bot unga xabar bergandan keyin hisoblanadi (told_in_bot)."}
+    input_schema:
+      type: object
+      properties:
+        action: {type: string, description: "list | create | done"}
+        who: {type: string, description: "the assignee: name words or emp-7"}
+        about: {type: string, description: "whom the task is about (create, list)"}
+        source: {type: string, description: "list: onboarding | offboarding | probation | manual | agent"}
+        state: {type: string, description: "list: open | overdue | done | all"}
+        q: {type: string, description: "list: words of the task"}
+        task: {type: string, description: "done: the task id"}
+        name: {type: string, description: "create: what is to be done"}
+        due: {type: string, description: "create: YYYY-MM-DD"}
+        note: {type: string, description: "create: details"}
+grants:
+  hr: [hr_staff, hr_person, hr_payroll, hr_attendance, hr_vacancies, hr_candidates, hr_candidate, hr_search, write_to_candidate]
+  hr.head: [hr_tasks, hr_find, hr_stats, hr_pay_sheet, hr_pay_months, hr_pay_person, hr_pay_entries, hr_pay_rules, hr_pay_journal, hr_employee, hr_attendance_report, hr_checkin_today, hr_checkin_month, hr_onboarding, hr_lesson, hr_recruitment, hr_recruiter_chats, hr_time_off, hr_db_schema, hr_db_query, hr_db_write, hr_api, hr_make_file, hr_find_candidates, hr_add_to_reserve, hr_add_candidate, hr_move_to_vacancy, hr_update_candidate]
+  hr.payroll: [hr_tasks, hr_find, hr_stats, hr_pay_sheet, hr_pay_months, hr_pay_person, hr_pay_entries, hr_pay_rules, hr_pay_journal, hr_employee, hr_attendance_report, hr_checkin_today, hr_checkin_month, hr_onboarding, hr_lesson, hr_recruitment, hr_recruiter_chats, hr_time_off, hr_db_schema, hr_db_query, hr_db_write, hr_api, hr_make_file]
+  hr.recruiter: [hr_find, hr_db_schema, hr_db_query, hr_db_write, hr_api, hr_make_file, hr_find_candidates, hr_add_to_reserve, hr_add_candidate, hr_move_to_vacancy, hr_update_candidate]
+  hr.analyst: [hr_find]
+  hr.onboarding: [hr_tasks]                # the trainee's own tasks: see them, close them
+config:
+  probation_days: 90        # hr_stats: probation end = hire date + this many days (no own end date is kept)
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: true

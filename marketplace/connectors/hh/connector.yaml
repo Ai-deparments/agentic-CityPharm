@@ -1,0 +1,31 @@
+id: hh
+name: HeadHunter (hh.uz)
+capabilities:
+- jobs
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- HH_TOKEN
+tools:        # the jobs contract (marketplace/capabilities)
+- vacancy_search
+- resume_search
+data_policy:
+  copies:
+    en: nothing — results are shown, not stored
+    uz: hech narsa — natijalar ko'rsatiladi, saqlanmaydi
+  personal_data: true
+  retention_days: 0
+notes:
+  en: 'Official API only (https://api.hh.ru, host=hh.uz), never scraping. Since 2025 even vacancy search needs a token: register an application
+    at dev.hh.ru. Resume search also needs the employer''s paid database access.'
+  uz: 'Faqat rasmiy API (https://api.hh.ru, host=hh.uz), hech qachon skreping emas. 2025-yildan vakansiya qidiruviga ham token kerak: dev.hh.ru da
+    ilova ro''yxatdan o''tkaziladi. Rezyume qidiruvi uchun ish beruvchining pullik bazaga ruxsati ham kerak.'
+docs: https://dev.hh.ru/
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  HH_TOKEN:
+    label: {en: "Application token", uz: "Ilova tokeni"}
+    where: {en: "Register an application at dev.hh.ru, then copy its access token", uz: "dev.hh.ru da ilova ro'yxatdan o'tkazing va uning access tokenini nusxalang"}

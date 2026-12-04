@@ -1,0 +1,31 @@
+/* Motion every page shares (docs/design.md → Motion): things arrive one after another (--d is a child's place, set by
+   vars({ d }) or by nth-child rules), bars grow from their base, lines draw themselves, numbers count up
+   (components/CountUp), a wrong password shakes the form. CSS and SVG only, no library; none of it for those who asked
+   their system for less motion. */
+
+@keyframes mo-rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes mo-fade { from { opacity: 0; } }
+@keyframes mo-scale { from { opacity: 0; transform: scale(.96); } }
+@keyframes mo-left { from { opacity: 0; transform: translateX(-10px); } }
+@keyframes mo-right { from { opacity: 0; transform: translateX(10px); } }
+@keyframes mo-grow-y { from { transform: scaleY(0); } }
+@keyframes mo-grow-x { from { transform: scaleX(0); } }
+@keyframes mo-draw { from { stroke-dashoffset: 1; } }
+@keyframes mo-pop { from { opacity: 0; transform: scale(.6); } }      /* in, without an overshoot */
+@keyframes mo-drift { to { transform: translate(-12vmax, 10vmax); } }
+@keyframes mo-shake { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
+@keyframes mo-shake-2 { 10%, 90% { transform: translateX(-1px); } 20%, 80% { transform: translateX(3px); } 30%, 50%, 70% { transform: translateX(-6px); } 40%, 60% { transform: translateX(6px); } }
+
+.mo-rise { animation: mo-rise .5s var(--ease) backwards; animation-delay: calc(var(--d, 0) * 70ms + 40ms); }
+.mo-fade { animation: mo-fade .4s ease-out backwards; animation-delay: calc(var(--d, 0) * 70ms); }
+.mo-shake-a { animation: mo-shake .45s cubic-bezier(.36, .07, .19, .97); }
+.mo-shake-b { animation: mo-shake-2 .45s cubic-bezier(.36, .07, .19, .97); }
+/* a line that draws itself: an SVG path with pathLength="1" */
+.mo-draw { stroke-dasharray: 1; animation: mo-draw 1.2s var(--ease) backwards; animation-delay: calc(var(--d, 0) * 160ms + 120ms); }
+/* bars: an SVG rect grows from its base, an HTML bar from its left */
+.mo-bar { transform-box: fill-box; transform-origin: bottom; animation: mo-grow-y .75s var(--ease) backwards; animation-delay: calc(var(--d, 0) * 18ms + 140ms); }
+.mo-hbar { transform-origin: left center; animation: mo-grow-x .85s var(--ease) backwards; animation-delay: calc(var(--d, 0) * 50ms + 140ms); }
+
+@media (prefers-reduced-motion: reduce) {
+  .mo-rise, .mo-fade, .mo-shake-a, .mo-shake-b, .mo-draw, .mo-bar, .mo-hbar { animation: none !important; }
+}

@@ -1,0 +1,47 @@
+id: retail-clothing
+name: {en: Clothing retail, uz: Kiyim savdosi}
+industry: {en: Clothing and footwear stores with several brands and branches, uz: Bir nechta brend va filialli kiyim-kechak do'konlari}
+departments:
+  moliya: true
+  marketing: true
+  savdo: true
+  taminot: true
+  data: true
+  hr: true
+  cx: true
+  bi: true
+  yuridik: false
+  sifat: false
+packages: [knowledge, recruiting, marketing-playbook, talking-film]   # libraries this template brings; a company can switch one off with packages: {knowledge: false}
+connectors:
+  jobs: hh           # hh.uz, official API (a token is needed for real searches)
+  pos: billz
+  stock: billz        # the same system unless the client keeps stock elsewhere (MoySklad, 1C…)
+  bank: bank-statements
+  accounting: onec
+  einvoice: didox
+  crm: bitrix24
+  ads: meta-ads
+  social: instagram
+  planner: metricool  # the posting calendar: Metricool (Instagram, Facebook, TikTok, YouTube…)
+  video_channel: youtube   # the company's YouTube channel: uploads, Shorts, playlists (docs/youtube.md)
+  professional_network: linkedin   # the owner's own LinkedIn profile: posts, polls, comments (docs/linkedin.md)
+  creative: higgsfield
+  video: video-studio  # the video studio, with watching videos (watch_video, study_video)
+  attendance: attendance
+  cctv: cctv
+  legal: lexuz
+  inspection: inspections
+agents:
+  taminot.category-buyer:
+    copies: [ustki-kiyim, shim-shalvar, oyoq-kiyim, aksessuar, ichki-kiyim]
+vocabulary:
+  item: {en: SKU (model × size × colour), uz: SKU (model × o'lcham × rang)}
+  location: {en: store, uz: do'kon}
+  sale: {en: receipt, uz: chek}
+kpis:
+  - {en: Sell-through %, uz: Sotilish darajasi %}
+  - {en: Stock days, uz: Qoldiq kunlari}
+  - {en: Size-curve gaps, uz: O'lchamlar bo'yicha bo'shliqlar}
+  - {en: Margin per brand, uz: Brend bo'yicha marja}
+  - {en: Average receipt, uz: O'rtacha chek}

@@ -1,0 +1,28 @@
+id: ezviz
+name: EZVIZ cameras (cloud)
+capabilities: [cctv]
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env:
+- EZVIZ_APP_KEY
+- EZVIZ_APP_SECRET
+tools: [camera_status]   # the cctv contract
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: false
+notes:
+  en: "EZVIZ Open Platform (official API, the account's own region): each camera channel online or offline, with its device's name; pictures are never passed on. Free tier: 10 devices, 10 000 calls a day. Built from the official EZVIZ Open Platform documents on 2026-10-13: check it with ./bin/agentco check ezviz --real on the first client. Only reads."
+  uz: "EZVIZ Open Platform (rasmiy API, hisobning o'z mintaqasi): har bir kamera kanali onlayn yoki oflayn, qurilmasi nomi bilan; rasmlar hech qachon uzatilmaydi. Bepul tarif: 10 qurilma, kuniga 10 000 so'rov. Rasmiy EZVIZ Open Platform hujjatlari asosida 2026-10-13 da yasalgan: birinchi mijozda ./bin/agentco check ezviz --real bilan tekshiring. Faqat o'qiydi."
+sources:
+- https://open.ys7.com/help/en
+docs: https://open.ezvizlife.com
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  EZVIZ_APP_KEY:
+    label: {en: "App key", uz: "App kaliti"}
+    where: {en: "open.ezvizlife.com → your application → AppKey (the cameras must be on that EZVIZ account)", uz: "open.ezvizlife.com → ilovangiz → AppKey (kameralar shu EZVIZ hisobida bo'lishi kerak)"}
+    secret: false
+  EZVIZ_APP_SECRET:
+    label: {en: "App secret", uz: "App siri"}
+    where: {en: "open.ezvizlife.com → your application → AppSecret", uz: "open.ezvizlife.com → ilovangiz → AppSecret"}

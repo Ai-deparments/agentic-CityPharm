@@ -1,0 +1,38 @@
+id: elevenlabs
+name: ElevenLabs (speech to text)
+capabilities:
+- speech
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- ELEVENLABS_API_KEY
+tools:
+- name: transcribe
+  description:
+    en: Turn a voice message into text (Scribe v2, which detects Uzbek and Russian, mixed too). Used by the fronts for voice messages.
+    uz: Ovozli xabarni matnga aylantiradi (Scribe v2 o'zbek va rus tilini, aralash bo'lsa ham aniqlaydi). Frontlar ovozli xabarlar uchun ishlatadi.
+  input_schema:
+    type: object
+    properties:
+      path: {type: string, description: the audio file on this server}
+      language: {type: string, description: "uz, ru or en; empty = detect"}
+      terms: {type: array, items: {type: string}, description: names and words to listen for}
+    required: [path]
+data_policy:
+  copies:
+    en: nothing — the audio goes to ElevenLabs for this one request and the temporary file here is deleted right after
+    uz: hech narsa — ovoz shu bitta so'rov uchun ElevenLabs'ga yuboriladi, bu yerdagi vaqtinchalik fayl darhol o'chiriladi
+  personal_data: true
+notes:
+  en: "Cloud: voice messages leave the server, so the company must agree to it. About $0.22 per hour of audio (+$0.05 with voice.terms), counted in the daily budget. ELEVENLABS_STT_MODEL picks another model."
+  uz: "Bulut: ovozli xabarlar serverdan chiqadi, shuning uchun kompaniya rozi bo'lishi kerak. Soatiga taxminan $0.22 (voice.terms bilan +$0.05), kunlik byudjetga qo'shiladi. ELEVENLABS_STT_MODEL boshqa modelni tanlaydi."
+docs: https://elevenlabs.io/docs/api-reference/speech-to-text
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  ELEVENLABS_API_KEY:
+    label: {en: "API key", uz: "API kaliti"}
+    where: {en: "elevenlabs.io → your profile → API keys", uz: "elevenlabs.io → profilingiz → API keys"}
+    example: "sk_…"

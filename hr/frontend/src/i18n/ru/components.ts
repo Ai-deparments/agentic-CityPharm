@@ -1,0 +1,68 @@
+// Russian messages for components; a key missing here falls back to Uzbek.
+export const components = {
+  // DataTable
+  "components.table.selectAll": "Выбрать все строки на этой странице",
+  "components.table.selectRow": "Выбрать строку",
+  "components.table.emptyTitle": "Нет данных для отображения",
+  "components.table.emptyDescription": "По текущим фильтрам записей не найдено.",
+  "components.table.rowsPerPage": "Строк на странице",
+  // Pagination
+  "components.pagination.label": "Постраничная навигация",
+  // Dialogs
+  "components.dialog.title": "Диалоговое окно",
+  "components.dialog.success": "Успешно",
+  "components.drawer.close": "Закрыть панель",
+  // Upload
+  "components.upload.title": "Перетащите файлы сюда",
+  "components.upload.subtitle": "Или выберите файл на компьютере",
+  "components.upload.drop": "Отпустите, чтобы загрузить",
+  "components.upload.skipped": "Пропущено файлов: {count} ({reason}).",
+  "components.upload.reasonType": "неверный тип",
+  "components.upload.reasonTypeOrSize": "неверный тип или размер больше {max} МБ",
+  "components.upload.removeNamed": "Убрать файл {name}",
+  "components.upload.remove": "Убрать файл",
+  "components.upload.attachment": "Загрузить вложение",
+  // Rich text editor
+  "components.editor.placeholder": "Пишите здесь…",
+  "components.editor.toolbar": "Форматирование",
+  "components.editor.bold": "Жирный",
+  "components.editor.italic": "Курсив",
+  "components.editor.underline": "Подчёркнутый",
+  "components.editor.emoji": "Добавить эмодзи",
+  "components.editor.link": "Добавить ссылку",
+  "components.editor.linkAddress": "Адрес ссылки",
+  "components.editor.bulletList": "Маркированный список",
+  "components.editor.alignLeft": "По левому краю",
+  "components.editor.alignCenter": "По центру",
+  "components.editor.alignRight": "По правому краю",
+  // Inputs
+  "components.input.search": "Поиск…",
+  "components.input.showPassword": "Показать пароль",
+  "components.input.hidePassword": "Скрыть пароль",
+  "components.date.selectRange": "Выберите период",
+  // Display
+  "components.avatar.online": "Онлайн",
+  "components.avatar.offline": "Офлайн",
+  "components.statCard.info": "Подробная информация",
+  "components.stepper.step": "Шаг {n}",
+  "components.breadcrumb.label": "Хлебные крошки",
+  "components.sectionNav.label": "Разделы",
+  "components.helpTip.open": "{what} — пояснение",
+  // Charts
+  "components.chart.donut": "Круговая диаграмма: {items}",
+  "components.chart.line": "Линейная диаграмма: {items}",
+  "components.chart.bar": "Столбчатая диаграмма",
+  // Dev showcase (/__kit)
+  "components.showcase.title": "Дизайн-система {app}",
+  "components.showcase.subtitle": "Примитивы — @/components/ui · композиты — @/components/shared · документация — src/components/README.md",
+  "components.showcase.theme": "Тема",
+  "components.showcase.sections": "Разделы",
+  "components.showcase.foundations": "Основы",
+  "components.showcase.buttons": "Кнопки",
+  "components.showcase.forms": "Формы",
+  "components.showcase.display": "Отображение",
+  "components.showcase.navigation": "Навигация",
+  "components.showcase.overlays": "Наложения",
+  "components.showcase.data": "Данные",
+  "components.showcase.charts": "Диаграммы",
+} as const satisfies Record<string, string>;

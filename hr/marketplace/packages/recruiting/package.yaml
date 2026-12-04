@@ -1,0 +1,29 @@
+id: recruiting
+version: 0.1.0
+name: {en: Recruiting search links, uz: Nomzod qidiruvi havolalari}
+description:
+  en: Ready-made searches a recruiter opens by hand — hh.uz resumes and vacancies, LinkedIn people, and web searches for olx.uz and
+    Telegram job posts — for a role, city and skills. Nothing is automated on those sites, so no account is put at risk.
+  uz: Rekruter qo'lda ochadigan tayyor qidiruvlar — hh.uz rezyume va vakansiyalari, LinkedIn odamlari, olx.uz va Telegram e'lonlari
+    bo'yicha veb-qidiruv — lavozim, shahar va ko'nikmalar uchun. Bu saytlarda hech narsa avtomatlashtirilmaydi, akkauntlar xavf ostida qolmaydi.
+category: feature
+core: ">=0.2"
+provider: provider.py
+tools:
+- name: search_links
+  description:
+    en: Links that run the right searches for a role (hh.uz, LinkedIn, olx.uz, Telegram posts) — for a person to open in their own account.
+    uz: Lavozim uchun kerakli qidiruvlarni ochadigan havolalar (hh.uz, LinkedIn, olx.uz, Telegram e'lonlari) — odam o'z akkauntida ochadi.
+  input_schema:
+    type: object
+    properties:
+      role: {type: string}
+      city: {type: string}
+      skills: {type: array, items: {type: string}}
+    required: [role]
+grants:
+  hr: [search_links]
+config: {}
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: false

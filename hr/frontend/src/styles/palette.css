@@ -1,0 +1,98 @@
+/* The HR palette: near-black ink and ONE brand colour (the open page in the menu, the logo, links). The brand colour
+   is the company's (GET /api/auth/state → brand.color): src/lib/brand.ts sets --brand-color on :root, and every
+   shade below is mixed from it, so a company changes one value. Until the server answers it is a neutral blue.
+   The ONE place these values live: brand.css points the HR pages' colour names at them, and the sign-in page
+   (src/login) reads them too. Only custom properties. Light by default; dark the system's way unless chosen.
+   Flat colours only: no gradients, no glows. */
+:root {
+  /* surfaces: the page, a card, a sunk field or a hover, a switched-off control */
+  --hr-app: #f6f7fa; --hr-surface: #ffffff; --hr-subtle: #f3f5f9; --hr-disabled: #eceff4;
+  /* lines: a card's edge, a quiet divider, a field's edge */
+  --hr-line: #e7eaf0; --hr-line-2: #eff1f5; --hr-line-strong: #d9dee7;
+  /* text: the wordmark's black, secondary, muted (labels), faint (placeholders), icons — faint at 4.5:1 and icons at
+     3:1 on white (ux-0412: the people who use this read small grey text badly) */
+  --hr-ink: #0a0e1a; --hr-ink-2: #2b3242; --hr-muted: #5b6272; --hr-faint: #6b7181; --hr-icon: #7d8494;
+  /* the blue: as a fill (white on it), as text, hovered, its wash, its ring */
+  --brand-color: #2d4bd8; --brand-on: #ffffff;   /* set by src/lib/brand.ts from the company's settings */
+  --hr-brand-fill: var(--brand-color); --hr-brand: var(--brand-color);
+  --hr-brand-hover: color-mix(in oklab, var(--brand-color) 88%, #ffffff);
+  --hr-brand-soft: color-mix(in oklab, var(--brand-color) 8%, #ffffff);
+  --hr-brand-wash: color-mix(in srgb, var(--brand-color) 8%, transparent);
+  --hr-brand-ring: color-mix(in srgb, var(--brand-color) 24%, transparent);
+  --hr-focus: color-mix(in oklab, var(--brand-color) 40%, #ffffff);
+  /* the main action in HR's design (navy there): the wordmark's black here */
+  /* City Pharm: actions in the brand's green (citypharm.uz), not near-black */
+  --hr-primary: var(--brand-color); --hr-primary-hover: color-mix(in oklab, var(--brand-color) 82%, #000000); --hr-primary-fg: #ffffff;
+  /* status: never the brand, always with an icon or a word */
+  --hr-ok: #067647; --hr-ok-soft: #e7f5ee; --hr-warn: #b54708; --hr-warn-soft: #fdf1e7;
+  --hr-bad: #d92d20; --hr-bad-soft: #fdecea;
+  /* depth: almost flat, as HR's pages */
+  --hr-shadow-card: 0 1px 2px rgba(10, 14, 26, .03), 0 6px 16px -10px rgba(10, 14, 26, .07);
+  --hr-shadow-raised: 0 1px 2px rgba(10, 14, 26, .06), 0 3px 8px rgba(10, 14, 26, .07);
+  --hr-shadow-popover: 0 2px 6px rgba(10, 14, 26, .05), 0 16px 48px -8px rgba(10, 14, 26, .16);
+  --hr-scrim: rgba(6, 8, 15, .45);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --hr-app: #06080e; --hr-surface: #0e121d; --hr-subtle: #151a27; --hr-disabled: #1b2130;
+    --hr-line: #1f2636; --hr-line-2: #171d2a; --hr-line-strong: #2e374b;
+    --hr-ink: #eef1f7; --hr-ink-2: #c6ccd8; --hr-muted: #8f98a9; --hr-faint: #7c8598; --hr-icon: #7f889b;
+    --hr-brand-fill: color-mix(in oklab, var(--brand-color) 88%, #ffffff);
+    --hr-brand: color-mix(in oklab, var(--brand-color) 55%, #ffffff);
+    --hr-brand-hover: color-mix(in oklab, var(--brand-color) 78%, #ffffff);
+    --hr-brand-soft: color-mix(in oklab, var(--brand-color) 20%, #0e121d);
+    --hr-brand-wash: color-mix(in srgb, var(--brand-color) 14%, transparent);
+    --hr-brand-ring: color-mix(in srgb, var(--brand-color) 38%, transparent);
+    --hr-focus: color-mix(in oklab, var(--brand-color) 45%, #06080e);
+    --hr-primary: color-mix(in oklab, var(--brand-color) 55%, #ffffff); --hr-primary-hover: color-mix(in oklab, var(--brand-color) 40%, #ffffff); --hr-primary-fg: #0a0e1a;
+    --hr-ok: #47cd89; --hr-ok-soft: #0f2a20; --hr-warn: #fdb022; --hr-warn-soft: #2e2412;
+    --hr-bad: #f97066; --hr-bad-soft: #321a1b;
+    --hr-shadow-card: 0 1px 2px rgba(0, 0, 0, .3);
+    --hr-shadow-raised: 0 1px 2px rgba(0, 0, 0, .4), 0 3px 8px rgba(0, 0, 0, .3);
+    --hr-shadow-popover: 0 2px 6px rgba(0, 0, 0, .3), 0 16px 48px -8px rgba(0, 0, 0, .6);
+    --hr-scrim: rgba(2, 3, 8, .66);
+  }
+}
+:root[data-theme="dark"] {
+  --hr-app: #06080e; --hr-surface: #0e121d; --hr-subtle: #151a27; --hr-disabled: #1b2130;
+  --hr-line: #1f2636; --hr-line-2: #171d2a; --hr-line-strong: #2e374b;
+  --hr-ink: #eef1f7; --hr-ink-2: #c6ccd8; --hr-muted: #8f98a9; --hr-faint: #7c8598; --hr-icon: #7f889b;
+  --hr-brand-fill: color-mix(in oklab, var(--brand-color) 88%, #ffffff);
+  --hr-brand: color-mix(in oklab, var(--brand-color) 55%, #ffffff);
+  --hr-brand-hover: color-mix(in oklab, var(--brand-color) 78%, #ffffff);
+  --hr-brand-soft: color-mix(in oklab, var(--brand-color) 20%, #0e121d);
+  --hr-brand-wash: color-mix(in srgb, var(--brand-color) 14%, transparent);
+  --hr-brand-ring: color-mix(in srgb, var(--brand-color) 38%, transparent);
+  --hr-focus: color-mix(in oklab, var(--brand-color) 45%, #06080e);
+  --hr-primary: color-mix(in oklab, var(--brand-color) 55%, #ffffff); --hr-primary-hover: color-mix(in oklab, var(--brand-color) 40%, #ffffff); --hr-primary-fg: #0a0e1a;
+  --hr-ok: #47cd89; --hr-ok-soft: #0f2a20; --hr-warn: #fdb022; --hr-warn-soft: #2e2412;
+  --hr-bad: #f97066; --hr-bad-soft: #321a1b;
+  --hr-shadow-card: 0 1px 2px rgba(0, 0, 0, .3);
+  --hr-shadow-raised: 0 1px 2px rgba(0, 0, 0, .4), 0 3px 8px rgba(0, 0, 0, .3);
+  --hr-shadow-popover: 0 2px 6px rgba(0, 0, 0, .3), 0 16px 48px -8px rgba(0, 0, 0, .6);
+  --hr-scrim: rgba(2, 3, 8, .66);
+}
+
+/* Chart colours (26.11, checked with the dataviz validator against each theme's card surface): six categorical slots in
+   a fixed order for things with no meaning of their own, and a status scale for things that have one (a grade from
+   «aʼlo» to «past», late / absent). Flat fills only. Each theme gets its own steps, not an automatic flip. */
+:root {
+  --chart-c1: #2d4bd8; --chart-c2: #0e9384; --chart-c3: #e07b2a; --chart-c4: #7a5af8; --chart-c5: #ca8a04; --chart-c6: #dd2590;
+  --chart-ok: #067647; --chart-ok-quiet: #3fae78; --chart-warn: #d39500; --chart-bad: #d92d20;
+  --chart-none: #c3c8d2; --chart-muted: #d5dbe6; --chart-track: #eef1f6;
+  /* a payroll month not closed yet: the same blue, paler — it still changes */
+  --chart-open-month: color-mix(in oklab, var(--hr-brand) 36%, var(--hr-surface));
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --chart-c1: #5874ee; --chart-c2: #14a88f; --chart-c3: #d27a2c; --chart-c4: #8b6ff2; --chart-c5: #c99206; --chart-c6: #d9509f;
+    --chart-ok: #2fb574; --chart-ok-quiet: #1e7d50; --chart-warn: #c8920f; --chart-bad: #e5534b;
+    --chart-none: #3a4254; --chart-muted: #2a3244; --chart-track: #1a2030;
+  }
+}
+:root[data-theme="dark"] {
+  --chart-c1: #5874ee; --chart-c2: #14a88f; --chart-c3: #d27a2c; --chart-c4: #8b6ff2; --chart-c5: #c99206; --chart-c6: #d9509f;
+  --chart-ok: #2fb574; --chart-ok-quiet: #1e7d50; --chart-warn: #c8920f; --chart-bad: #e5534b;
+  --chart-none: #3a4254; --chart-muted: #2a3244; --chart-track: #1a2030;
+}

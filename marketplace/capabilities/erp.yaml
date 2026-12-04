@@ -1,0 +1,78 @@
+id: erp
+name:
+  en: Projects and orders (ERP)
+  uz: Loyihalar va buyurtmalar (ERP)
+description:
+  en: >-
+    Projects, sites or orders tracked in the company's ERP (Odoo, a company's own system…): their stage, deadline and
+    progress, and one project's details. Only reads.
+  uz: >-
+    Kompaniya ERP tizimida (Odoo, kompaniyaning o'z tizimi…) kuzatiladigan loyihalar, obyektlar yoki buyurtmalar:
+    bosqichi, muddati va bajarilishi, hamda bitta loyiha tafsilotlari. Faqat o'qiydi.
+tools:
+- name: list_objects
+  description:
+    en: "Projects (sites, orders) with their stage, deadline and progress; filter by stage."
+    uz: "Loyihalar (obyektlar, buyurtmalar): bosqichi, muddati va bajarilishi; bosqich bo'yicha saralash."
+  input_schema:
+    type: object
+    properties:
+      stage: {type: string, description: "e.g. design, installation, done; empty = all open"}
+  returns:
+    type: object
+    required: [objects]
+    properties:
+      objects:
+        type: array
+        items:
+          type: object
+          required: [id, name, stage]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            stage: {type: string}
+            customer: {type: [string, "null"]}
+            due: {type: [string, "null"]}
+            progress_pct: {type: [number, "null"]}
+            overdue: {type: [boolean, "null"]}
+  sample: {}
+  demo:
+    objects:
+    - {id: demo-obj-7, name: "Quyosh stansiyasi 50 kVt — Demo Zavod", stage: installation, customer: Demo Zavod, due: "2026-10-20", progress_pct: 62, overdue: false}
+    - {id: demo-obj-9, name: "Ombor tomi 30 kVt — Demo Savdo", stage: design, customer: Demo Savdo, due: "2026-09-28", progress_pct: 20, overdue: true}
+- name: get_object
+  description:
+    en: "One project's details: stage, deadline, tasks with their status, and what is late."
+    uz: "Bitta loyiha tafsilotlari: bosqich, muddat, vazifalar holati va nima kechikkan."
+  input_schema:
+    type: object
+    properties:
+      id: {type: string}
+    required: [id]
+  returns:
+    type: object
+    required: [id, name, stage]
+    properties:
+      id: {type: string}
+      name: {type: string}
+      stage: {type: string}
+      due: {type: [string, "null"]}
+      tasks:
+        type: array
+        items:
+          type: object
+          required: [name, status]
+          properties:
+            name: {type: string}
+            status: {type: string}
+            due: {type: [string, "null"]}
+            owner: {type: [string, "null"]}
+  sample: {id: demo-obj-7}
+  demo:
+    id: demo-obj-7
+    name: "Quyosh stansiyasi 50 kVt — Demo Zavod"
+    stage: installation
+    due: "2026-10-20"
+    tasks:
+    - {name: Panellarni o'rnatish, status: in_progress, due: "2026-10-10", owner: Montaj brigadasi 2}
+    - {name: Invertor ulanishi, status: todo, due: "2026-10-15", owner: Elektrik}

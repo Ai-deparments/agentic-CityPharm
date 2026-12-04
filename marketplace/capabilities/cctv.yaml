@@ -1,0 +1,52 @@
+id: cctv
+name:
+  en: Cameras (CCTV)
+  uz: Kameralar (CCTV)
+description:
+  en: >-
+    The company's cameras (a video recorder or cloud video system): which cameras work, which are offline and since
+    when. No video or pictures of people pass through agents.
+  uz: >-
+    Kompaniya kameralari (videoregistrator yoki bulutli video tizimi): qaysi kameralar ishlayapti, qaysilari o'chiq va
+    qachondan beri. Agentlar orqali hech qanday video yoki odamlar tasviri o'tmaydi.
+tools:
+- name: camera_status
+  description:
+    en: "Every camera: online or offline, and when it was last seen."
+    uz: "Har bir kamera: ishlayaptimi yoki o'chiqmi, oxirgi marta qachon ko'rilgan."
+  input_schema:
+    type: object
+    properties:
+      branch: {type: string, description: one branch; empty = all}
+  returns:
+    type: object
+    required: [cameras, offline]
+    properties:
+      cameras:
+        type: array
+        items:
+          type: object
+          required: [id, name, online]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            branch: {type: [string, "null"]}
+            online: {type: boolean}
+            last_seen: {type: [string, "null"]}
+      offline: {type: integer}
+  sample: {}
+  demo:
+    cameras:
+    - {id: demo-cam-1, name: "Kassa zali", branch: Chilonzor, online: true, last_seen: "2026-10-01T09:00:00+05:00"}
+    - {id: demo-cam-2, name: Ombor, branch: Chilonzor, online: false, last_seen: "2026-09-30T23:41:00+05:00"}
+    offline: 1
+pulse:                                  # the owner's business page (docs/business-home.md)
+- id: cctv.cameras_offline
+  name: {en: Cameras offline, uz: O'chiq kameralar}
+  tool: camera_status
+  value: offline
+  good: down
+  slot: attention
+  attention_when: "> 0"
+  every: 10
+  breakdown: {rows: "cameras[online=false]", label: name, value: branch}

@@ -1,0 +1,94 @@
+/* City Pharm's skin over the monitor (loaded after monitor.css and lists.css, so at the same weight it wins): the look
+   of citypharm.uz — white cards with a thin grey border and 16px corners on a light grey page, the green menu, green
+   actions, red kept for losses and the logo — and type an older reader can read without leaning in. Flat colours:
+   no gradients, no glow, no stripes. Colours only through the tokens (styles/brand.css); the menu's own greens here. */
+
+:root:root {
+  --nav-w: 280px;
+  --cp-nav: #237a47; --cp-nav-ink: #ffffff; --cp-nav-muted: rgba(255, 255, 255, .72);
+  --cp-nav-hover: rgba(255, 255, 255, .12); --cp-nav-line: rgba(255, 255, 255, .18);
+  --cp-head: #eef6f1; --cp-head-ink: #1c6239; --cp-zebra: #fafbfb; --cp-hover: #f1f7f3;
+  --cp-shadow: 0 1px 2px rgba(16, 24, 40, .06);
+  --r-lg: 16px; --r: 12px;
+}
+:root:root[data-theme="dark"] {
+  --cp-nav: #10291b; --cp-nav-muted: rgba(255, 255, 255, .66); --cp-nav-line: rgba(255, 255, 255, .12);
+  --cp-head: #18261f; --cp-head-ink: #7ed9a4; --cp-zebra: #131b17; --cp-hover: #1a2620; --cp-shadow: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:root:not([data-theme="light"]) {
+    --cp-nav: #10291b; --cp-nav-muted: rgba(255, 255, 255, .66); --cp-nav-line: rgba(255, 255, 255, .12);
+    --cp-head: #18261f; --cp-head-ink: #7ed9a4; --cp-zebra: #131b17; --cp-hover: #1a2620; --cp-shadow: none;
+  }
+}
+
+/* ------------------------------------------------------------------ type: larger everywhere */
+body { font: 16px/1.55 var(--font-sans); }
+.wrap { max-width: 1320px; padding: 24px 32px 72px; }
+.page-lead, .panel .lead { font-size: 15px; color: var(--muted); }
+
+/* ------------------------------------------------------------------ the menu: solid brand green */
+.nav { background: var(--cp-nav); border-right: 0; color: var(--cp-nav-ink); padding: 18px 14px 14px; }
+.brand { padding: 2px 8px 18px; border-bottom: 1px solid var(--cp-nav-line); margin-bottom: 6px; }
+.brand .brand-logo { display: block; height: 44px; width: auto; max-width: 100%; }
+.brand b { font-size: 17px; color: var(--cp-nav-ink); }
+.brand small { font-size: 13px; color: var(--cp-nav-muted); }
+.nav-label { color: var(--cp-nav-muted); font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 18px 12px 8px; }
+.nav a, .nav button.link, .nav-dept-name, .nav-head {
+  color: var(--cp-nav-ink); font-size: 15.5px; font-weight: 500; padding: 10px 12px; border-radius: 10px;
+}
+.nav a .i, .nav button.link .i, .nav-dept-name .i, .nav-head .i { width: 19px; height: 19px; opacity: .9; }
+.nav a:hover, .nav button.link:hover, .nav-dept-name:hover, .nav-head:hover, .nav .fold:hover { background: var(--cp-nav-hover); color: var(--cp-nav-ink); }
+.nav a.on, .nav a.on:hover { background: #ffffff; color: #1c6239; font-weight: 700; }
+:root[data-theme="dark"] .nav a.on { background: #e9f5ee; color: #10291b; }
+.nav a.on .i { opacity: 1; }
+.nav .count { color: var(--cp-nav-muted); font-size: 13px; }
+.nav .count.hot { color: #ffd2d3; font-weight: 700; }
+.nav a.on .count, .nav a.on .count.hot { color: #e31c23; }
+.nav .fold, .nav-dept-name .chev, .nav-head .chev { color: var(--cp-nav-muted); }
+.nav-agents::before, .nav-panels::before { background: var(--cp-nav-line); }
+.nav-agents a, .nav-panels a { font-size: 14.5px; }
+.nav-agents .who small { color: var(--cp-nav-muted); }
+.nav-dept .dept-dot { background: #ffffff; opacity: .8; }
+.nav-foot { border-top: 1px solid var(--cp-nav-line); }
+.nav-foot .me-btn, .nav-foot .me-btn b, .nav-foot .me-btn small { color: var(--cp-nav-ink); }
+.nav-foot .me-btn:hover, .nav-foot .me-btn[aria-expanded="true"] { background: var(--cp-nav-hover); }
+.nav .chip-btn { background: transparent; border-color: var(--cp-nav-line); color: var(--cp-nav-ink); font-size: 14px; height: 36px; }
+.nav .chip-btn:hover { border-color: #ffffff; color: #ffffff; }
+.nav .attn { background: #ffffff; }
+.nav :focus-visible { outline-color: #ffffff; }
+
+/* ------------------------------------------------------------------ the top bar: white, one line under it */
+.bar { background: var(--panel); border-bottom: 1px solid var(--line); padding: 14px 32px; min-height: 68px; }
+.bar h1 { font: 700 24px/1.25 var(--font-sans); letter-spacing: -.01em; color: var(--ink); }
+.burger { color: var(--ink); }
+
+/* ------------------------------------------------------------------ cards: white, thin border, 16px corners */
+.kpi, .panel, .card, .hm-card, .person, .sys, .acc, .org-sum {
+  background: var(--panel); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--cp-shadow);
+}
+.kpi { padding: 18px 20px 16px; gap: 4px; }
+.kpi .label { font-size: 14px; font-weight: 600; color: var(--muted); }
+.kpi .value { font: 700 32px/1.2 var(--font-sans); letter-spacing: -.01em; color: var(--ink); }
+.kpi .sub { font-size: 13.5px; min-height: 0; }
+.kpis { gap: 16px; margin-bottom: 22px; }
+.panel { padding: 20px 22px; margin-bottom: 18px; }
+.panel h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+
+/* ------------------------------------------------------------------ buttons and fields */
+.btn { height: 42px; padding: 0 18px; font-size: 15px; font-weight: 600; border-radius: 10px; }
+.btn.small { height: 36px; font-size: 14px; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+.input, .toolbar input, .search input { font-size: 15.5px; border-radius: 10px; }
+
+/* ------------------------------------------------------------------ tables: green-tinted head, quiet zebra rows */
+.lt-table { font-size: 15px; }
+.lt-table thead th { background: var(--cp-head); color: var(--cp-head-ink); font-weight: 700; font-size: 13.5px; }
+.lt-table tbody tr:nth-child(even) { background: var(--cp-zebra); }
+.lt-table tbody tr:hover { background: var(--cp-hover); }
+
+/* ------------------------------------------------------------------ charts: the brand's green, red for what went wrong */
+.chart .bar { fill: var(--accent); opacity: 1; }
+.chart .bar.bad { fill: var(--bad); }
+.chart text, .chart .axis { font-size: 12.5px; }

@@ -1,0 +1,18 @@
+id: workflow
+order: 0
+name:
+  en: Ish jarayonlari (workflow) AI
+  uz: Ish jarayonlari (workflow) AI
+persona: null
+role:
+  en: Ish jarayonlari (workflow) AI
+  uz: Ish jarayonlari (workflow) AI
+kind: job
+tier: T0
+default: false
+prompt: ''
+tools:
+- builtin:notify
+status: none
+sources: []
+notes: ''

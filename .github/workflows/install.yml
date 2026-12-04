@@ -1,0 +1,70 @@
+# Fresh machines on every push: install the platform the way a client's server does (./install.sh), run every test,
+# then start a throwaway company with its own database and a throwaway license (scripts/smoke_install.sh).
+# No Claude key and no signing key are needed or used: no model is called, and our key never leaves our machine.
+name: install
+
+on:
+  push:
+    branches: [main]          # other branches run through their pull request: one run per change, not two
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  pages:
+    name: web pages (React)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Their tests, then the build (made where the platform runs, never committed)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm test
+          npm run build
+
+  install:
+    name: ${{ matrix.os }} · Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04, macos-14]
+        python: ["3.10", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+
+      - uses: actions/setup-node@v4            # install.sh builds the web pages from frontend/
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install, as on a client's server
+        run: PYTHON="$(command -v python)" ./install.sh --yes --no-setup
+
+      - name: A database login for the tests (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'postgres'"
+          echo "AGENTCO_TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/postgres" >> "$GITHUB_ENV"
+
+      - name: Every test
+        run: |
+          .venv/bin/python -m pip install --quiet -e ".[dev]"
+          .venv/bin/python -m pytest -q
+
+      - name: Start a throwaway company
+        run: scripts/smoke_install.sh

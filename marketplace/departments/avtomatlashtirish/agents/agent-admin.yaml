@@ -1,0 +1,21 @@
+id: agent-admin
+order: 1
+name:
+  en: AI agentlar boshqaruvi
+  uz: AI agentlar boshqaruvi
+persona: null
+role:
+  en: AI agentlar boshqaruvi
+  uz: AI agentlar boshqaruvi
+kind: job
+tier: T0
+default: false
+prompt: ''
+tools:
+- builtin:notify
+status: partial
+sources:
+- coordination-app/src
+notes:
+  en: Coordination's registry lists agents by department and whether they are up.
+  uz: Coordination reestri agentlarni bo'limlar bo'yicha va ishlayotgan-ishlamayotganini ko'rsatadi.

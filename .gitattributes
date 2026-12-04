@@ -1,0 +1,5 @@
+# Ours, not the clients': `git archive` (make template) leaves these out of the installer zip
+HANDOFF.md export-ignore
+# The teams' Claude Code guard and the commit hook: for whoever develops, not for a client's server
+.claude export-ignore
+scripts/hooks export-ignore

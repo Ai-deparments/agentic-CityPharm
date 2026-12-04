@@ -1,0 +1,29 @@
+id: notebooklm
+name: Google NotebookLM (speech to text, OpenRouter as the fallback)
+capabilities:
+- speech
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env: []
+tools:
+- name: transcribe
+  description:
+    en: Turn a voice message into text with Google NotebookLM (the notebooklm command signed in on this server); if NotebookLM fails or takes longer than 90 seconds, OpenRouter (Gemini) hears it instead. Used by the fronts for voice messages.
+    uz: Ovozli xabarni Google NotebookLM bilan matnga aylantiradi (shu serverda kirilgan notebooklm buyrug'i); NotebookLM xato bersa yoki 90 soniyadan uzoq ketsa, uni OpenRouter (Gemini) eshitadi. Frontlar ovozli xabarlar uchun ishlatadi.
+  input_schema:
+    type: object
+    properties:
+      path: {type: string, description: the audio file on this server}
+      language: {type: string, description: "uz, ru or en; empty = detect"}
+      terms: {type: array, items: {type: string}, description: names and words to listen for}
+    required: [path]
+data_policy:
+  copies:
+    en: nothing kept — the audio is added to one NotebookLM notebook as a source, its text read, and the source deleted at once; the temporary file here is deleted right after
+    uz: hech narsa saqlanmaydi — ovoz bitta NotebookLM bloknotiga manba bo'lib qo'shiladi, matni o'qiladi va manba darhol o'chiriladi; bu yerdagi vaqtinchalik fayl ham darhol o'chiriladi
+  personal_data: true
+docs: https://notebooklm.google.com

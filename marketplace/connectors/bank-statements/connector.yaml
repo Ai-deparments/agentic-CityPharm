@@ -1,0 +1,19 @@
+id: bank-statements
+name: Bank statements (files → API later)
+capabilities:
+- bank
+transport: python
+entry: tools.py
+modes: [mock]           # demo answers from the contract; real mode: fill in tools.py (docs/integrations.md)
+status: mock-only
+env: []
+tools: [balances, transactions]   # the bank contract
+data_policy:
+  copies:
+    en: Statement lines
+    uz: Ko'chirma qatorlari
+  personal_data: true
+sources:
+- finance-agent-2/src/import/bank-statement.mjs
+- finance-agent/src/modules/transactions/parsers
+- finance-agent/src/integrations/kapitalbank

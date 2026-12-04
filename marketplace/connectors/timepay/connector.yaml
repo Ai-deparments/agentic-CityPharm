@@ -1,0 +1,16 @@
+id: timepay
+name: TimePay (attendance)
+capabilities: [attendance]
+transport: python
+entry: tools.py
+modes: [mock]                  # real once its _real_* calls are written and `./bin/agentco check timepay --real` passes
+status: mock-only
+env: []
+tools: [attendance_day]   # the attendance contract
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: true
+notes:
+  en: "Demo only: real mode once TimePay gives API access (it says an open API exists, docs not public: ask timepay24.uz). Until then: its Excel exports through the Spreadsheets page."
+  uz: "Faqat sinov rejimi: TimePay API ruxsat bergach haqiqiy rejim (it says an open API exists, docs not public: ask timepay24.uz). Ungacha: Excel eksportlari Spreadsheets sahifasi orqali."
+docs: https://timepay24.uz/en

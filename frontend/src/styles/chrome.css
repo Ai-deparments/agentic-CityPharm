@@ -1,0 +1,35 @@
+/* What the working pages share (the test board, the setup page): a header with the company's name and its controls,
+   pills, quiet buttons and the primary one, cards. The old pages had these in app.css. Each of those pages' own CSS
+   @imports it, so no other page gets these rules. */
+:root { --radius: 14px; --card-shadow: var(--shadow-2); }
+
+#root { height: 100%; display: flex; flex-direction: column; }
+
+header.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 18px; background: var(--panel); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand b { display: block; font-size: 15px; }
+.brand small { color: var(--muted); font-size: 12px; }
+.logo { color: var(--accent); font-size: 20px; }
+.meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.pill { font-size: 12px; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+.pill.sub { background: var(--warn-soft); color: var(--warn); }
+.pill.muted { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.ghost { background: transparent; border: 1px solid var(--line); color: inherit; border-radius: 8px; padding: 4px 12px; cursor: pointer; display: inline-flex; align-items: center; }
+.ghost:hover { border-color: var(--line-strong); background: var(--sunk); }
+a.ghost { text-decoration: none; }
+
+.card { background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+.row { display: flex; gap: 8px; }
+.primary { background: var(--accent); color: var(--on-accent); border: 0; border-radius: 8px; padding: 8px 16px; font-weight: 500; cursor: pointer; }
+.primary:disabled { opacity: .55; cursor: default; }
+.notice { margin: 0; font-size: 12.5px; color: var(--bad); }
+.notice.fatal { padding: 24px; font-size: 14px; }
+
+/* A phone: the header's controls go under the company's name instead of over it. */
+@media (max-width: 640px) {
+  header.top { flex-wrap: wrap; padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top)); }
+  header.top .meta { width: 100%; justify-content: flex-start; }
+}

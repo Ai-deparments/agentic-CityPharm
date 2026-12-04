@@ -1,0 +1,14 @@
+# @MARK@
+# @BREND@ — @XIZMAT@-odoo-sync.service ni har soatda ishga tushiradi (Odoo kaliti kuniga 1000 chaqiruv: bir sinxronlash
+# ~6–12 chaqiruv). Tekshirish: systemctl list-timers @XIZMAT@-odoo-sync.timer
+[Unit]
+Description=@BREND@ — Odoo bilan sinxronlash (har soat)
+
+[Timer]
+OnCalendar=hourly
+RandomizedDelaySec=5min
+Persistent=true
+Unit=@XIZMAT@-odoo-sync.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,84 @@
+id: meetings
+name:
+  en: Online meetings
+  uz: Onlayn uchrashuvlar
+description:
+  en: >-
+    Video meetings the company holds online (Google Meet, others later): a meeting room made for one day and hour,
+    with automatic transcription switched on where the system allows it, and the transcript of a meeting once it has
+    ended — read through the system's official API only, never by a bot joining the call. HR uses it for online
+    interviews: the link goes to the candidate and to the person who conducts it, and the transcript is reviewed
+    afterwards against the vacancy's questions.
+  uz: >-
+    Kompaniya onlayn oʻtkazadigan video uchrashuvlar (Google Meet, keyinroq boshqalar): bir kun va soatga ochilgan
+    uchrashuv xonasi, tizim ruxsat bersa avtomatik transkripsiya yoqilgan holda, va uchrashuv tugagach uning
+    transkripti — faqat tizimning rasmiy API orqali oʻqiladi, hech qachon qoʻngʻiroqqa bot qoʻshilmaydi. HR uni onlayn
+    suhbatlar uchun ishlatadi: havola nomzodga va suhbatni oʻtkazadigan odamga boradi, transkript esa keyin vakansiya
+    savollari boʻyicha koʻrib chiqiladi.
+tools:
+- name: create_meeting
+  description:
+    en: "Make an online meeting room for a day and hour (the company's time) with automatic transcription on, and give its link. A person approves it first."
+    uz: "Kun va soatga (kompaniya vaqti) avtomatik transkripsiya yoqilgan onlayn uchrashuv xonasini ochish va havolasini berish. Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      title: {type: string, description: "what the meeting is, e.g. «Suhbat: Sotuvchi-konsultant» (never a person's phone)"}
+      start: {type: string, description: "YYYY-MM-DD HH:MM in the company's time, in the future"}
+      minutes: {type: integer, description: "how long, 15–180, default 45"}
+      transcription: {type: boolean, description: "switch automatic transcription on (default true)"}
+    required: [start]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, space, link]
+    properties:
+      ok: {type: boolean}
+      space: {type: string, description: "the meeting room's id in the system (Google Meet: spaces/…)"}
+      link: {type: string, description: "the link people open to join"}
+      code: {type: [string, "null"]}
+      start: {type: [string, "null"]}
+      transcription: {type: boolean, description: "automatic transcription is on"}
+      demo: {type: boolean}
+  demo: {ok: true, space: spaces/demo-abc-defg-hij, link: "https://meet.example.org/demo-abc-defg-hij",
+         code: demo-abc-defg-hij, start: "2026-12-03 11:00", transcription: true, demo: true}
+- name: meeting_transcript
+  description:
+    en: "The transcript of a meeting room's last meeting: \"waiting\" while it has not happened or the text is not ready, \"ready\" with who said what in order, \"none\" when it ended without a transcript."
+    uz: "Uchrashuv xonasidagi oxirgi uchrashuv transkripti: hali boʻlmagan yoki matn tayyor boʻlmasa \"waiting\", tayyor boʻlsa kim nima deganini tartib bilan \"ready\", transkriptsiz tugagan boʻlsa \"none\"."
+  input_schema:
+    type: object
+    properties:
+      space: {type: string, description: "the room's id from create_meeting"}
+    required: [space]
+  returns:
+    type: object
+    required: [space, status, entries]
+    properties:
+      space: {type: string}
+      status: {type: string, enum: [waiting, ready, none]}
+      started: {type: [string, "null"]}
+      ended: {type: [string, "null"]}
+      entries:
+        type: array
+        items:
+          type: object
+          required: [speaker, text]
+          properties:
+            speaker: {type: string, description: "the participant's name as the system shows it"}
+            text: {type: string}
+            start: {type: [string, "null"]}
+      demo: {type: boolean}
+  sample: {space: spaces/demo-abc-defg-hij}
+  demo:
+    space: spaces/demo-abc-defg-hij
+    status: ready
+    started: "2026-12-03 11:00"
+    ended: "2026-12-03 11:32"
+    entries:
+    - {speaker: Interviewer, text: "Assalomu alaykum! Oldin qayerda ishlagansiz?", start: "11:01"}
+    - {speaker: Candidate, text: "Ikki yil doʻkonda sotuvchi boʻldim, kassada ham turganman.", start: "11:02"}
+    - {speaker: Interviewer, text: "Mijoz qimmat desa nima qilasiz?", start: "11:04"}
+    - {speaker: Candidate, text: "Tinglayman, arzonroq variantni koʻrsataman, chegirma boʻlsa aytaman.", start: "11:05"}
+    demo: true

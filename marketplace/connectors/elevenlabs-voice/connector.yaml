@@ -1,0 +1,73 @@
+id: elevenlabs-voice
+name: ElevenLabs (cloned voice)
+capabilities:
+- voiceover
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready     # mapped to ElevenLabs' official API; answers checked against a fake, the numbers measured on a real account (2026-11-30)
+env:
+- ELEVENLABS_API_KEY
+env_optional:
+- ELEVENLABS_VOICE_ID
+- ELEVENLABS_VOICE_MODEL
+- ELEVENLABS_VOICE_LANGUAGE
+- ELEVENLABS_VOICE_MAX_CHARS
+- ELEVENLABS_VOICE_PRONOUNCE
+- ELEVENLABS_VOICE_OTHER_ID
+tools:        # the voiceover contract (marketplace/capabilities)
+- voices
+- recordings
+- make_recording
+- make_sound       # optional: sound effects for films
+data_policy:
+  copies:
+    en: the recordings, with their text, stay in the company's data/kreator/voice folder; the text goes to ElevenLabs for that one request, once a person approved it
+    uz: yozuvlar matni bilan kompaniyaning data/kreator/voice papkasida qoladi; matn odam tasdiqlagandan keyin shu bitta so'rov uchun ElevenLabs'ga yuboriladi
+  personal_data: true
+notes:
+  en: "The person's own cloned voice through ElevenLabs' official API: the list of the account's voices with the characters left, and one recording per approved text. A clone needs a paid ElevenLabs plan and the person's consent. Safety in code: no recording without an approval of the exact text, no text longer than ELEVENLABS_VOICE_MAX_CHARS (default 1000) characters, Uzbek only in Latin letters (Cyrillic Uzbek spoils the voice). The line is said in its Uzbek pronunciation (the company's list and abbreviations), shown in the approval; each recording keeps the second of every word. The same key as ElevenLabs' speech to text, when the company uses that too."
+  uz: "ElevenLabs rasmiy API'si orqali odamning o'z klon ovozi: akkaunt ovozlari ro'yxati va qolgan belgilar, tasdiqlangan har matnga bitta yozuv. Klon uchun ElevenLabs'ning pullik tarifi va ovoz egasining roziligi kerak. Xavfsizlik kodda: aniq matn tasdiqlanmasa yozuv yo'q, ELEVENLABS_VOICE_MAX_CHARS dan (standart 1000) uzun matn yo'q, o'zbekcha faqat lotinda (kirill o'zbekcha ovozni buzadi). Matn o'zbekcha talaffuzda aytiladi (kompaniya ro'yxati va qisqartmalar), tasdiqda shu ko'rinadi; har yozuv har so'zining soniyasi bilan saqlanadi. Kompaniya ElevenLabs'ning ovozni matnga aylantirishini ham ishlatsa, kalit bitta."
+sources:
+- https://elevenlabs.io/docs/api-reference/text-to-speech/convert
+- https://elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps
+- https://elevenlabs.io/docs/api-reference/text-to-sound-effects/convert
+- https://elevenlabs.io/docs/api-reference/voices/search
+- https://elevenlabs.io/docs/api-reference/user/subscription/get
+docs: https://elevenlabs.io/docs/api-reference/authentication
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  ELEVENLABS_API_KEY:
+    label: {en: "API key", uz: "API kaliti"}
+    where: {en: "elevenlabs.io → your profile → API Keys → Create API Key. It starts with sk_ and is shown once; the long code in the list is the key's ID, not the key", uz: "elevenlabs.io → profilingiz → API Keys → Create API Key. sk_ bilan boshlanadi va bir marta ko'rsatiladi; ro'yxatdagi uzun kod kalit emas, kalitning ID si"}
+    example: "sk_…"
+    starts: sk_
+  ELEVENLABS_VOICE_ID:
+    label: {en: "Standing voice: the clone's voice ID", uz: "Doimiy ovoz: klonning voice ID si"}
+    where: {en: "elevenlabs.io → Voices → My Voices → the clone → ⋮ → Copy voice ID (empty = the account's only clone)", uz: "elevenlabs.io → Voices → My Voices → klon → ⋮ → Copy voice ID (bo'sh bo'lsa, akkauntdagi yagona klon)"}
+    secret: false
+  ELEVENLABS_VOICE_MODEL:
+    label: {en: "Voice model (default eleven_v4)", uz: "Ovoz modeli (standart eleven_v4)"}
+    where: {en: "eleven_v4 speaks Uzbek best; eleven_v3 reacts to the delivery tags most; eleven_v4_turbo is faster", uz: "eleven_v4 o'zbekchani eng yaxshi gapiradi; eleven_v3 ohang teglariga eng kuchli javob beradi; eleven_v4_turbo tezroq"}
+    secret: false
+    example: eleven_v4
+  ELEVENLABS_VOICE_LANGUAGE:
+    label: {en: "The recordings' language (default uz)", uz: "Yozuvlar tili (standart uz)"}
+    where: {en: "uz, ru or en", uz: "uz, ru yoki en"}
+    secret: false
+    example: uz
+  ELEVENLABS_VOICE_MAX_CHARS:
+    label: {en: "Most characters in one recording (default 1000)", uz: "Bitta yozuvdagi eng ko'p belgi (standart 1000)"}
+    where: {en: "Your choice: characters are the plan's quota", uz: "O'zingiz tanlaysiz: belgilar tarif kvotasidan ketadi"}
+    secret: false
+    example: "1000"
+  ELEVENLABS_VOICE_PRONOUNCE:
+    label: {en: "How your names are said in Uzbek", uz: "Nomlaringiz o'zbekcha qanday aytiladi"}
+    where: {en: "Name = how it is said, separated by semicolons. The voice says it so; captions keep the written name. Abbreviations (CRM, KPI) are read the Uzbek way by themselves", uz: "Nom = qanday aytiladi, nuqtali vergul bilan. Ovoz shunday aytadi, subtitrda yozilgan nom qoladi. Qisqartmalar (CRM, KPI) o'zi o'zbekcha o'qiladi"}
+    secret: false
+    example: "Demo Academy = Demo Akademiya; DMA = De-Em-A"
+  ELEVENLABS_VOICE_OTHER_ID:
+    label: {en: "Voice of anyone else in a film (optional)", uz: "Filmdagi boshqa odam ovozi (ixtiyoriy)"}
+    where: {en: "The voice ID of a ready-made voice (elevenlabs.io → Voices → ⋮ → Copy voice ID): a person in the audience who answers", uz: "Tayyor ovozning voice ID si (elevenlabs.io → Voices → ⋮ → Copy voice ID): zaldan javob beradigan odam"}
+    secret: false

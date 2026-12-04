@@ -1,0 +1,42 @@
+id: general
+name: {en: Other / general business, uz: Boshqa / umumiy biznes}
+industry: {en: "Any business that sells products or services, with one or more branches, when no other template fits", uz: "Boshqa shablon mos kelmaganda: mahsulot yoki xizmat sotadigan, bir yoki bir nechta filialli har qanday biznes"}
+departments:
+  savdo: true
+  taminot: true
+  marketing: true
+  moliya: true
+  hr: true
+  bi: true
+  cx: false
+  data: false
+  yuridik: false
+  sifat: false
+  loyiha: false
+packages: [knowledge, marketing-playbook, talking-film]   # a company can switch one off with packages: {knowledge: false}
+connectors:
+  pos: billz          # the questionnaire asks for the real sales system; this is only the suggestion
+  stock: billz        # the same system unless the client keeps stock elsewhere (MoySklad, 1C…)
+  crm: amocrm
+  ads: meta-ads
+  social: instagram
+  planner: metricool  # the posting calendar: Metricool (Instagram, Facebook, TikTok, YouTube…)
+  video_channel: youtube   # the company's YouTube channel: uploads, Shorts, playlists (docs/youtube.md)
+  professional_network: linkedin   # the owner's own LinkedIn profile: posts, polls, comments (docs/linkedin.md)
+  creative: higgsfield
+  video: video-studio  # the video studio, with watching videos (watch_video, study_video)
+  bank: bank-statements
+  accounting: onec
+  einvoice: didox
+  jobs: hh
+  attendance: attendance
+  legal: lexuz
+vocabulary:
+  item: {en: product, uz: mahsulot}
+  location: {en: branch, uz: filial}
+  sale: {en: sale, uz: savdo}
+kpis:
+  - {en: Revenue, uz: Tushum}
+  - {en: Gross margin %, uz: Yalpi foyda %}
+  - {en: Stock days, uz: Qoldiq kunlari}
+notes: {en: "The starting point for a business none of the industry templates describes: switch departments on and off after, as for any company.", uz: "Hech bir soha shabloni tasvirlamagan biznes uchun boshlang'ich nuqta: keyin bo'limlarni istalgan kompaniyadek yoqib-o'chiring."}

@@ -1,0 +1,17 @@
+id: shariat
+number: 8
+name:
+  en: Shariah compliance
+  uz: Shariat Muvofiqligi Qo'mitasi
+description: ''
+color: '#7E57C8'
+category: department
+always_on: false
+default_enabled: false
+readiness: build
+director:
+  persona: Abdulloh
+  title: Shariat Qo'mitasi Raisi · Shariat AI
+  order: 5
+sources:
+- yuridik-yordamchi/src/lib/legal-agent.ts

@@ -1,0 +1,58 @@
+# HR ilovasi — kompaniya sozlamalari. deploy/install.sh shu shablondan <papka>/company/company.yaml ni yozadi:
+# __…__ oʻrinlariga deploy/kompaniyalar/<id>.yaml dagi qiymatlar qoʻyiladi. Kalitlar bu yerda emas: yonidagi .env da (600).
+# Qayta --bajar faqat company / brand / web dagi shu oʻrinlarni yangilaydi; qolganiga (odamlar, botlar…) tegmaydi.
+company:
+  id: __ID__
+  name: __NAME__
+  industry_pack: __INDUSTRY_PACK__
+  language: __LANGUAGE__
+  description: __DESCRIPTION__
+  locations: []
+  categories: []
+  timezone: __TIMEZONE__
+  currency: __CURRENCY__
+brand:
+  name: __BRAND_NAME__
+  short: __BRAND_SHORT__
+  logo: __BRAND_LOGO__
+  photo: __BRAND_PHOTO__
+  color: __BRAND_COLOR__
+  languages: __LANGUAGES__
+departments:
+  hr: true
+connectors:
+  attendance: {use: attendance, mode: mock}
+  jobs: {use: hh, mode: real}
+  payroll_summary: {use: hr-payroll-summary, mode: real}
+  staff: {use: registry, mode: real}
+  timeoff: {use: hr-timeoff, mode: real}
+  candidates: {use: hr-candidates, mode: real}
+llm:
+  provider: claude-code
+  daily_budget_usd: 20.0
+channels:
+  telegram_bot_env: TELEGRAM_BOT_TOKEN
+fronts:
+  main:
+    type: telegram
+    label: HR bot
+    entry: hr
+    reach: [hr]
+    token_env: TELEGRAM_BOT_TOKEN
+    candidates: true
+  onboarding:
+    type: telegram
+    label: Onboarding bot
+    entry: hr.onboarding
+    reach: [hr.onboarding]
+    token_env: ONBOARDING_BOT_TOKEN
+packages:
+  hr-desk: true
+  hr-materials:
+    config:
+      front: onboarding
+  hr-payroll-desk: true
+  recruiting: true
+web:
+  port: __PORT__
+  public_url: __PUBLIC_URL__

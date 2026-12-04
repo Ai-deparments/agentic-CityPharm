@@ -1,0 +1,114 @@
+id: inspection
+name:
+  en: Quality inspections
+  uz: Sifat tekshiruvlari
+description:
+  en: >-
+    Inspection checklists, inspections and defects in branches (an inspection app, or a company's own system):
+    what to check, what was found and what is still open.
+  uz: >-
+    Filiallardagi tekshiruv cheklistlari, tekshiruvlar va kamchiliklar (tekshiruv ilovasi yoki kompaniyaning o'z tizimi):
+    nimani tekshirish kerak, nima topildi va nima hali ochiq.
+tools:
+- name: list_checklists
+  description:
+    en: "The inspection checklists (hygiene, service, storage…) and how many points each has."
+    uz: "Tekshiruv cheklistlari (gigiyena, xizmat, saqlash…) va har birida nechta band borligi."
+  input_schema: {type: object, properties: {}}
+  returns:
+    type: object
+    required: [checklists]
+    properties:
+      checklists:
+        type: array
+        items:
+          type: object
+          required: [id, name]
+          properties:
+            id: {type: string}
+            name: {type: string}
+            points: {type: [integer, "null"]}
+  sample: {}
+  demo:
+    checklists:
+    - {id: demo-cl-hygiene, name: Gigiyena, points: 24}
+    - {id: demo-cl-storage, name: "Mahsulot saqlash", points: 16}
+- name: start_inspection
+  description:
+    en: "Start an inspection of a branch with a checklist."
+    uz: "Filialni cheklist bo'yicha tekshirishni boshlash."
+  input_schema:
+    type: object
+    properties:
+      location: {type: string}
+      checklist: {type: string}
+    required: [location, checklist]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [inspection_id, location, checklist]
+    properties:
+      inspection_id: {type: string}
+      location: {type: string}
+      checklist: {type: string}
+  demo: {inspection_id: demo-insp-31, location: Chilonzor, checklist: demo-cl-hygiene}
+- name: record_defect
+  description:
+    en: "Record a defect found in an inspection, with a deadline to fix it."
+    uz: "Tekshiruvda topilgan kamchilikni tuzatish muddati bilan yozish."
+  input_schema:
+    type: object
+    properties:
+      inspection_id: {type: string}
+      text: {type: string}
+      deadline: {type: string, description: YYYY-MM-DD}
+    required: [inspection_id, text]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [defect_id]
+    properties:
+      defect_id: {type: string}
+      deadline: {type: [string, "null"]}
+  demo: {defect_id: demo-def-88, deadline: "2026-10-04"}
+- name: open_defects
+  description:
+    en: "Defects not fixed yet, with their deadline and how long they have been open."
+    uz: "Hali tuzatilmagan kamchiliklar, muddati va qancha vaqtdan beri ochiqligi bilan."
+  input_schema:
+    type: object
+    properties:
+      location: {type: string, description: one branch; empty = all}
+  returns:
+    type: object
+    required: [defects]
+    properties:
+      defects:
+        type: array
+        items:
+          type: object
+          required: [id, location, text]
+          properties:
+            id: {type: string}
+            location: {type: string}
+            text: {type: string}
+            deadline: {type: [string, "null"]}
+            days_open: {type: [integer, "null"]}
+            overdue: {type: [boolean, "null"]}
+  sample: {}
+  demo:
+    defects:
+    - {id: demo-def-81, location: Chilonzor, text: "Muzlatkich harorati +8°C (me'yor +2…+6)", deadline: "2026-09-29", days_open: 4, overdue: true}
+    - {id: demo-def-88, location: Yunusobod, text: "Qo'l yuvish joyida sovun yo'q", deadline: "2026-10-04", days_open: 1, overdue: false}
+pulse:                                  # the owner's business page (docs/business-home.md)
+- id: inspection.open_defects
+  name: {en: Open defects, uz: Ochiq kamchiliklar}
+  tool: open_defects
+  value: count(defects[])
+  good: down
+  slot: attention
+  attention_when: "> 0"
+  every: 60
+  breakdown: {rows: "defects[]", label: text, value: location}

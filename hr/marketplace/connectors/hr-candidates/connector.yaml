@@ -1,0 +1,36 @@
+id: hr-candidates
+name: HR module — candidates (the platform's own)
+capabilities: [candidates]
+transport: python
+entry: tools.py
+modes: [mock, real]     # demo data until the owner turns it to real on the Connections page; real needs no key (the HR tables are the company's own)
+status: ready
+env: []                 # no key: the HR module's recruiting tables are in the company's own database
+env_optional:           # the candidate bot and the outbound sourcing (hrapp/apps/hr/recruitment/yollash, docs/hr-recruiting.md): entered here, read by the runtime
+- HR_CANDIDATE_BOT_TOKEN
+- HR_TG_API_ID
+- HR_TG_API_HASH
+- HR_TG_SESSION
+tools: [pipeline_summary, candidate_list, candidate_detail]   # the candidates contract
+data_policy:
+  copies:
+    en: "Nothing for the agents: it reads the HR module's recruiting tables in the company's own database (hrapp/apps/hr/recruitment/yollash/agent_view.py, decisions/018). An agent gets each candidate as a reference (K-12) with the vacancy, stage, origin, the interview score the code computed, the per-answer points and short rationales, the role, skills and city they gave — never a name, a phone, an e-mail, a Telegram account, an age, a sex, a link or the candidate's own words. The candidate bot and the company Telegram account keep the candidate's contacts in those tables only; a rejected candidate's data is deleted after the retention days set on the web."
+    uz: "Agentlar uchun hech narsa: kompaniyaning o'z bazasidagi HR moduli ishga qabul jadvallarini o'qiydi (hrapp/apps/hr/recruitment/yollash/agent_view.py, decisions/018). Agent har bir nomzodni havola (K-12) sifatida oladi: vakansiya, bosqich, manba, kod hisoblagan suhbat bali, har bir javob balli va qisqa izohi, nomzod aytgan lavozim, ko'nikma va shahar — hech qachon ism, telefon, e-mail, Telegram akkaunt, yosh, jins, havola yoki nomzodning o'z so'zlari emas. Nomzodlar boti va kompaniya Telegram akkaunti nomzod aloqalarini faqat shu jadvallarda saqlaydi; rad etilgan nomzod ma'lumotlari vebda belgilangan kundan keyin o'chiriladi."
+  personal_data: true   # the tables hold candidates' contacts (never given to an agent)
+env_help:
+  HR_CANDIDATE_BOT_TOKEN:
+    label: {en: "Candidate bot token", uz: "Nomzodlar boti tokeni"}
+    where: {en: "@BotFather → /newbot → a new bot only for candidates (never a staff bot)", uz: "@BotFather → /newbot → faqat nomzodlar uchun yangi bot (xodimlar boti emas)"}
+    example: "123456789:AA…"
+  HR_TG_API_ID:
+    label: {en: "Telegram api_id (company account)", uz: "Telegram api_id (kompaniya akkaunti)"}
+    where: {en: "my.telegram.org → API development tools, signed in with the company account's phone", uz: "my.telegram.org → API development tools, kompaniya akkaunti raqami bilan kiring"}
+    example: "1234567"
+  HR_TG_API_HASH:
+    label: {en: "Telegram api_hash", uz: "Telegram api_hash"}
+    where: {en: "my.telegram.org → API development tools", uz: "my.telegram.org → API development tools"}
+    example: "0123456789abcdef0123456789abcdef"
+  HR_TG_SESSION:
+    label: {en: "Telegram session (from hr_tg_login)", uz: "Telegram sessiyasi (hr_tg_login'dan)"}
+    where: {en: "on the server: ./manage.py hr_tg_login (asks the phone and the code Telegram sends)", uz: "serverda: ./manage.py hr_tg_login (raqam va Telegram yuborgan kodni so'raydi)"}
+    example: "1BVtsOK…"

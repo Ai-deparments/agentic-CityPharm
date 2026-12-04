@@ -1,0 +1,96 @@
+id: payroll_summary
+name:
+  en: Payroll summary
+  uz: Ish haqi jami
+description:
+  en: >-
+    What a payroll period cost the company, as totals only: gross and net paid, how many people were paid, and the
+    same per department — from the HR module's payroll tables. Never one person's salary, a bank account or a card:
+    the smallest number is a total of at least 3 people (smaller departments are shown together as one row, and a
+    period with fewer than 3 people paid shows nothing). Only reads.
+  uz: >-
+    Bir ish haqi davri kompaniyaga qanchaga tushdi, faqat jami: hisoblangan va to'langan summa, nechta odam oldi va
+    bo'limlar bo'yicha shunday — HR modulining ish haqi jadvallaridan. Hech qachon bir kishining maoshi, bank hisobi
+    yoki kartasi emas: eng kichik raqam — kamida 3 kishining jami (kichik bo'limlar bitta qatorda birga ko'rsatiladi,
+    3 kishidan kam odam olgan davr esa umuman ko'rsatilmaydi). Faqat o'qiydi.
+fresh_hours: 168
+tools:
+- name: payroll_period_totals
+  description:
+    en: "One payroll period's totals (default: the latest period): its dates and status, gross and net in minor units with the currency, the number of people paid, and the totals per department. Never a person's pay."
+    uz: "Bir ish haqi davrining jami (standart: oxirgi davr): sanalari va holati, hisoblangan va to'langan summa (kichik birlikda, valyuta bilan), to'langan odamlar soni va bo'limlar bo'yicha jami. Hech qachon bir kishining maoshi emas."
+  input_schema:
+    type: object
+    properties:
+      period: {type: string, description: "YYYY-MM (the month a period starts in) or YYYY-MM-DD inside it; empty = the latest period"}
+  returns:
+    type: object
+    required: [period_start, period_end, status, currency, employees, gross_minor, net_minor, by_department]
+    properties:
+      period_start: {type: string}
+      period_end: {type: string}
+      status: {type: string}
+      currency: {type: string}
+      employees: {type: integer}
+      gross_minor: {type: integer}
+      net_minor: {type: integer}
+      by_department:
+        type: array
+        items:
+          type: object
+          required: [department, employees, gross_minor, net_minor]
+          properties:
+            department: {type: [string, "null"]}
+            employees: {type: integer}
+            gross_minor: {type: integer}
+            net_minor: {type: integer}
+  sample: {period: "2026-09"}
+  demo:
+    period_start: "2026-09-01"
+    period_end: "2026-09-30"
+    status: frozen
+    currency: UZS
+    employees: 24
+    gross_minor: 28650000000
+    net_minor: 26420000000
+    by_department:
+    - {department: Sotuv, employees: 11, gross_minor: 12100000000, net_minor: 11150000000}
+    - {department: Ombor, employees: 7, gross_minor: 7350000000, net_minor: 6800000000}
+    - {department: Ofis, employees: 6, gross_minor: 9200000000, net_minor: 8470000000}
+- name: headcount_cost_by_department
+  description:
+    en: "Per department for one payroll period (default: the latest): how many people were paid, the gross total and the gross average per person, and the department's share of the whole payroll. Totals only: never a person's pay."
+    uz: "Bir ish haqi davrida (standart: oxirgi) bo'limlar bo'yicha: nechta odam oldi, jami hisoblangan va bir kishiga o'rtacha, bo'limning umumiy ish haqidagi ulushi. Faqat jami: hech qachon bir kishining maoshi emas."
+  input_schema:
+    type: object
+    properties:
+      period: {type: string, description: "YYYY-MM or a day inside the period; empty = the latest period"}
+  returns:
+    type: object
+    required: [period_start, period_end, currency, departments, total_minor]
+    properties:
+      period_start: {type: string}
+      period_end: {type: string}
+      currency: {type: string}
+      total_minor: {type: integer}
+      departments:
+        type: array
+        items:
+          type: object
+          required: [department, employees, gross_minor, share]
+          properties:
+            department: {type: [string, "null"]}
+            employees: {type: integer}
+            gross_minor: {type: integer}
+            average_minor: {type: [integer, "null"]}
+            share: {type: number}
+  sample: {period: "2026-09"}
+  demo:
+    period_start: "2026-09-01"
+    period_end: "2026-09-30"
+    currency: UZS
+    total_minor: 28650000000
+    departments:
+    - {department: Sotuv, employees: 11, gross_minor: 12100000000, average_minor: 1100000000, share: 0.42}
+    - {department: Ofis, employees: 6, gross_minor: 9200000000, average_minor: 1533333333, share: 0.32}
+    - {department: Ombor, employees: 7, gross_minor: 7350000000, average_minor: 1050000000, share: 0.26}

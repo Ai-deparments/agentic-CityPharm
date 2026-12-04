@@ -1,0 +1,24 @@
+id: notifications
+order: 4
+name:
+  en: Bildirishnomalar AI
+  uz: Bildirishnomalar AI
+persona: null
+role:
+  en: Bildirishnomalar AI
+  uz: Bildirishnomalar AI
+kind: job
+tier: T0
+default: true
+prompt: ''
+tools:
+- builtin:notify
+status: partial
+sources:
+- retail-taminot/backend/app/agents
+- finance-agent/src
+- finance-agent-2/src
+- field-service/lib
+notes:
+  en: Each project sends its own Telegram notifications.
+  uz: Har bir loyiha o'z Telegram bildirishnomalarini yuboradi.

@@ -1,0 +1,360 @@
+id: creative
+name:
+  en: Image and video generation
+  uz: Rasm va video yaratish
+description:
+  en: >-
+    Generating images and videos for marketing (Higgsfield's API, and others later). A generation is private (nothing
+    is published) and costs cents, so it runs at once: never above the connector's limit per generation, never beyond
+    the company's daily budget, and its cost is counted there. Publishing it is a separate, approved step.
+  uz: >-
+    Marketing uchun rasm va video yaratish (Higgsfield API'si, keyinroq boshqalar). Generatsiya ichki ish (hech narsa
+    joylanmaydi) va tiyinlar turadi, shuning uchun darhol bajariladi: konnektorning bitta generatsiya chegarasidan va
+    kompaniyaning kunlik byudjetidan oshmaydi, narxi o'sha byudjetga yoziladi. Uni joylash alohida, tasdiqlanadigan qadam.
+tools:
+- name: get_cost
+  description:
+    en: "The price of one generation before making it."
+    uz: "Bitta generatsiyaning narxi — yasashdan oldin."
+  input_schema:
+    type: object
+    properties:
+      kind: {type: string, enum: [image, video]}
+      model: {type: string}
+      seconds: {type: integer, description: video length}
+    required: [kind]
+  returns:
+    type: object
+    required: [kind, cost, unit]
+    properties:
+      kind: {type: string}
+      model: {type: [string, "null"]}
+      cost: {type: number}
+      unit: {type: string, description: "USD or credits"}
+  sample: {kind: image}
+  demo: {kind: image, model: demo-image-model, cost: 0.04, unit: USD}
+- name: generate_image
+  description:
+    en: "Make an image from a prompt (and optional reference images). It runs at once within the company's limits."
+    uz: "Prompt bo'yicha rasm yasash (ixtiyoriy namuna rasmlar bilan). Kompaniya chegaralari ichida darhol bajariladi."
+  input_schema:
+    type: object
+    properties:
+      prompt: {type: string}
+      model: {type: string}
+      aspect_ratio: {type: string, description: "e.g. 9:16, 1:1, 4:5"}
+      reference_urls: {type: array, items: {type: string}, description: "links, or files in the company's video folder (a photo the person sent)"}
+    required: [prompt]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, status]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress], description: "in_progress: ask generation_status later"}
+      url: {type: [string, "null"], description: the first image}
+      urls: {type: array, items: {type: string}}
+      request_id: {type: [string, "null"]}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, status: completed, url: "https://example.org/demo/creative/image-1.jpg",
+         urls: ["https://example.org/demo/creative/image-1.jpg"], request_id: demo-req-1, cost: 0.04, unit: USD}
+- name: generate_video
+  description:
+    en: "Make a short video from a prompt (and an optional start image). It runs at once within the company's limits."
+    uz: "Prompt bo'yicha qisqa video yasash (ixtiyoriy boshlang'ich rasm bilan). Kompaniya chegaralari ichida darhol bajariladi."
+  input_schema:
+    type: object
+    properties:
+      prompt: {type: string}
+      seconds: {type: integer}
+      model: {type: string}
+      start_image_url: {type: string, description: "a link, or a file in the company's video folder"}
+    required: [prompt]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, status]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress], description: "in_progress: ask generation_status later"}
+      url: {type: [string, "null"]}
+      request_id: {type: [string, "null"]}
+      seconds: {type: [number, "null"]}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, status: completed, url: "https://example.org/demo/creative/video-1.mp4", request_id: demo-req-2,
+         seconds: 5, cost: 0.42, unit: USD}
+- name: generation_status
+  description:
+    en: "Whether a generation that was still running has finished, and its result (images or video)."
+    uz: "Hali tugamagan generatsiya tugadimi va uning natijasi (rasmlar yoki video)."
+  optional: true
+  input_schema:
+    type: object
+    properties:
+      request_id: {type: string}
+    required: [request_id]
+  returns:
+    type: object
+    required: [request_id, status]
+    properties:
+      request_id: {type: string}
+      status: {type: string, enum: [queued, in_progress, completed, failed, nsfw, canceled]}
+      url: {type: [string, "null"]}
+      urls: {type: array, items: {type: string}}
+      error: {type: [string, "null"]}
+  sample: {request_id: demo-req-2}
+  demo: {request_id: demo-req-2, status: completed, url: "https://example.org/demo/creative/video-1.mp4",
+         urls: ["https://example.org/demo/creative/video-1.mp4"]}
+- name: recipes
+  description:
+    en: "The image and video system's own ready recipes and model limits, read live (nothing is made, nothing is paid): no argument = the list of recipes (hero-shot, crane-reveal, push-in, ...); recipe = that recipe's locked settings, master prompt and, for a video, the start frame made first; model = what that model takes (lengths, frame shapes, settings). Read it before writing a prompt yourself."
+    uz: "Rasm va video tizimining o'z tayyor retseptlari va model cheklovlari, jonli o'qiladi (hech narsa yasalmaydi, pul ketmaydi): argumentsiz = retseptlar ro'yxati (hero-shot, crane-reveal, push-in, ...); recipe = o'sha retseptning qotirilgan sozlamalari, master prompti va video bo'lsa, avval yasaladigan boshlang'ich kadr; model = o'sha model nimani qabul qiladi (davomiylik, kadr shakli, sozlamalar). Promptni o'zing yozishdan oldin o'qi."
+  optional: true
+  input_schema:
+    type: object
+    properties:
+      recipe: {type: string, description: "a recipe id from the list, e.g. hero-shot"}
+      model: {type: string, description: "a model id, e.g. seedance_2_5"}
+  returns:
+    type: object
+    required: [kind]
+    properties:
+      kind: {type: string, enum: [catalog, recipe, model]}
+      recipes: {type: array, items: {type: object}, description: "catalog: id, title, description, output_type"}
+      recipe: {type: object, description: "id, title, output_type, effect, params, prompt, start_frame {model, prompt} or null"}
+      model: {type: object, description: "id, name, output_type, aspect_ratios, parameters, reference_roles"}
+      how: {type: string, description: "how the recipe maps onto generate_image / generate_video"}
+  sample: {}
+  demo: {kind: catalog, recipes: [
+           {id: hero-shot, title: Hero Shot, description: "The product as the hero of the frame.", output_type: image},
+           {id: crane-reveal, title: Crane Reveal, description: "A vertical camera move revealing the product.", output_type: video}]}
+- name: talking_video
+  description:
+    en: "A face speaks a given voice, lips matched (any language: it follows the recording). The face is a picture link (a real person who agreed, or an AI-made presenter who resembles no real or famous person) or a file in the company's video folder; the voice is 1 to 6 recordings, 2 to 30 seconds in all (the studio's voice_sample file). It runs at once within the company's limits, priced first."
+    uz: "Yuz berilgan ovozni gapiradi, lablar mos (har qanday til: yozuvga ergashadi). Yuz rasm havolasi (rozi bo'lgan haqiqiy odam yoki hech qanday haqiqiy yoki mashhur odamga o'xshamaydigan AI taqdimotchi) yoki kompaniyaning video papkasidagi fayl; ovoz 1 dan 6 tagacha yozuv, jami 2-30 soniya (studiyaning voice_sample fayli). Kompaniya chegaralari ichida darhol bajariladi, avval narxlanadi."
+  optional: true
+  input_schema:
+    type: object
+    properties:
+      character_image: {type: string, description: "the face: a picture link or a file in the company's video folder"}
+      voice: {type: array, items: {type: string}, description: "1-6 voice recordings in order: links or files in the company's video folder"}
+      prompt: {type: string, description: "the room, the framing and the manner, in English; never words to say"}
+      location_image: {type: string, description: "optional picture of the place"}
+      aspect_ratio: {type: string, description: "9:16 for reels (default), 1:1, 16:9"}
+      resolution: {type: string, enum: [480p, 720p, 1080p]}
+      lipsync: {type: boolean, description: "true (default): the lips matched to the voice once more after it is made, about 1 credit a second; false only to save credits"}
+    required: [character_image, voice]
+  write: true
+  preview: true
+  approval: false       # private and bounded like the other generations: priced first, within the limits
+  returns:
+    type: object
+    required: [ok, status]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress], description: "in_progress: ask generation_status later"}
+      url: {type: [string, "null"]}
+      request_id: {type: [string, "null"]}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, status: completed, url: "https://example.org/demo/creative/talking-1.mp4", request_id: demo-req-3,
+         cost: 0.6, unit: USD}
+- name: balance
+  description:
+    en: "The plan and the credits left on the image and video account; nothing is spent."
+    uz: "Rasm va video akkauntining tarifi va qolgan krediti; hech narsa sarflanmaydi."
+  optional: true
+  input_schema:
+    type: object
+    properties: {}
+  returns:
+    type: object
+    required: [credits]
+    properties:
+      credits: {type: number}
+      plan: {type: string}
+      max_per_generation: {type: number, description: "the company's limit for one generation, in credits"}
+  sample: {}
+  demo: {credits: 1000, plan: plus, max_per_generation: 50}
+- name: person_video
+  description:
+    en: "A real person says a finished recording: their photos (the character sheet) and the recording go into one call, and a vertical video with that voice comes back. The recording decides the length (rounded up). The person agreed to it. A person approves every video, with its price in credits, before anything is uploaded or spent."
+    uz: "Haqiqiy odam tayyor yozuvni gapiradi: uning rasmlari (personaj varag'i) va yozuv bitta chaqiruvga ketadi, shu ovoz bilan vertikal video qaytadi. Uzunlikni yozuv belgilaydi (yuqoriga butunlanadi). Odam rozi bo'lgan. Har bir videoni, kreditdagi narxi bilan, odam tasdiqlaydi: undan oldin hech narsa yuklanmaydi va sarflanmaydi."
+  optional: true
+  input_schema:
+    type: object
+    properties:
+      voice: {type: string, description: "the recording: a file from voiceover:recordings (voice/....mp3), or an https link"}
+      prompt: {type: string, description: "the scene in English (playbook: video-prompt); never the person's features, never words to say"}
+      character: {type: string, description: "whose character sheet: the folder's name in data/kreator/characters; empty = the standing one"}
+      character_images: {type: array, items: {type: string}, description: "1-10 photos instead of a sheet: https links or files in data/kreator"}
+      seconds: {type: integer, description: "4-30; empty = the recording's length rounded up (needed for a link)"}
+      aspect_ratio: {type: string, description: "9:16 (default), 1:1, 3:4, 4:3, 16:9, 21:9"}
+    required: [voice, prompt]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, status]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress], description: "in_progress: ask generation_status in 4-11 minutes"}
+      url: {type: [string, "null"]}
+      request_id: {type: [string, "null"]}
+      seconds: {type: [number, "null"]}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+      message: {type: string}
+  demo: {ok: true, status: completed, url: "https://example.org/demo/creative/talking-1.mp4", request_id: demo-req-3,
+         seconds: 6, cost: 0.15, unit: USD}
+- name: film_shot
+  description:
+    en: "One shot of a film (the talking-film package asks for it, inside the film a person approved): the person's photos (show_person) and a recording (voice), either of them or neither. Its check prices it by its length and says what its lip fix would cost."
+    uz: "Filmning bitta kadri (talking-film paketi so'raydi, odam tasdiqlagan film ichida): odamning rasmlari (show_person) va yozuv (voice), ikkalasi, bittasi yoki hech biri. Tekshiruvi uzunligi bo'yicha narxini va lab tuzatish narxini aytadi."
+  optional: true
+  input_schema:
+    type: object
+    properties:
+      prompt: {type: string, description: "the shot in English: the place, the camera, what happens"}
+      seconds: {type: integer, description: "4-30"}
+      voice: {type: string, description: "the recording (a file from voiceover:recordings); empty = a silent shot"}
+      character: {type: string}
+      character_images: {type: array, items: {type: string}}
+      show_person: {type: boolean, description: "is the person of the character sheet in the picture (default true)"}
+      aspect_ratio: {type: string}
+      label: {type: string, description: "a name for generations, e.g. film-12-3"}
+    required: [prompt, seconds]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress]}
+      url: {type: [string, "null"]}
+      request_id: {type: [string, "null"]}
+      seconds: {type: [number, "null"]}
+      credits: {type: [number, "null"]}
+      credits_lip_fix: {type: [number, "null"], description: "its check only: the price of its lip fix, null = none"}
+      credits_left_today: {type: [number, "null"], description: "its check only: what is left of the system's own limit for a day"}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, status: completed, url: "https://example.org/demo/creative/shot-1.mp4", request_id: demo-req-5,
+         seconds: 4, credits: 10, cost: 0.1, unit: USD}
+- name: lipsync_video
+  description:
+    en: "A finished talking video whose voice did not survive: its lips matched to the original recording again. Approved by a person, with its price, like person_video."
+    uz: "Ovozi saqlanmagan tayyor gapiruvchi video: lablari asl yozuvga qayta moslanadi. person_video kabi narxi bilan odam tasdiqlaydi."
+  optional: true
+  input_schema:
+    type: object
+    properties:
+      request_id: {type: string, description: "the finished video's request_id"}
+      voice: {type: string, description: "the recording it was made from"}
+      label: {type: string, description: "a name for generations (the talking-film package)"}
+    required: [request_id, voice]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, status]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress]}
+      url: {type: [string, "null"]}
+      request_id: {type: [string, "null"]}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+      message: {type: string}
+  demo: {ok: true, status: completed, url: "https://example.org/demo/creative/talking-2.mp4", request_id: demo-req-4,
+         cost: 0.18, unit: USD}
+- name: generations
+  description:
+    en: "The talking videos and lip-syncs started here, the newest first: request_id, when, length, credits, recording. Ask generation_status for a result."
+    uz: "Shu yerda boshlangan gapiruvchi videolar va lab moslashlar, yangisi birinchi: request_id, vaqti, uzunligi, krediti, yozuvi. Natijani generation_status bilan so'rang."
+  optional: true
+  input_schema:
+    type: object
+    properties:
+      limit: {type: integer, description: "how many, default 10, at most 100"}
+  returns:
+    type: object
+    required: [rows]
+    properties:
+      rows:
+        type: array
+        items:
+          type: object
+          required: [request_id, kind, at]
+          properties:
+            request_id: {type: string}
+            kind: {type: string, enum: [person_video, lipsync_video, film_shot]}
+            at: {type: string}
+            seconds: {type: [number, "null"]}
+            credits: {type: [number, "null"]}
+            voice: {type: string}
+            prompt: {type: string}
+            of: {type: string, description: "lipsync_video: the video it was made from"}
+            label: {type: string}
+  sample: {}
+  demo: {rows: [{request_id: demo-req-3, kind: person_video, at: "2026-11-30T12:00:00+05:00", seconds: 6, credits: 15,
+                 voice: voice/demo.mp3, prompt: "Evening, golden hour"}]}
+- name: check_talking_video
+  description:
+    en: "A finished talking video measured before it is delivered: is the voice our recording (match above 0.70 ours, 0.45-0.70 unclear, below another voice), is there sound, its size and length, and (Gemini through OpenRouter) is it the same person and how much of the height the face fills. `deliver` sums it up: yes, ask (a person listens first), no."
+    uz: "Tayyor gapiruvchi video topshirishdan oldin o'lchanadi: ovoz bizning yozuvmi (moslik 0.70 dan yuqori bizniki, 0.45-0.70 aniq emas, past bo'lsa boshqa ovoz), ovozi bormi, o'lchami va uzunligi, hamda (OpenRouter orqali Gemini) o'sha odammi va yuz balandlikning qanchasini egallagan. `deliver` xulosa: yes, ask (avval odam eshitadi), no."
+  optional: true
+  input_schema:
+    type: object
+    properties:
+      request_id: {type: string}
+      voice: {type: string, description: "the recording it was made from (a file from voiceover:recordings)"}
+      character: {type: string}
+      character_images: {type: array, items: {type: string}}
+      face: {type: boolean, description: "false: the voice alone is measured (default true)"}
+    required: [request_id, voice]
+  returns:
+    type: object
+    required: [deliver, voice, video, face]
+    properties:
+      request_id: {type: string}
+      deliver: {type: string, enum: ["yes", ask, "no"]}
+      voice:
+        type: object
+        required: [sound, verdict]
+        properties:
+          sound: {type: boolean}
+          match: {type: [number, "null"]}
+          shift_ms: {type: integer}
+          verdict: {type: string, enum: [ours, unclear, another_voice, no_sound]}
+      video:
+        type: object
+        properties:
+          seconds: {type: [number, "null"]}
+          width: {type: [integer, "null"]}
+          height: {type: [integer, "null"]}
+          mean_volume_db: {type: [number, "null"]}
+      face:
+        type: object
+        required: [checked]
+        properties:
+          checked: {type: boolean, description: "false: nobody looked at the frames (why says so)"}
+          why: {type: string}
+          same_person_in_frames: {type: [boolean, "null"]}
+          matches_photos: {type: [string, "null"]}
+          face_height_percent: {type: array, items: {type: number}}
+          big_enough: {type: [boolean, "null"]}
+          problems: {type: array, items: {type: string}}
+          cost_usd: {type: [number, "null"]}
+  sample: {request_id: demo-req-3, voice: voice/demo.mp3}
+  demo: {request_id: demo-req-3, deliver: "yes", voice: {sound: true, match: 0.8, shift_ms: -80, verdict: ours},
+         video: {seconds: 6.16, width: 1080, height: 1920, mean_volume_db: -19.5},
+         face: {checked: true, same_person_in_frames: true, matches_photos: "yes", face_height_percent: [27, 28, 27],
+                big_enough: true, problems: []}}

@@ -1,0 +1,21 @@
+id: taminot
+number: 7
+name:
+  en: Procurement
+  uz: Ta'minot Departamenti
+description:
+  en: Built first for a camera-equipment shop, not clothing. The engine is category-neutral.
+  uz: a camera shop (foto texnika) uchun qurilgan, kiyim uchun emas. Mexanizm toifaga bog'liq emas.
+color: '#2E9657'
+category: department
+always_on: false
+default_enabled: false
+readiness: adapt
+director:
+  persona: Sardor
+  title: Ta'minot Direktori · SCM AI
+  order: 6
+sources:
+- retail-taminot/backend/app/agents
+- internal/agents/zakup
+- internal/agents/taminot

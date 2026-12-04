@@ -1,0 +1,61 @@
+id: metricool
+name: Metricool (social media planner and analytics)
+capabilities:
+- social
+- planner
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready     # real calls built from Metricool's official API (its own MCP server's calls) and checked against a fake
+env:
+- METRICOOL_USER_TOKEN
+- METRICOOL_USER_ID
+- METRICOOL_BLOG_ID
+env_optional:
+- METRICOOL_NETWORK
+tools:        # the social and planner contracts (marketplace/capabilities)
+- account_stats
+- post_stats
+- comments
+- competitor_posts
+- publish_post
+- channels
+- best_times
+- scheduled_posts
+- schedule_post
+- cancel_post
+data_policy:
+  copies:
+    en: nothing — statistics, comments and the calendar are read from Metricool when asked; comment authors are never passed to the agents; a scheduled post lives in Metricool
+    uz: hech narsa — statistika, izohlar va kalendar so'ralganda Metricool'dan o'qiladi; izoh mualliflari agentlarga berilmaydi; rejalashtirilgan post Metricool'da turadi
+  personal_data: true
+notes:
+  en: "The company's own Metricool account (metricool.com) through Metricool's official REST API (app.metricool.com/api, the same calls as Metricool's own MCP server): one brand's networks (Instagram, Facebook, TikTok, YouTube, LinkedIn, X, Threads, Bluesky, Pinterest, Google Business Profile) — each network's statistics and posts, comments from Metricool's inbox (without their authors), competitors added in Metricool, the best hours to post, the posts scheduled ahead, scheduling a post on several networks at once, and removing one. Every post and every removal is approved by a person first, with the exact text, networks and time; Metricool then publishes it by itself. A company can keep `social: instagram` (Instagram's own API) and take only `planner` from Metricool. API access comes with Metricool's Advanced and Custom plans. Not yet run against a real account: check it with ./bin/agentco check metricool --real on the first client."
+  uz: "Kompaniyaning o'z Metricool akkaunti (metricool.com), Metricool'ning rasmiy REST API'si orqali (app.metricool.com/api, Metricool'ning o'z MCP serveri ishlatadigan chaqiruvlar): bitta brendning tarmoqlari (Instagram, Facebook, TikTok, YouTube, LinkedIn, X, Threads, Bluesky, Pinterest, Google Business Profile) — har bir tarmoq statistikasi va postlari, Metricool inboxidagi izohlar (mualliflarisiz), Metricool'ga qo'shilgan raqobatchilar, joylash uchun eng yaxshi soatlar, oldindan rejalashtirilgan postlar, postni bir nechta tarmoqqa bir vaqtda rejalashtirish va olib tashlash. Har bir post va olib tashlashni avval odam aniq matni, tarmoqlari va vaqti bilan tasdiqlaydi; keyin Metricool uni o'zi joylaydi. Kompaniya `social: instagram` ni (Instagram'ning o'z API'si) qoldirib, Metricool'dan faqat `planner` ni olishi ham mumkin. API Metricool'ning Advanced va Custom tariflarida bor. Haqiqiy akkauntda hali sinalmagan: birinchi mijozda ./bin/agentco check metricool --real bilan tekshiring."
+sources:
+- https://app.metricool.com/api/swagger.json
+- https://pypi.org/project/mcp-metricool/
+- https://static.metricool.com/API+DOC/API+English.pdf
+- internal/agents/konkurenti/skills
+docs: https://help.metricool.com/en/article/api-access-export-your-metricool-data-to-other-tools-and-automate-tasks-1r1jqn0/
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  METRICOOL_USER_TOKEN:
+    label: {en: "API token", uz: "API token"}
+    where: {en: "Metricool → Account settings → API (Advanced or Custom plan)", uz: "Metricool → Account settings → API (Advanced yoki Custom tarif)"}
+    secret: true
+  METRICOOL_USER_ID:
+    label: {en: "User ID", uz: "Foydalanuvchi ID"}
+    where: {en: "Metricool in the browser: the number after userId= in the address bar", uz: "Brauzerda Metricool: manzil satridagi userId= dan keyingi raqam"}
+    secret: false
+    example: "1234567"
+  METRICOOL_BLOG_ID:
+    label: {en: "Brand ID (blogId)", uz: "Brend ID (blogId)"}
+    where: {en: "Metricool: open the brand; its blogId is in the address bar (…?blogId=1234567)", uz: "Metricool: brendni oching; blogId manzil satrida (…?blogId=1234567)"}
+    secret: false
+    example: "1234567"
+  METRICOOL_NETWORK:
+    label: {en: "Main network (default instagram)", uz: "Asosiy tarmoq (standart instagram)"}
+    where: {en: "The network agents read when they name none: instagram, facebook, tiktok, youtube, linkedin…", uz: "Agentlar tarmoq aytmaganda o'qiladigan tarmoq: instagram, facebook, tiktok, youtube, linkedin…"}
+    secret: false

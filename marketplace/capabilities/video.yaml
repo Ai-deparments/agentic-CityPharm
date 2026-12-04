@@ -1,0 +1,675 @@
+id: video
+name:
+  en: Video (watching and the studio)
+  uz: Video (ko'rish va studiya)
+description:
+  en: >-
+    Two kinds of work on videos. Watching: an agent watches a video itself and says what is in it (watch_video: frames
+    as pictures, the speech and a deep breakdown measured here; study_video: Google's Gemini watches it). The studio:
+    finished videos, a talking video of a presenter from a photo and a script, a video from a photo, an advert from
+    footage, and Reels cut from a long video (a link, a file, or parts joined into one) with word-by-word subtitles and
+    cards. Videos come through official ways: the company's own Instagram media, a file the company put on its server or
+    sent in a chat, a public link to a file; another account's Instagram post, YouTube and TikTok only where the company
+    switched on downloading with yt-dlp (VIDEO_YTDLP), its own choice. Watching and making are private (nothing is
+    published) and cost cents to a few dollars, so they run at once: never above the connector's limits, never beyond the
+    company's daily budget, where their cost is counted. Publishing a video is a separate, approved step
+    (social:publish_post).
+  uz: >-
+    Videolar bilan ikki xil ish. Ko'rish: agent videoni o'zi ko'radi va ichida nima borligini aytadi (watch_video:
+    kadrlar rasm bo'lib, nutqi va shu yerda o'lchangan chuqur tahlil; study_video: videoni Google Gemini ko'radi).
+    Studiya: tayyor videolar, rasm va ssenariydan boshlovchi gapiradigan video, rasmdan video, kadrlardan reklama va uzun
+    videodan (havola, fayl yoki bittaga birlashtirilgan qismlar) qirqilgan Reels, so'zma-so'z subtitr va kartochkalar
+    bilan. Videolar rasmiy yo'l bilan keladi: kompaniyaning o'z Instagram mediasi, kompaniya serverga qo'ygan yoki chatda
+    yuborgan fayl, faylga ochiq havola; boshqa akkauntning Instagram posti, YouTube va TikTok faqat kompaniya yt-dlp bilan
+    yuklashni yoqqan bo'lsa (VIDEO_YTDLP), bu uning o'z tanlovi. Ko'rish va yasash ichki ish (hech narsa joylanmaydi) va
+    tiyinlardan bir necha dollargacha turadi, shuning uchun darhol bajariladi: konnektor chegaralaridan va kompaniyaning
+    kunlik byudjetidan oshmaydi, narxi o'sha byudjetga yoziladi. Videoni joylash alohida, tasdiqlanadigan qadam
+    (social:publish_post).
+tools:
+- name: library
+  description:
+    en: "What the studio has: the presenters, the photos and videos people sent in chats, long videos put on the server or already opened, and the videos made so far with their source, part and cost. The only record of what was made: what is not here has no record."
+    uz: "Studiyada nima bor: boshlovchilar, odamlar chatda yuborgan rasm va videolar, serverga qo'yilgan yoki ochilgan uzun videolar hamda shu paytgacha yasalgan videolar, manbasi, qismi va narxi bilan. Nima yasalganining yagona yozuvi: bu yerda yo'q narsaning yozuvi yo'q."
+  input_schema:
+    type: object
+    properties: {}
+  returns:
+    type: object
+    required: [ready, problems, speakers, sent, sources, videos]
+    properties:
+      ready: {type: boolean, description: "false: real videos cannot be made yet, see problems"}
+      problems: {type: array, items: {type: string}}
+      model:
+        type: object
+        properties:
+          name: {type: string}
+          usd_per_second: {type: object}
+      speakers:
+        type: array
+        items:
+          type: object
+          required: [name, voice]
+          properties:
+            name: {type: string}
+            voice: {type: string, enum: [clone, ready-made], description: "clone: their own voice, from a sample"}
+      sent:
+        type: array
+        items:
+          type: object
+          required: [name, kind]
+          properties:
+            name: {type: string}
+            kind: {type: string, enum: [photo, video]}
+      sources:
+        type: array
+        items:
+          type: object
+          required: [name, opened]
+          properties:
+            name: {type: string}
+            opened: {type: boolean, description: "true: written down already, opening it again costs nothing"}
+            source_id: {type: [string, "null"]}
+            seconds: {type: [number, "null"]}
+            title: {type: [string, "null"]}
+            channel: {type: [string, "null"]}
+            uploaded: {type: [string, "null"]}
+            url: {type: [string, "null"]}
+            offset: {type: [number, "null"], description: "only a part is here: it starts this many seconds into the original"}
+            total: {type: [number, "null"]}
+      videos:
+        type: array
+        items:
+          type: object
+          required: [job_id, kind, title, cost, made_at]
+          properties:
+            job_id: {type: string}
+            kind: {type: string, enum: [talking_video, photo_video, clip]}
+            title: {type: string}
+            source: {type: [string, "null"], description: "where a clip came from"}
+            url: {type: [string, "null"]}
+            channel: {type: [string, "null"]}
+            uploaded: {type: [string, "null"]}
+            part: {type: [string, "null"], description: "the part of the source, as m:ss-m:ss"}
+            source_id: {type: [string, "null"], description: "to cut this clip again"}
+            from_second: {type: [number, "null"]}
+            to_second: {type: [number, "null"]}
+            speaker: {type: [string, "null"]}
+            seconds: {type: [number, "null"]}
+            edit_notes: {type: array, items: {type: string}}
+            cost: {type: number}
+            made_at: {type: string, description: "the company's time"}
+  sample: {}
+  demo:
+    ready: true
+    problems: []
+    model: {name: Wan 3.0, usd_per_second: {480p: 0.05, 720p: 0.1, 1080p: 0.2}}
+    speakers: [{name: Demo presenter, voice: ready-made}]
+    sent: []
+    sources: [{name: demo-podcast.mp4, opened: true, source_id: demo-source-1, seconds: 1800}]
+    videos:
+    - {job_id: demo-job-1, kind: clip, title: "Uch ta xato", source: demo-podcast.mp4, part: "2:00-2:45", seconds: 47.1,
+       cost: 0.12, made_at: "2026-10-30 12:00"}
+- name: get_cost
+  description:
+    en: "About what one piece of work costs, before making it: a talking video or a video from a photo of so many seconds at a quality, a clip, or opening a long video."
+    uz: "Bitta ish taxminan qancha turishi, yasashdan oldin: shuncha soniyalik gapiruvchi video yoki rasmdan video, sifati bilan, klip yoki uzun videoni ochish."
+  input_schema:
+    type: object
+    properties:
+      kind: {type: string, enum: [talking_video, photo_video, clip, source]}
+      seconds: {type: integer, description: "the video's or the long video's length"}
+      resolution: {type: string, enum: [480p, 720p, 1080p]}
+      ai_video: {type: boolean, description: "a clip with AI videos in it"}
+    required: [kind]
+  returns:
+    type: object
+    required: [kind, cost, unit]
+    properties:
+      kind: {type: string}
+      seconds: {type: [number, "null"]}
+      cost: {type: number}
+      unit: {type: string}
+  sample: {kind: talking_video, seconds: 30}
+  demo: {kind: talking_video, seconds: 30, cost: 1.51, unit: USD}
+- name: set_presenter
+  description:
+    en: "Set who speaks: from a photo or a video someone sent (the best frame is taken from a video, with captions removed), or from a presenter who is already here. With instruction, their clothes, background or place are changed and the face stays. The picture comes back for the person to look at. Give a new name for a change only for this video, or the same name to replace them."
+    uz: "Kim gapirishini belgilash: birov yuborgan rasm yoki videodan (videodan eng yaxshi kadr olinadi, yozuvlar o'chiriladi) yoki bor boshlovchidan. instruction bilan kiyim, fon yoki joy o'zgaradi, yuz o'zgarmaydi. Rasm odam ko'rishi uchun qaytadi. Faqat shu video uchun o'zgartirishga yangi nom bering, almashtirish uchun o'sha nomni."
+  input_schema:
+    type: object
+    properties:
+      file: {type: string, description: "a photo or video name from library's sent, or a presenter's name"}
+      name: {type: string, description: "the presenter's name"}
+      instruction: {type: string, description: "what to change: a white shirt, a black suit in an office"}
+      products: {type: array, items: {type: string}, description: "up to 3 product photos' names: the person is shown with them in hand, the face untouched"}
+      place: {type: string, enum: [reels, story, post, tiktok, shorts, youtube], description: "where the person said this video will go: ask them, never assume"}
+    required: [file]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, name]
+    properties:
+      ok: {type: boolean}
+      name: {type: string}
+      file: {type: [string, "null"], description: "the picture: it is sent by itself with the answer"}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, name: Demo presenter, cost: 0.04, unit: USD}
+- name: voice_sample
+  description:
+    en: "Make the script's voice first, cheap: the person hears it (it is sent by itself with the answer) before any money goes on the video, and the video then uses this same voice. Gives the exact price of the video at each quality."
+    uz: "Avval ssenariy ovozini yasash, arzon: videoga pul ketishidan oldin odam eshitadi (javob bilan o'zi yuboriladi), keyin video aynan shu ovozni ishlatadi. Har bir sifatda videoning aniq narxini beradi."
+  input_schema:
+    type: object
+    properties:
+      script: {type: string, description: "exactly what is said: numbers as words, no emojis"}
+      speaker: {type: string, description: "a presenter or a sent photo: their own voice is used when they have a sample"}
+      voice_style: {type: string, description: "2 to 4 English adjectives: warm, confident, energetic"}
+      title: {type: string, description: "a short working title"}
+      caption: {type: string, description: "the post's text, kept for when the video is ready"}
+    required: [script]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, draft_id, seconds, prices]
+    properties:
+      ok: {type: boolean}
+      draft_id: {type: string, description: "what talking_video takes"}
+      seconds: {type: number}
+      clips: {type: integer}
+      model: {type: string}
+      prices: {type: object, description: "the video's price in USD at each quality"}
+      too_long: {type: boolean, description: "true: the script must be shortened first"}
+      file: {type: [string, "null"], description: "the voice: it is sent by itself with the answer"}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, draft_id: demo-draft-1, seconds: 27.5, clips: 2, model: Wan 3.0, prices: {480p: 1.45, 720p: 2.9, 1080p: 5.8}, too_long: false, cost: 0.01, unit: USD}
+- name: talking_video
+  description:
+    en: "Make a talking video: the presenter's or a sent photo speaks, lips matched to the voice, edited like a clip: words on screen, cards, AI videos of what is said and quiet music, in the shape of the place it goes. Takes the draft_id of its voice_sample (best: the voice the person heard) or a script. Only after the person agreed to the script and chose the quality."
+    uz: "Gapiruvchi video yasash: boshlovchi yoki yuborilgan rasm gapiradi, lablar ovozga mos, klip kabi montaj qilingan: ekranda so'zlar, kartochkalar, aytilayotgan narsa haqida AI videolar va past ovozli musiqa, boradigan joyining shaklida. voice_sample'ning draft_id sini (eng yaxshisi: odam eshitgan ovoz) yoki ssenariyni oladi. Faqat odam ssenariyga rozi bo'lib, sifatni tanlagandan keyin."
+  input_schema:
+    type: object
+    properties:
+      draft_id: {type: string, description: "from voice_sample"}
+      script: {type: string, description: "exactly what is said, when there is no draft_id"}
+      speaker: {type: string, description: "a presenter's name or a sent photo's name from library; empty when there is only one presenter"}
+      resolution: {type: string, enum: [480p, 720p, 1080p]}
+      scene_prompt: {type: string, description: "60 to 100 English words: the setting, gestures, camera and light. Start with: The person from the reference photo is speaking directly to the camera. End with: Keep the person's face, hairstyle and clothing exactly as in the reference photo. Photorealistic, high detail, no text on screen."}
+      voice_style: {type: string, description: "2 to 4 English adjectives, when there is no draft_id"}
+      title: {type: string}
+      caption: {type: string, description: "the post's text: it goes with the finished video"}
+      place: {type: string, enum: [reels, story, post, tiktok, shorts, youtube], description: "where the person said this video will go: ask them, never assume. reels, story, tiktok and shorts are 9:16, post (an Instagram post) 4:5, youtube 16:9"}
+      ai_videos: {type: integer, description: "how many 4-second AI videos of what is said are cut in over the voice, 0 to 3; empty = about one for every 8 seconds; 0 only if the person asked for none"}
+      music: {type: string, description: "in English, the music's genre and mood; empty = warm and modern"}
+    required: [place]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, status, job_id]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress, failed], description: "in_progress: it comes to this chat by itself when ready"}
+      job_id: {type: string}
+      title: {type: [string, "null"]}
+      seconds: {type: [number, "null"]}
+      file: {type: [string, "null"], description: "the finished video: it is sent by itself with the answer"}
+      notes: {type: array, items: {type: string}, description: "what could not be done, for the person to know"}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, status: completed, job_id: demo-job-2, title: "Uch ta xato", seconds: 27.5, notes: [], cost: 1.4, unit: USD}
+- name: photo_video
+  description:
+    en: "Make a video from a photo with nobody's voice on it: the photo comes alive as the prompt says (a product turning, a person walking). 2 to 30 seconds. For a person speaking a script, talking_video instead."
+    uz: "Rasmdan hech kimning ovozisiz video: rasm prompt aytganidek jonlanadi (mahsulot aylanadi, odam yuradi). 2–30 soniya. Odam ssenariy aytishi uchun talking_video."
+  input_schema:
+    type: object
+    properties:
+      photo: {type: string, description: "a sent photo's name or a presenter's name from library"}
+      prompt: {type: string, description: "what happens, in English: the action, the setting, the camera, the light; no text on screen"}
+      seconds: {type: integer}
+      resolution: {type: string, enum: [480p, 720p, 1080p]}
+      place: {type: string, enum: [reels, story, post, tiktok, shorts, youtube], description: "where the person said this video will go: ask them, never assume. reels, story, tiktok and shorts are 9:16, post (an Instagram post) 4:5, youtube 16:9"}
+      sound: {type: boolean, description: "true: the model makes its own sound"}
+      title: {type: string}
+    required: [photo, prompt, place]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, status, job_id]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress, failed], description: "in_progress: it comes to this chat by itself when ready"}
+      job_id: {type: string}
+      title: {type: [string, "null"]}
+      seconds: {type: [number, "null"]}
+      file: {type: [string, "null"], description: "the finished video: it is sent by itself with the answer"}
+      notes: {type: array, items: {type: string}}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, status: completed, job_id: demo-job-3, title: "Mahsulot aylanadi", seconds: 5, notes: [], cost: 0.25, unit: USD}
+- name: open_source
+  description:
+    en: "Open a long video so clips can be cut from it. source: a link (YouTube, Instagram, Google Drive, a link to a file, up to 3 hours) or a file name from library. parts: several of these, in order, joined into one. When a part is named, give from_second and to_second and only that part of a link is fetched. It is written down with each word's time. A video opened before costs nothing."
+    uz: "Klip qirqish uchun uzun videoni ochish. source: havola (YouTube, Instagram, Google Drive, faylga havola, 3 soatgacha) yoki library'dagi fayl nomi. parts: shulardan bir nechtasi, tartib bilan, bittaga birlashtiriladi. Qism aytilsa, from_second va to_second bering, havoladan faqat o'sha qism yuklanadi. Har so'zning vaqti bilan yozib olinadi. Avval ochilgan video tekin."
+  input_schema:
+    type: object
+    properties:
+      source: {type: string, description: "a link, or a file name from library"}
+      parts: {type: array, items: {type: string}, description: "links or file names, in order: joined into one video"}
+      from_second: {type: number, description: "from the start of the original video"}
+      to_second: {type: number}
+      language: {type: string, description: "what is spoken in it: uz, ru or en; empty = the company's language"}
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, status, job_id]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress, failed], description: "in_progress: you are told when it is open, and carry on then"}
+      job_id: {type: string}
+      source_id: {type: [string, "null"], description: "what suggest_clips and cut_clip take"}
+      title: {type: [string, "null"]}
+      channel: {type: [string, "null"]}
+      uploaded: {type: [string, "null"]}
+      seconds: {type: [number, "null"]}
+      offset: {type: [number, "null"], description: "only a part is here: it starts this many seconds into the original"}
+      sentences: {type: [integer, "null"]}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, status: completed, job_id: demo-job-0, source_id: demo-source-1, title: Demo podcast, seconds: 1800,
+         sentences: 420, cost: 0.11, unit: USD}
+- name: suggest_clips
+  description:
+    en: "The 3 to 5 strongest moments of an opened long video, best first, each one a self-contained clip; or only inside the part from_second to to_second. Times are from the start of the original video. Cut one with cut_clip and its number."
+    uz: "Ochilgan uzun videoning eng kuchli 3–5 lahzasi, eng yaxshisi birinchi, har biri mustaqil klip; yoki faqat from_second dan to_second gacha bo'lgan qism ichidan. Vaqtlar asl video boshidan. Birini raqami bilan cut_clip kesadi."
+  input_schema:
+    type: object
+    properties:
+      source_id: {type: string}
+      from_second: {type: number, description: "from the start of the original video"}
+      to_second: {type: number}
+    required: [source_id]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [source_id, clips]
+    properties:
+      source_id: {type: string}
+      clips:
+        type: array
+        items:
+          type: object
+          required: [clip, title, hook, from_second, to_second, score]
+          properties:
+            clip: {type: integer}
+            title: {type: string}
+            hook: {type: string}
+            from_second: {type: number}
+            to_second: {type: number}
+            score: {type: integer}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo:
+    source_id: demo-source-1
+    clips:
+    - {clip: 1, title: "Uch ta xato", hook: "Hamma qiladigan xatoni aytadi", from_second: 120.5, to_second: 165.0, score: 9}
+    - {clip: 2, title: "Bitta oddiy almashtirish", hook: "Bir kunda natija beradigan odat", from_second: 610.2, to_second: 648.7, score: 8}
+    cost: 0.02
+    unit: USD
+- name: cut_clip
+  description:
+    en: "Cut and edit one video, in the shape of the place it goes, from an opened long video: a clip number from suggest_clips, or the exact part from_second to to_second of the original video (at most 3 minutes; one end named: a minute). Framed on the speaker's face, word-by-word subtitles, big key words, cards with pictures, the company's brand. Again with notes to change a finished clip. AI videos only with ai_video true, only when the person asked for them."
+    uz: "Ochilgan uzun videodan boradigan joyining shaklida bitta video kesish va montaj qilish: suggest_clips'dagi klip raqami yoki asl videoning aniq qismi from_second dan to_second gacha (ko'pi bilan 3 daqiqa; bitta chegara aytilsa, bir daqiqa). Gapiruvchining yuziga markazlangan, so'zma-so'z subtitr, katta kalit so'zlar, rasmli kartochkalar, kompaniya brendi. Tayyor klipni o'zgartirish uchun notes bilan qayta. AI videolar faqat ai_video true bilan, faqat odam so'raganda."
+  input_schema:
+    type: object
+    properties:
+      source_id: {type: string}
+      clip: {type: integer, description: "a number from suggest_clips"}
+      from_second: {type: number, description: "the exact part, from the start of the original video"}
+      to_second: {type: number}
+      notes: {type: string, description: "what the person wants changed, as clear English instructions to the editor"}
+      ai_video: {type: boolean, description: "true: add AI videos (the person asked); false: remove them; empty: as it was"}
+      place: {type: string, enum: [reels, story, post, tiktok, shorts, youtube], description: "where the person said this video will go: ask them, never assume. reels, story, tiktok and shorts are 9:16, post (an Instagram post) 4:5, youtube 16:9"}
+    required: [source_id, place]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, status, job_id]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress, failed], description: "in_progress: it comes to this chat by itself when ready"}
+      job_id: {type: string}
+      title: {type: [string, "null"]}
+      seconds: {type: [number, "null"]}
+      file: {type: [string, "null"], description: "the finished video: it is sent by itself with the answer"}
+      notes: {type: array, items: {type: string}, description: "what could not be done, for the person to know"}
+      proof: {type: [object, "null"], description: "measured on the finished file itself (seconds, width, height, fps, lufs, true_peak, faststart): say ready with these numbers, never with what was asked; null when it could not be measured"}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, status: completed, job_id: demo-job-1, title: "Uch ta xato", seconds: 47.1, notes: [], cost: 0.12, unit: USD}
+- name: product_shot
+  description:
+    en: "Make a clean, beautiful advertising picture from a product's photo: the product stays exactly as it is, its label and words too; only the background, light and composition change. The picture goes to the person to look at. Its name goes to set_presenter and product_ad."
+    uz: "Mahsulot rasmidan toza, chiroyli reklama rasmi yasash: mahsulot o'zgarmaydi, yorlig'i va yozuvlari ham; faqat fon, yorug'lik va kompozitsiya o'zgaradi. Rasm odamga ko'rish uchun boradi. Nomi set_presenter va product_ad'ga beriladi."
+  input_schema:
+    type: object
+    properties:
+      photo: {type: string, description: "the product photo's name from library's sent"}
+      instruction: {type: string, description: "in English, what the person wants of the picture: a warm kitchen, a white background"}
+      name: {type: string, description: "a short name for the product"}
+      place: {type: string, enum: [reels, story, post, tiktok, shorts, youtube], description: "where the person said this video will go: ask them, never assume"}
+    required: [photo]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, name]
+    properties:
+      ok: {type: boolean}
+      name: {type: string, description: "what set_presenter, product_ad and photo_video take"}
+      file: {type: [string, "null"], description: "the picture: it is sent by itself with the answer"}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, name: demo-product.png, cost: 0.07, unit: USD}
+- name: product_ad
+  description:
+    en: "Make a product advert: the presenter with the product in hand speaks the script of a voice_sample, lips matched to the voice (Wan 3.0), the product's pictures come alive between, with subtitles and quiet music, in the shape of the place it goes. Only after the person heard the voice and agreed to the price."
+    uz: "Mahsulot reklamasi yasash: mahsulotni ushlagan boshlovchi voice_sample ssenariyini gapiradi, lablar ovozga mos (Wan 3.0), oraliqda mahsulot rasmlari jonlanadi, subtitr va past ovozli musiqa bilan, boradigan joyining shaklida. Faqat odam ovozni eshitib, narxga rozi bo'lgach."
+  input_schema:
+    type: object
+    properties:
+      draft_id: {type: string, description: "from voice_sample: the voice the person heard"}
+      products: {type: array, items: {type: string}, description: "1 to 3 products' names, from product_shot"}
+      place: {type: string, enum: [reels, story, post, tiktok, shorts, youtube], description: "where the person said this video will go: ask them, never assume"}
+      speaker: {type: string, description: "the presenter's name from set_presenter"}
+      resolution: {type: string, enum: [480p, 720p, 1080p]}
+      scene_prompt: {type: string, description: "60 to 100 English words, as for a talking video: the setting, gestures, camera and light, and that the person keeps holding the product exactly as in the reference photo"}
+      music: {type: string, description: "in English, the music's genre and mood; empty = warm, modern and upbeat"}
+      ai_videos: {type: integer, description: "how many 4-second AI videos of what is said besides the product's own, 0 to 3; empty = 1"}
+      title: {type: string}
+      caption: {type: string, description: "the post's text: it goes with the finished video"}
+    required: [draft_id, products, place]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, status, job_id]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress, failed], description: "in_progress: it comes to this chat by itself when ready"}
+      job_id: {type: string}
+      title: {type: [string, "null"]}
+      seconds: {type: [number, "null"]}
+      caption: {type: [string, "null"], description: "the post's text"}
+      place: {type: [string, "null"]}
+      file: {type: [string, "null"], description: "the finished video: it is sent by itself with the answer"}
+      notes: {type: array, items: {type: string}, description: "what could not be done, for the person to know"}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, status: completed, job_id: demo-job-3, title: "Demo product advert", seconds: 24.0, caption: "Demo post text", place: reels, notes: [], cost: 1.6, unit: USD}
+- name: ad_video
+  description:
+    en: "Make an advert from an opened video where nobody speaks, or whenever an advert is asked for. It looks at the footage itself and writes the script from what it shows and what the person asked, then puts together moments of the footage, AI videos started from its real frames, on-screen words, cards and music. Say the place; a change: the same call with notes. It answers with what it took the product to be (product) and the post's text (caption)."
+    uz: "Hech kim gapirmaydigan ochilgan videodan yoki reklama so'ralganda reklama yasash. Videoni o'zi ko'radi va unda ko'ringan narsa hamda odam so'ragani bo'yicha ssenariy yozadi, keyin videodan lahzalar, haqiqiy kadrlaridan boshlangan AI videolar, ekrandagi yozuvlar, kartochkalar va musiqani birlashtiradi. Joyni ayt; o'zgartirish: notes bilan xuddi shu chaqiruv. Javobida mahsulotni nima deb tushungani (product) va post matni (caption) bor."
+  input_schema:
+    type: object
+    properties:
+      source_id: {type: string}
+      brief: {type: string, description: "what the person asked for, in their own words, with the product, the company and every fact they gave"}
+      place: {type: string, enum: [reels, story, post, tiktok, shorts, youtube], description: "where the person said this video will go: ask them, never assume"}
+      seconds: {type: number, description: "how long, 5 to 60; empty = up to 30"}
+      ai_videos: {type: integer, description: "how many 4-second AI videos, 0 to 3: 2 if they asked for AI videos without a number, 0 if they did not ask"}
+      notes: {type: string, description: "what the person wants changed, as clear English instructions to the editor"}
+      voice: {type: boolean, description: "a woman's natural voice reads the advert over the music (about $0.01): true only when the person asks for a voice, a voice-over or a narrator; false to take it away; empty = as it was"}
+    required: [source_id, place]
+  write: true
+  preview: true
+  approval: false       # private and bounded: no approval each time
+  returns:
+    type: object
+    required: [ok, status, job_id]
+    properties:
+      ok: {type: boolean}
+      status: {type: string, enum: [completed, in_progress, failed], description: "in_progress: it comes to this chat by itself when ready"}
+      job_id: {type: string}
+      title: {type: [string, "null"]}
+      seconds: {type: [number, "null"]}
+      product: {type: [string, "null"], description: "what it took the product to be, from the footage: tell the person, so they can correct it"}
+      caption: {type: [string, "null"], description: "the post's text"}
+      place: {type: [string, "null"]}
+      file: {type: [string, "null"], description: "the finished video: it is sent by itself with the answer"}
+      notes: {type: array, items: {type: string}, description: "what could not be done, for the person to know"}
+      proof: {type: [object, "null"], description: "measured on the finished file itself (seconds, width, height, fps, lufs, true_peak, faststart): say ready with these numbers, never with what was asked; null when it could not be measured"}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo: {ok: true, status: completed, job_id: demo-job-2, title: "Demo advert", seconds: 24.0, product: "a demo product", caption: "Demo post text", place: reels, notes: [], cost: 0.28, unit: USD}
+- name: job_status
+  description:
+    en: "Whether a video or a long video still being worked on has finished, and what is said in a finished video (for a caption). It sends nothing unless send is true: then a finished video goes with the answer, for when they ask for it again."
+    uz: "Hali ishlanayotgan video yoki uzun video tugadimi va tayyor videoda nima aytilgani (post matni uchun). send true bo'lmasa hech narsa yubormaydi: shunda tayyor video javob bilan boradi, qayta so'ralganda shuni ishlat."
+  input_schema:
+    type: object
+    properties:
+      job_id: {type: string}
+      send: {type: boolean, description: "true: send the finished video to the chat again, because the person asked for it"}
+    required: [job_id]
+  returns:
+    type: object
+    required: [job_id, status]
+    properties:
+      job_id: {type: string}
+      status: {type: string, enum: [completed, in_progress, failed]}
+      kind: {type: [string, "null"]}
+      title: {type: [string, "null"]}
+      step: {type: [string, "null"], description: "what it is doing now"}
+      seconds: {type: [number, "null"]}
+      source_id: {type: [string, "null"]}
+      sentences: {type: [integer, "null"]}
+      offset: {type: [number, "null"]}
+      file: {type: [string, "null"]}
+      notes: {type: array, items: {type: string}}
+      reason: {type: [string, "null"], description: "why it failed"}
+      said: {type: [string, "null"], description: "what is said in the video"}
+      caption: {type: [string, "null"], description: "the post's text kept with it"}
+      notice: {type: [string, "null"], description: "what the person reads when it ends"}
+      proof: {type: [object, "null"], description: "measured on the finished file itself (seconds, width, height, fps, lufs, true_peak, faststart)"}
+      spent: {type: [number, "null"], description: "what it really cost so far, in USD"}
+  sample: {job_id: demo-job-1}
+  demo: {job_id: demo-job-1, status: completed, kind: clip, title: "Uch ta xato", seconds: 47.1, notes: [], spent: 0.12}
+- name: public_link
+  description:
+    en: "A public https link to a finished video, the file made ready for Instagram, which publishing needs (social:publish_post fetches the video from it). story true: a Story's file, a long video's start up to 59 seconds, cut at the end of a sentence. Anyone with the link can watch it: make it only when the person asked to publish."
+    uz: "Tayyor videoga ochiq https havola, fayl Instagram uchun moslangan, joylash uchun kerak (social:publish_post videoni shundan oladi). story true: Story fayli, uzun videoning boshi 59 soniyagacha, gap oxirida kesiladi. Havolasi bor har kim ko'ra oladi: faqat odam joylashni so'raganda yarating."
+  input_schema:
+    type: object
+    properties:
+      job_id: {type: string}
+      story: {type: boolean}
+    required: [job_id]
+  write: true
+  preview: true
+  approval: false       # free, and nothing is published by it: publishing asks a person
+  returns:
+    type: object
+    required: [ok, job_id, link]
+    properties:
+      ok: {type: boolean}
+      job_id: {type: string}
+      link: {type: string}
+      seconds: {type: [number, "null"]}
+  demo: {ok: true, job_id: demo-job-1, link: "https://example.org/demo/video/reel-1.mp4", seconds: 47.1}
+- name: watch_video
+  description:
+    en: "Watch a video or a post yourself — the first tool for any video: it is downloaded here and its frames come with the answer as pictures (contact sheets: every frame numbered with its time; the first ones dense on the first 3 seconds, the hook), with the speech as a transcript and its metadata (caption, views, likes). A video (or a start/end part) up to 5 minutes also gets a deep breakdown measured here: every cut with one frame of each shot, shot lengths and pacing, a timeline, cuts on musical accents and beats against chance, loudness hits, silences, colours per shot with a colour picture, and the sound second by second (speech / music / silence, loudness, voice pitch and pace, emphasis, effects). A longer one gets a light map: find the part, then call again with start/end. For a fast reel frames 20-24; fps 1 for a whole reel frame by frame, fps 5 with start 0, end 3 for the hook. Carousels and photo posts come slide by slide. Source: our Instagram post or reel (link or media id; brand= with several accounts), another account's Instagram post, a YouTube or TikTok link (those only where the company switched downloads on), a file name from videos/, or a picture, a screenshot or a video someone sent in the chat (its file name as the chat's note gives it): a picture comes back as it is."
+    uz: "Video yoki postni o'zing ko'r — har qanday video uchun birinchi vosita: shu yerga yuklanadi, kadrlari javob bilan birga rasm bo'lib keladi (kontakt varaqlar: har kadr raqami va vaqti bilan; birinchilari birinchi 3 soniyada zich — ilgak), nutqi transkript bo'lib va ma'lumotlari (izoh, ko'rishlar, layklar). 5 daqiqagacha video (yoki start/end qismi) chuqur tahlil ham oladi, shu yerda o'lchanadi: har bir kesim va har sahnadan bitta kadr, sahna uzunligi va ritm, vaqt jadvali, musiqa urg'ulari va bitga tushgan kesimlar (tasodifga nisbatan), ovoz sakrashlari, jimliklar, sahnalar ranglari va rang rasmi, va ovoz soniyama-soniya (nutq / musiqa / jimlik, balandlik, ovoz tovushi va tezligi, urg'ular, effektlar). Uzunroq video yengil xarita oladi: qismni topib, start/end bilan qayta chaqir. Tez reels uchun frames 20-24; butun reelsni kadrma-kadr — fps 1, ilgak uchun fps 5, start 0, end 3. Karusel va rasmli postlar slaydma-slayd. Manba: o'z Instagram post yoki reelsimiz (havola yoki media id; bir necha akkaunt bo'lsa brand=), boshqa akkauntning Instagram posti, YouTube yoki TikTok havolasi (bular faqat kompaniya yuklashni yoqqan bo'lsa), videos/ dagi fayl nomi, yoki chatda yuborilgan rasm, skrinshot yoki video (chat izohidagi fayl nomi bilan): rasm o'zicha keladi."
+  input_schema:
+    type: object
+    properties:
+      source: {type: string, description: "an Instagram post/reel link or our media id, a YouTube or TikTok link, a file name from videos/, or a picture or video sent in the chat (its file name)"}
+      start: {type: string, description: "watch closely from this time (H:MM:SS, MM:SS or seconds), with end"}
+      end: {type: string, description: "the end of the close look; without start: from 0"}
+      frames: {type: integer, description: "how many frames (4-96): 12 for a clip by default, 20-24 for a fast reel"}
+      fps: {type: number, description: "frame by frame: frames a second over the video or the start/end part (0.2-5), at most 96"}
+      analysis: {type: string, enum: [auto, basic, map, deep], description: "auto (default): deep up to 5 min, map for longer; basic: frames and transcript only"}
+      bucket_seconds: {type: integer, description: "the timeline's step in seconds: 1 for second-by-second editing, 60 for a long video"}
+      transcribe: {type: boolean, description: "transcribe the speech (default true); false for music-only videos"}
+      brand: {type: string, description: "the brand whose Instagram account posted it, when the company has several"}
+    required: [source]
+  write: true
+  preview: true
+  approval: false       # free here except the speech (cents): no approval each time, counted in the daily budget
+  returns:
+    type: object
+    required: [ok, source]
+    properties:
+      ok: {type: boolean}
+      source: {type: string, enum: [instagram, youtube, tiktok, file]}
+      via: {type: [string, "null"], description: "meta-api | yt-dlp | file"}
+      link: {type: [string, "null"]}
+      kind: {type: [string, "null"], description: "reel | video | photo | carousel | file"}
+      metadata: {type: object, description: "caption, account, views, likes, comments, posted"}
+      duration_s: {type: [number, "null"]}
+      span: {type: [string, "null"]}
+      frames: {type: array, items: {type: object, properties: {n: {type: integer}, time: {type: string}}}}
+      frames_note: {type: [string, "null"]}
+      transcript: {type: [string, "null"]}
+      transcript_note: {type: [string, "null"]}
+      transcript_error: {type: [string, "null"]}
+      analysis: {type: object, description: "mode deep: shots, music_sync, loudness_hits, silences, audio, timeline, legend; mode map: timeline, silences, legend"}
+      analysis_error: {type: [string, "null"]}
+      slides: {type: array, description: "a carousel or a photo post: each slide in order, a video slide with its frames, transcript and analysis"}
+      image_colors: {type: [array, "null"]}
+      next_step: {type: [string, "null"]}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo:
+    ok: true
+    source: instagram
+    via: meta-api
+    link: "https://www.instagram.com/reel/DEMO123/"
+    kind: reel
+    metadata: {caption: "Kuzgi aksiya: 3 ta mahsulot", posted: "2026-10-20T12:00:00+0000"}
+    duration_s: 24.0
+    frames:
+    - {n: 1, time: "0:00.3"}
+    - {n: 2, time: "0:01.0"}
+    - {n: 3, time: "0:02.0"}
+    - {n: 4, time: "0:03.0"}
+    - {n: 5, time: "0:04.0"}
+    - {n: 6, time: "0:23.6"}
+    transcript: "Bularni hali ko'rmadingizmi? Aksiya juma kunigacha, Direct'ga yozing."
+    analysis:
+      mode: deep
+      shots: {count: 3, cuts_per_minute: 5.0, avg_sec: 8.0, median_sec: 9.0, shortest_sec: 3.0, longest_sec: 12.0, cuts_in_first_3s: 1}
+      music_sync: {cuts_on_accent: "1/2", cuts_on_accent_pct: 50, accent_chance_pct: 18}
+      audio: {voice: {present: true, register: medium, intonation: natural, pace: fast}, music: {present: true, energy: steady}}
+    next_step: "Demo: no pictures come with a demo answer."
+    cost: 0.0
+    unit: USD
+- name: study_video
+  description:
+    en: "Let Gemini watch a video and report: the hook (first 3 seconds), each scene with what is shown, on-screen text and speech, the sound, the offer and the call to action, the editing rhythm, strengths, weaknesses, techniques to borrow, and the answer to your question. Use it when watch_video cannot download the video (YouTube often blocks servers) or to summarise a long one; YouTube links go to Gemini as they are. Costs about a cent a minute. Source: as watch_video (not TikTok)."
+    uz: "Videoni Gemini ko'rib beradi: ilgak (birinchi 3 soniya), har bir sahna — nima ko'rsatilgan, ekrandagi yozuv va aytilgan gap, ovoz, taklif va chaqiriq, montaj ritmi, kuchli va zaif tomonlar, olish mumkin bo'lgan usullar va savolingizga javob. watch_video videoni yuklay olmaganda (YouTube ko'pincha serverlarni bloklaydi) yoki uzun videoni qisqacha bilish uchun; YouTube havolasi Gemini'ga o'zicha boradi. Daqiqasiga taxminan bir sent. Manba: watch_video'dagidek (TikTok emas)."
+  input_schema:
+    type: object
+    properties:
+      source: {type: string, description: "an Instagram post/reel link (ours; another account's where yt-dlp is on) or our media id, a YouTube link, or a file name from videos/"}
+      question: {type: string, description: "what to look at especially (optional)"}
+      brand: {type: string, description: "the brand whose Instagram account posted it, when the company has several"}
+    required: [source]
+  write: true
+  preview: true
+  approval: false       # private and bounded (cents): no approval each time, counted in the daily budget
+  returns:
+    type: object
+    required: [ok, source, summary, hook, scenes]
+    properties:
+      ok: {type: boolean}
+      source: {type: string, enum: [instagram, youtube, file]}
+      title: {type: [string, "null"]}
+      link: {type: [string, "null"]}
+      duration_s: {type: [number, "null"]}
+      summary: {type: string, description: "what the video is, in two or three sentences"}
+      hook:
+        type: object
+        description: "the first 3 seconds"
+        properties:
+          shown: {type: string}
+          on_screen_text: {type: string}
+          said: {type: string}
+          why_stop: {type: string, description: "what makes a scroller stop, or why it does not"}
+      scenes:
+        type: array
+        items:
+          type: object
+          required: [start, end, shown]
+          properties:
+            start: {type: string, description: "M:SS"}
+            end: {type: string}
+            shown: {type: string}
+            on_screen_text: {type: string}
+            said: {type: string}
+      sound:
+        type: [object, "null"]
+        properties:
+          music: {type: string}
+          voice: {type: string}
+          mood: {type: string}
+      offer: {type: [string, "null"], description: "the offer shown (price, gift, delivery…) and when"}
+      cta: {type: [string, "null"], description: "the call to action and the second it appears"}
+      rhythm:
+        type: [object, "null"]
+        properties:
+          scenes: {type: [integer, "null"]}
+          avg_scene_s: {type: [number, "null"]}
+          cuts_in_first_3s: {type: [integer, "null"]}
+      strengths: {type: array, items: {type: string}}
+      weaknesses: {type: array, items: {type: string}}
+      borrow: {type: array, items: {type: string}, description: "techniques (not content) worth taking"}
+      answer: {type: [string, "null"], description: "the answer to the question asked"}
+      via: {type: [string, "null"], description: "yt-dlp: another account's public video, downloaded"}
+      account: {type: [string, "null"], description: "the account that posted it, when downloaded with yt-dlp"}
+      model: {type: [string, "null"]}
+      cost: {type: [number, "null"]}
+      unit: {type: [string, "null"]}
+  demo:
+    ok: true
+    source: instagram
+    title: "Kuzgi aksiya: 3 ta mahsulot"
+    link: "https://www.instagram.com/reel/DEMO123/"
+    duration_s: 24
+    summary: "Do'kon ichida olingan qisqa reels: sotuvchi uchta mahsulotni qo'lida ko'rsatadi, oxirida aksiya muddati va Direct'ga chaqiriq."
+    hook: {shown: "Qo'l javondan mahsulotni oladi, kamera yaqinlashadi", on_screen_text: "Faqat 3 kun!",
+           said: "Bularni hali ko'rmadingizmi?", why_stop: "Birinchi soniyada savol va qizil yozuv: to'xtashga sabab bor"}
+    scenes:
+    - {start: "0:00", end: "0:03", shown: "Qo'l javondan mahsulotni oladi", on_screen_text: "Faqat 3 kun!", said: "Bularni hali ko'rmadingizmi?"}
+    - {start: "0:03", end: "0:15", shown: "Uchta mahsulot ketma-ket, har biri 4 soniya", on_screen_text: "Mahsulot nomlari", said: "Har birining afzalligi"}
+    - {start: "0:15", end: "0:24", shown: "Sotuvchi kameraga qaraydi, do'kon logotipi", on_screen_text: "Direct'ga yozing", said: "Aksiya juma kunigacha"}
+    sound: {music: "tez, yengil pop", voice: "jonli, tez", mood: "quvnoq"}
+    offer: "Aksiya juma kunigacha (0:16)"
+    cta: "Direct'ga yozing (0:20)"
+    rhythm: {scenes: 3, avg_scene_s: 8.0, cuts_in_first_3s: 1}
+    strengths: ["Birinchi soniyada savol va yozuv", "Mahsulot qo'lda, yaqin planda"]
+    weaknesses: ["Narx ko'rsatilmagan", "Ikkinchi sahna uzun: 12 soniya"]
+    borrow: ["Birinchi soniyada savol bilan ochish", "Chaqiriqni oxirgi 5 soniyada yozuv bilan takrorlash"]
+    answer: null
+    model: demo
+    cost: 0.0
+    unit: USD

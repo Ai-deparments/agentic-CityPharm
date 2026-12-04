@@ -1,0 +1,44 @@
+id: solar
+name: {en: Solar and project installers, uz: Quyosh panellari va loyiha o'rnatuvchilari}
+industry: {en: Companies that sell and install projects from advance to final payment, uz: Loyihani avansdan yakuniy to'lovgacha sotib o'rnatadigan kompaniyalar}
+departments:
+  loyiha: true
+  sifat: true
+  taminot: true
+  moliya: true
+  savdo: true
+  hr: true
+  yuridik: true
+  bi: true
+packages: [knowledge, recruiting, marketing-playbook, talking-film]   # libraries this template brings; a company can switch one off with packages: {knowledge: false}
+connectors:
+  jobs: hh           # hh.uz, official API (a token is needed for real searches)
+  erp: odoo
+  pos: billz          # warehouse stock; replace when the client uses Odoo inventory
+  stock: billz        # the same system unless the client keeps stock elsewhere (MoySklad, 1C…)
+  crm: bitrix24
+  bank: bank-statements
+  accounting: onec
+  einvoice: didox
+  attendance: attendance
+  inspection: inspections
+  legal: lexuz
+  ads: meta-ads
+  social: instagram
+  planner: metricool  # the posting calendar: Metricool (Instagram, Facebook, TikTok, YouTube…)
+  video_channel: youtube   # the company's YouTube channel: uploads, Shorts, playlists (docs/youtube.md)
+  professional_network: linkedin   # the owner's own LinkedIn profile: posts, polls, comments (docs/linkedin.md)
+  creative: higgsfield
+  video: video-studio  # the video studio, with watching videos (watch_video, study_video)
+  cctv: cctv
+agents:
+  taminot.category-buyer:
+    copies: [panellar, invertorlar, kabel-va-mahkamlagich]
+vocabulary:
+  item: {en: "panel, inverter or cable", uz: "panel, invertor yoki kabel"}
+  location: {en: warehouse or site, uz: ombor yoki obyekt}
+  sale: {en: contract, uz: shartnoma}
+kpis:
+  - {en: Project margin, uz: Loyiha marjasi}
+  - {en: Stage delays, uz: Bosqich kechikishlari}
+  - {en: Advance vs final payment, uz: Avans va yakuniy to'lov}

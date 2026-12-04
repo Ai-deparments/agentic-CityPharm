@@ -1,0 +1,19 @@
+id: yuridik
+number: 13
+name:
+  en: Legal
+  uz: Yuridik Departamenti
+description:
+  en: Nur, the older Flask legal system, runs on the 'nova' server (folder excluded).
+  uz: Nur, eski Flask yuridik tizimi, 'nova' serverida ishlaydi (papka tekshiruvdan chiqarilgan).
+color: '#338F63'
+category: department
+always_on: false
+default_enabled: false
+readiness: ready
+director:
+  persona: Jamshid
+  title: Yuridik Direktori · CLO AI
+  order: 8
+sources:
+- yuridik-yordamchi/src/lib

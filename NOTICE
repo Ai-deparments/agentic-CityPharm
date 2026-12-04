@@ -1,0 +1,10 @@
+Agent Company platform
+Copyright 2026 the Agent Company team.
+
+This product integrates Open Executive (https://github.com/SenteLabsAI/OpenExecutive),
+Copyright SenteLabs, licensed under the Apache License, Version 2.0. Open Executive is used unmodified
+as the CEO layer (docker image ghcr.io/sentelabsai/openexecutive-api). If its code is copied or changed
+in this repository, keep its LICENSE and NOTICE, mark changed files, and do not use the "Open Executive" name
+for this product (see docs/openexecutive.md).
+
+The BILLZ mock data in marketplace/connectors/billz/tools.py is fictional demo data.

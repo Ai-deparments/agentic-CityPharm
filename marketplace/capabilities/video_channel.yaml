@@ -1,0 +1,354 @@
+id: video_channel
+name:
+  en: Video channel
+  uz: Video kanal
+description:
+  en: >-
+    The company's own video channel (YouTube): the channel and its latest videos, its playlists, and publishing — a video
+    or a Shorts from a file sent in a chat, a finished studio video or a link, public, unlisted or private, now or at a
+    set time, straight into a playlist; a new playlist; a video added to a playlist or taken out of it; a video
+    or a playlist made public, unlisted or private; a video or a playlist deleted when the person asks. Every change is
+    approved by a person first, exactly as it will be made.
+  uz: >-
+    Kompaniyaning o'z video kanali (YouTube): kanal va oxirgi videolari, pleylistlari va joylash — chatda yuborilgan
+    fayldan, studiyaning tayyor videosidan yoki havoladan video yoki Shorts, public, unlisted yoki private, hozir yoki
+    belgilangan vaqtda, darhol pleylistga; yangi pleylist; videoni pleylistga qo'shish yoki undan chiqarish; video
+    yoki pleylistni public, unlisted yoki private qilish; odam so'raganda video yoki pleylistni o'chirish. Har bir
+    o'zgarishni avval odam aynan qanday bo'lishini ko'rib tasdiqlaydi.
+tools:
+- name: channel
+  description:
+    en: "The connected channel: its name, handle and link, subscribers, videos and views, and whether it is ready to publish (what is missing when it is not). Read it before the first upload, or when publishing is refused."
+    uz: "Ulangan kanal: nomi, handle va havolasi, obunachilar, videolar va ko'rishlar soni, joylashga tayyormi (tayyor bo'lmasa nima yetishmaydi). Birinchi yuklashdan oldin yoki joylash rad etilganda o'qi."
+  input_schema:
+    type: object
+    properties: {}
+  returns:
+    type: object
+    required: [ready]
+    properties:
+      ready: {type: boolean}
+      missing: {type: array, items: {type: string}}
+      channel:
+        type: [object, "null"]
+        properties:
+          id: {type: string}
+          title: {type: string}
+          handle: {type: [string, "null"]}
+          link: {type: string}
+          subscribers: {type: [integer, "null"]}
+          videos: {type: [integer, "null"]}
+          views: {type: [integer, "null"]}
+      note: {type: string}
+      as_of: {type: string}
+  sample: {}
+  demo:
+    ready: true
+    missing: []
+    channel: {id: UC_demo_channel, title: "Demo Academy", handle: "@demoacademy", link: "https://www.youtube.com/@demoacademy",
+              subscribers: 1840, videos: 37, views: 152300}
+    as_of: "2026-11-17 10:00"
+- name: videos
+  description:
+    en: "The channel's latest uploads, newest first: each one's title, when it went up (or is set to), public, unlisted or private, length, views, likes, comments, whether it is in Shorts, and link. Use it to find a video's id, or to see whether one is in Shorts."
+    uz: "Kanalga oxirgi yuklanganlar, eng yangisi birinchi: har birining sarlavhasi, qachon chiqqani (yoki chiqishi belgilangan vaqt), public, unlisted yoki private, uzunligi, ko'rishlar, layklar, izohlar, Shorts'dami va havola. Video ID sini topish yoki u Shorts'dami bilish uchun ishlat."
+  input_schema:
+    type: object
+    properties:
+      limit: {type: integer, description: "1–50, default 10"}
+  returns:
+    type: object
+    required: [count, videos]
+    properties:
+      count: {type: integer}
+      videos:
+        type: array
+        items:
+          type: object
+          required: [id, title, privacy, link]
+          properties:
+            id: {type: string}
+            title: {type: string}
+            date: {type: [string, "null"]}
+            publish_at: {type: [string, "null"], description: "set to go public then (the company's clock)"}
+            privacy: {type: string, enum: [public, unlisted, private]}
+            seconds: {type: [integer, "null"]}
+            views: {type: [integer, "null"]}
+            likes: {type: [integer, "null"]}
+            comments: {type: [integer, "null"]}
+            shorts: {type: [boolean, "null"], description: "shown in Shorts (vertical or square, up to 3 minutes); null while YouTube still works on it"}
+            link: {type: string}
+      as_of: {type: string}
+  sample: {limit: 5}
+  demo:
+    count: 2
+    videos:
+    - {id: dQw4demo001, title: "Biznesda 3 ta xato", date: "2026-11-15 19:00", publish_at: null, privacy: public, seconds: 48,
+       views: 2310, likes: 141, comments: 12, link: "https://youtu.be/dQw4demo001"}
+    - {id: dQw4demo002, title: "Sotuv bo'limini qanday qurish kerak", date: "2026-11-10 18:00", publish_at: null, privacy: unlisted,
+       seconds: 1825, views: 96, likes: 7, comments: 1, link: "https://youtu.be/dQw4demo002"}
+    as_of: "2026-11-17 10:00"
+- name: playlists
+  description:
+    en: "The channel's playlists: each one's id, title, public, unlisted or private, how many videos it holds and its link. Read it before naming a playlist to put a video into."
+    uz: "Kanal pleylistlari: har birining ID si, nomi, public, unlisted yoki private, nechta video borligi va havolasi. Videoni pleylistga qo'yishdan oldin o'qi."
+  input_schema:
+    type: object
+    properties: {}
+  returns:
+    type: object
+    required: [count, playlists]
+    properties:
+      count: {type: integer}
+      playlists:
+        type: array
+        items:
+          type: object
+          required: [id, title, privacy, link]
+          properties:
+            id: {type: string}
+            title: {type: string}
+            privacy: {type: string, enum: [public, unlisted, private]}
+            videos: {type: [integer, "null"]}
+            link: {type: string}
+      as_of: {type: string}
+  sample: {}
+  demo:
+    count: 2
+    playlists:
+    - {id: PLdemo_sales, title: "Sotuv", privacy: public, videos: 12, link: "https://www.youtube.com/playlist?list=PLdemo_sales"}
+    - {id: PLdemo_podcast, title: "Podkast", privacy: public, videos: 5, link: "https://www.youtube.com/playlist?list=PLdemo_podcast"}
+    as_of: "2026-11-17 10:00"
+- name: check_shorts
+  description:
+    en: "Whether a video can be a YouTube Shorts: YouTube's two conditions (vertical or square; up to 3 minutes), what this video is, and which condition it fails. Ask it as soon as someone wants a Shorts, before any other question; give the person its message as it is. It only looks: nothing is uploaded."
+    uz: "Video YouTube Shorts bo'la oladimi: YouTube'ning ikki sharti (vertikal yoki kvadrat; 3 daqiqagacha), bu video qanaqa va qaysi shartga to'g'ri kelmaydi. Kimdir Shorts xohlasa, boshqa savollardan oldin darhol so'ra; message'ini odamga qanday bo'lsa shunday ber. Faqat qaraydi: hech narsa yuklanmaydi."
+  input_schema:
+    type: object
+    properties:
+      file: {type: string, description: "a video sent in this chat: its file name exactly as you got it"}
+      job_id: {type: string, description: "or a finished video of the video studio"}
+      url: {type: string, description: "or a public https:// link to the video file (measured only when it is uploaded)"}
+  returns:
+    type: object
+    required: [fits, conditions, message]
+    properties:
+      video: {type: string}
+      fits: {type: [boolean, "null"], description: "null: it could not be measured here"}
+      conditions:
+        type: array
+        items:
+          type: object
+          required: [condition, need, has, ok]
+          properties:
+            condition: {type: string, enum: [shape, length]}
+            need: {type: string}
+            has: {type: string}
+            ok: {type: [boolean, "null"]}
+      message: {type: string, description: "the conditions and which one fails, for the person, as it is"}
+  sample: {file: 20261117-101500-ab12cd-video.mp4}
+  demo:
+    video: 20261117-101500-ab12cd-video.mp4
+    fits: true
+    conditions:
+    - {condition: shape, need: "vertical (9:16) or square (1:1)", has: "vertical (1080×1920)", ok: true}
+    - {condition: length, need: up to 3 minutes, has: 48 s, ok: true}
+    message: "✅ This video can be a Shorts. YouTube's conditions:\n✅ Shape: vertical (9:16) or square (1:1). This video: vertical, 1080×1920.\n✅ Length: up to 3 minutes. This video: 48 s."
+- name: upload_video
+  description:
+    en: "Upload one video to the channel as a video or a Shorts (vertical or square, up to 3 minutes). The video: a file sent in this chat (its name as you got it), a finished studio video (job_id) or a public https link to a video file. The person chooses public, unlisted or private, and a playlist if any (one there, or a new one); publish_at puts it out at that time instead of now. A person approves the exact upload first."
+    uz: "Kanalga bitta videoni video yoki Shorts (vertikal yoki kvadrat, 3 daqiqagacha) qilib yuklash. Video: shu chatda yuborilgan fayl (nomi qanday kelgan bo'lsa), studiyaning tayyor videosi (job_id) yoki video faylga ochiq https havola. Public, unlisted yoki private ni va pleylistni (bor biri yoki yangisi) odam tanlaydi; publish_at bilan hozir emas, o'sha vaqtda chiqadi. Avval odam aynan shu yuklashni tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      file: {type: string, description: "a video sent in this chat: its file name exactly as you got it"}
+      job_id: {type: string, description: "or a finished video of the video studio"}
+      url: {type: string, description: "or a public https:// link to the video file itself (.mp4, .mov…)"}
+      kind: {type: string, enum: [video, shorts], description: "what the person said, never changed on your own: shorts (vertical or square, up to 3 minutes) when they said Shorts, else video. YouTube itself makes a Shorts of every vertical or square video of up to 3 minutes"}
+      asked: {type: string, enum: [shorts, video], description: "what the person themself said it should be, in this chat, whatever you think of the video: shorts when they said Shorts, video when they said an ordinary video"}
+      ordinary_video: {type: boolean, description: "only when this video was refused as a Shorts and the person, told why, agreed to an ordinary video; default false"}
+      title: {type: string, description: "at most 100 characters, no < or >"}
+      description: {type: string, description: "at most 5000 bytes, no < or >"}
+      tags: {type: array, items: {type: string}, description: "search words; all together at most 500 characters"}
+      privacy: {type: string, enum: [public, unlisted, private], description: "the person's choice: public (everyone), unlisted (only with the link) or private (only the channel)"}
+      publish_at: {type: string, description: "'YYYY-MM-DD HH:MM' on the company's clock: it waits as private and goes public then; empty = now"}
+      playlist: {type: string, description: "an existing playlist to put it in: its id or its exact title (playlists lists them)"}
+      new_playlist: {type: string, description: "or the title of a new playlist made for it"}
+      playlist_privacy: {type: string, enum: [public, unlisted, private], description: "a new playlist's privacy: the person's choice; empty = the video's"}
+      made_for_kids: {type: boolean, description: "true only when the video is made for children (YouTube's rule); default false"}
+      ai_made: {type: boolean, description: "true when it shows realistic people, places or events made or changed with AI (YouTube labels it)"}
+    required: [kind, asked, title, privacy]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id, link]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      link: {type: string, description: "a Shorts' opens in Shorts: give it exactly as it is"}
+      shorts: {type: boolean, description: "YouTube shows it in Shorts (by its shape and length)"}
+      privacy: {type: string}
+      publish_at: {type: [string, "null"]}
+      playlist: {type: [object, "null"]}
+      message: {type: string}
+  demo: {ok: true, id: dQw4demo017, link: "https://youtu.be/dQw4demo017", shorts: false, privacy: public, publish_at: null,
+         playlist: {id: PLdemo_sales, title: "Sotuv"}, message: "Uploaded to YouTube: https://youtu.be/dQw4demo017"}
+- name: create_playlist
+  description:
+    en: "Make a new playlist on the channel: its title, a description and public, unlisted or private (the person's choice). A person approves it first."
+    uz: "Kanalda yangi pleylist ochish: nomi, tavsifi va public, unlisted yoki private (odam tanlaydi). Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      title: {type: string, description: "at most 150 characters"}
+      description: {type: string, description: "at most 5000 characters"}
+      privacy: {type: string, enum: [public, unlisted, private]}
+    required: [title, privacy]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id, link]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      title: {type: string}
+      privacy: {type: string}
+      link: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: PLdemo_new, title: "Marketing", privacy: public, link: "https://www.youtube.com/playlist?list=PLdemo_new",
+         message: "Playlist made: Marketing"}
+- name: add_to_playlist
+  description:
+    en: "Put a video already on the channel into a playlist: the video by its id or link (videos lists them), the playlist by its id or exact title (playlists lists them). A person approves it first."
+    uz: "Kanaldagi videoni pleylistga qo'shish: video ID si yoki havolasi bilan (videos ro'yxati), pleylist ID si yoki aniq nomi bilan (playlists ro'yxati). Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      video: {type: string, description: "the video's id or its YouTube link"}
+      playlist: {type: string, description: "the playlist's id or its exact title"}
+    required: [video, playlist]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, video, playlist]
+    properties:
+      ok: {type: boolean}
+      video: {type: string}
+      playlist: {type: object}
+      link: {type: string}
+      message: {type: string}
+  demo: {ok: true, video: dQw4demo001, playlist: {id: PLdemo_sales, title: "Sotuv"},
+         link: "https://www.youtube.com/watch?v=dQw4demo001&list=PLdemo_sales", message: "Added to the playlist Sotuv"}
+- name: set_privacy
+  description:
+    en: "Make a video on the channel public, unlisted or private (the person's choice), or set a private video that has never been public to go public at a time. A person approves it first."
+    uz: "Kanaldagi videoni public, unlisted yoki private qilish (odam tanlaydi), yoki hali hech qachon public bo'lmagan private videoni belgilangan vaqtda public qilish. Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      video: {type: string, description: "the video's id or its YouTube link"}
+      privacy: {type: string, enum: [public, unlisted, private]}
+      publish_at: {type: string, description: "'YYYY-MM-DD HH:MM' on the company's clock: only for a private video never made public; it goes public then"}
+    required: [video, privacy]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id, privacy]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      privacy: {type: string}
+      publish_at: {type: [string, "null"]}
+      link: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: dQw4demo002, privacy: public, publish_at: null, link: "https://youtu.be/dQw4demo002",
+         message: "Now public: https://youtu.be/dQw4demo002"}
+- name: set_playlist_privacy
+  description:
+    en: "Make one of the channel's playlists public, unlisted or private (the person's choice): by its id or exact title (playlists lists them). The videos in it keep their own visibility (set_privacy changes a video's). A person approves it first."
+    uz: "Kanaldagi bitta pleylistni public, unlisted yoki private qilish (odam tanlaydi): ID si yoki aniq nomi bilan (playlists ro'yxati). Ichidagi videolarning o'z ko'rinishi o'zgarmaydi (videonikini set_privacy o'zgartiradi). Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      playlist: {type: string, description: "the playlist's id or its exact title"}
+      privacy: {type: string, enum: [public, unlisted, private], description: "the person's choice: public (everyone), unlisted (only with the link) or private (only the channel)"}
+    required: [playlist, privacy]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id, privacy]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      title: {type: string}
+      privacy: {type: string}
+      link: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: PLdemo_podcast, title: "Podkast", privacy: private, link: "https://www.youtube.com/playlist?list=PLdemo_podcast",
+         message: "The playlist «Podkast» is now Private (only the channel): https://www.youtube.com/playlist?list=PLdemo_podcast"}
+- name: delete_video
+  description:
+    en: "Delete one of the channel's videos for good (YouTube cannot bring it back), only when the person asks for it: the video by its id or link (videos lists them). A person approves it first, reading its title and link."
+    uz: "Kanaldagi bitta videoni butunlay o'chirish (YouTube uni qaytarib bera olmaydi), faqat odam so'raganda: video ID si yoki havolasi bilan (videos ro'yxati). Avval odam uning nomi va havolasini o'qib tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      video: {type: string, description: "the video's id or its YouTube link"}
+    required: [video]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      title: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: dQw4demo002, title: "Sotuv bo'limini qanday qurish kerak", message: "Deleted from YouTube: «Sotuv bo'limini qanday qurish kerak»"}
+- name: delete_playlist
+  description:
+    en: "Delete one of the channel's playlists, only when the person asks for it: by its id or exact title (playlists lists them). Its videos stay on the channel. A person approves it first."
+    uz: "Kanaldagi bitta pleylistni o'chirish, faqat odam so'raganda: ID si yoki aniq nomi bilan (playlists ro'yxati). Ichidagi videolar kanalda qoladi. Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      playlist: {type: string, description: "the playlist's id or its exact title"}
+    required: [playlist]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      title: {type: string}
+      message: {type: string}
+  demo: {ok: true, id: PLdemo_podcast, title: "Podkast", message: "Playlist deleted: «Podkast»; its videos stay on the channel"}
+- name: remove_from_playlist
+  description:
+    en: "Take a video out of one of the channel's playlists; the video stays on the channel. The video by its id or link, the playlist by its id or exact title. A person approves it first."
+    uz: "Videoni kanaldagi pleylistdan chiqarish; video kanalda qoladi. Video ID si yoki havolasi bilan, pleylist ID si yoki aniq nomi bilan. Avval odam tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      video: {type: string, description: "the video's id or its YouTube link"}
+      playlist: {type: string, description: "the playlist's id or its exact title"}
+    required: [video, playlist]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, video, playlist]
+    properties:
+      ok: {type: boolean}
+      video: {type: string}
+      playlist: {type: object}
+      message: {type: string}
+  demo: {ok: true, video: dQw4demo001, playlist: {id: PLdemo_sales, title: "Sotuv"}, message: "Taken out of the playlist «Sotuv»; the video stays on the channel"}

@@ -1,0 +1,15 @@
+# Once:   docker compose build && docker compose run --rm telegram-account login
+# Then:   docker compose up -d        (logs: docker compose logs -f)
+services:
+  telegram-account:
+    build: .
+    image: agentco/telegram-account
+    restart: unless-stopped
+    env_file: .env
+    # The API front listens only on the server's 127.0.0.1: the container shares the server's network to reach it.
+    network_mode: host
+    volumes:
+      - telegram-account:/data      # the session file: it opens the account, so it never leaves this volume
+
+volumes:
+  telegram-account:

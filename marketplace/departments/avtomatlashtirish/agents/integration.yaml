@@ -1,0 +1,19 @@
+id: integration
+order: 5
+name:
+  en: Integratsiya AI
+  uz: Integratsiya AI
+persona: null
+role:
+  en: Integratsiya AI
+  uz: Integratsiya AI
+kind: job
+tier: T0
+default: true
+prompt: ''
+tools:
+- builtin:notify
+status: partial
+sources:
+- finance-agent-2/src
+notes: ''

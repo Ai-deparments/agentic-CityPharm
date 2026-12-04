@@ -1,0 +1,131 @@
+id: talking-film
+version: 0.1.0
+name: {en: Films of a real person, uz: Haqiqiy odam bilan film}
+description:
+  en: >-
+    A screenplay of one to ten shots made into a finished vertical film: the person with their own face (character sheet)
+    and their own cloned voice, different camera angles, somebody else answering from the audience, silent moments,
+    applause. One approval names the exact words and the most credits it may cost; then every line is said, the shots are
+    made at the same time, a failed one is tried again, the lips are fixed where they did not follow the recording, and
+    the film is cut with the original recordings as its only voices, word-by-word captions and the hall's sound. It comes
+    to the chat it was asked in by itself. One shot is a single talking video made the same way.
+  uz: >-
+    Birdan o'ntagacha kadrli ssenariydan tayyor vertikal film: odam o'z yuzi (personaj varag'i) va o'z klon ovozi bilan, har
+    xil kamera rakurslari, zaldan javob beradigan boshqa odam, jim lahzalar, qarsak. Bitta tasdiq aniq so'zlarni va eng
+    ko'p kreditni ko'rsatadi; keyin har gap aytiladi, kadrlar parallel yasaladi, yiqilgani qayta uriniladi, lab yozuvga
+    mos kelmasa tuzatiladi, film faqat asl yozuvlar, so'zma-so'z subtitr va zal ovozi bilan yig'iladi. So'ralgan chatga o'zi
+    keladi. Bitta kadr — xuddi shu yo'l bilan yasalgan bitta gapiruvchi video.
+category: feature
+core: ">=0.4"
+provider: provider.py
+tools:
+- name: film_estimate
+  description:
+    en: "A screenplay's length and price before anything is made: say both numbers (credits, and at most) with the balance, and ask once. Free."
+    uz: "Hech narsa yasashdan oldin ssenariyning uzunligi va narxi: ikkala raqamni (kredit va eng ko'pi bilan) balans bilan ayting va bir marta so'rang. Tekin."
+  input_schema:
+    type: object
+    properties:
+      shots:
+        type: array
+        description: "the shots in order, 1 to 10, at most 60 seconds together"
+        items: &shot
+          type: object
+          properties:
+            camera: {type: string, description: "English: the camera's angle and distance, what is seen and what happens; for a single video also the gestures with their seconds (playbook: body-language)"}
+            speaker: {type: string, enum: [person, other, none], description: "person: the one of the character sheet; other: somebody else; none: a silent shot"}
+            line: {type: string, description: "the exact words, Uzbek in Latin letters, names as they are written, tags like [pause]; empty for a silent shot or a recording"}
+            recording: {type: string, description: "instead of line: a file from voiceover:recordings"}
+            spoken: {type: string, description: "only when the person said how a word is pronounced: the whole line as it must be said"}
+            seconds: {type: number, description: "a silent shot's length, 2-8"}
+            sfx: {type: string, enum: ["", applause], description: "applause that starts on this shot"}
+            shows_person: {type: boolean, description: "is the person of the character sheet in the picture (default yes, no when somebody else speaks)"}
+            looks_at: {type: string, enum: [audience, person, camera], description: "where they look: the hall (default on a stage), one person they talk to, the lens (default in a room)"}
+          required: [camera, speaker]
+      setting: {type: string, description: "English, once, shared by every shot: the place, the light, the people, the clothes and the one microphone"}
+      scene: {type: string, enum: [stage, room], description: "stage (default): an audience in a hall, the direction rules of a live event; room: anywhere else"}
+      language: {type: string, enum: [uz, ru, en], description: "what is spoken, default uz"}
+      aspect_ratio: {type: string, enum: ["9:16", "3:4", "1:1", "4:3", "16:9"], description: "default 9:16"}
+      other_voice: {type: string, description: "the voice ID of somebody else who speaks; empty = the one on the Connections page"}
+      character: {type: string, description: "whose character sheet; empty = the standing one"}
+    required: [shots, setting]
+- name: make_film
+  description:
+    en: "Make the film. A person approves the exact words and the most credits first; then everything happens by itself and the film comes to this chat in 15-25 minutes (a single shot in 5-15). Call it after their yes to film_estimate, once."
+    uz: "Filmni yasash. Avval odam aniq so'zlarni va eng ko'p kreditni tasdiqlaydi; keyin hammasi o'zi bo'ladi va film 15–25 daqiqada (bitta kadr 5–15 daqiqada) shu chatga keladi. film_estimate'ga \"ha\" dan keyin bir marta chaqiring."
+  input_schema:
+    type: object
+    properties:
+      shots:
+        type: array
+        description: "exactly as in film_estimate"
+        items: *shot
+      setting: {type: string}
+      scene: {type: string, enum: [stage, room]}
+      person: {type: string, description: "English: how the prompts call the person, e.g. the man from the reference photos (never their features); empty = the person from the reference photos"}
+      other_person: {type: string, description: "English, once: how the other one who speaks looks (age, clothes, hair, where they sit)"}
+      title: {type: string}
+      character: {type: string}
+      language: {type: string, enum: [uz, ru, en]}
+      aspect_ratio: {type: string, enum: ["9:16", "3:4", "1:1", "4:3", "16:9"]}
+      voice: {type: string, description: "the person's voice ID; empty = the standing one"}
+      other_voice: {type: string}
+      captions: {type: boolean, description: "word-by-word captions; default yes for a film, no for a single shot"}
+      ambience: {type: boolean, description: "the hall's murmur under the voices; default yes for a film on a stage"}
+      conversation: {type: integer, description: "leave out: the chat it was asked in"}
+      credits_most: {type: number, description: "leave out: the price the approval showed"}
+    required: [shots, setting]
+  write: true
+  preview: true
+- name: film_status
+  description:
+    en: "Where a film stands, shot by shot (the latest when none is named)."
+    uz: "Film qayerda turibdi, kadrma-kadr (aytilmasa oxirgisi)."
+  input_schema:
+    type: object
+    properties:
+      film: {type: integer}
+- name: film_again
+  description:
+    en: "Go on with a film that failed or was stopped (its finished shots are kept, only the rest is made), make named shots of a finished film again with a new camera or line, or cut it again with or without captions (free). A person approves it first, with its price."
+    uz: "Yiqilgan yoki to'xtatilgan filmni davom ettirish (tayyor kadrlar saqlanadi, faqat qolgani yasaladi), tayyor filmning aytilgan kadrlarini yangi kamera yoki gap bilan qayta yasash yoki subtitrli/subtitrsiz qayta yig'ish (tekin). Avval odam narxi bilan tasdiqlaydi."
+  input_schema:
+    type: object
+    properties:
+      film: {type: integer, description: "empty = the latest"}
+      shots:
+        type: array
+        description: "the shots to make again; empty = the failed ones"
+        items:
+          type: object
+          properties:
+            n: {type: integer}
+            camera: {type: string}
+            line: {type: string}
+          required: [n]
+      captions: {type: boolean}
+      credits_most: {type: number, description: "leave out: the price the approval showed"}
+  write: true
+  preview: true
+- name: stop_film
+  description:
+    en: "Stop a film that is being made: nothing new is started (what was already started is paid for)."
+    uz: "Yasalayotgan filmni to'xtatish: yangi narsa boshlanmaydi (boshlanganining puli ketgan)."
+  input_schema:
+    type: object
+    properties:
+      film: {type: integer, description: "empty = the latest"}
+grants:
+  marketing.montage: [film_estimate, make_film, film_status, film_again, stop_film]
+config:
+  max_credits: 300        # the most one film may cost, lip fixes and retries included
+  daily_credits: 0        # the most all films of one company day may cost; 0 = no daily limit
+  max_seconds: 60         # the longest film
+data_policy:
+  copies:
+    en: "each film's plan (its lines, camera notes, state, credits) in the company's database; its shots for 14 days in video/films and the film in video/out on its server. The lines go to the voice system and the photos, recordings and prompts to the video account, once a person approved the film"
+    uz: "har filmning rejasi (gaplari, kamera izohlari, holati, krediti) kompaniya bazasida; kadrlari 14 kun video/films da, film video/out da, o'z serverida. Odam tasdiqlagandan keyin gaplar ovoz tizimiga, rasmlar, yozuvlar va promptlar video akkauntiga boradi"
+  personal_data: true
+notes:
+  en: "Needs the Higgsfield account (creative: higgsfield-mcp) and ElevenLabs (voiceover) connected for real, and ffmpeg on the server. The person in it agreed to it. The company's own sounds: data/kreator/sounds/room.mp3 and applause.mp3; without them they are made once with ElevenLabs. The per-generation limit on Higgsfield's card applies to every shot and lip fix: 60 credits cover a 17-second lip fix. Method and direction rules: marketing-playbook topics film and body-language."
+  uz: "Higgsfield akkaunti (creative: higgsfield-mcp) va ElevenLabs (voiceover) haqiqiy ulangan bo'lishi, serverda ffmpeg kerak. Filmdagi odam rozi bo'lgan. Kompaniyaning o'z ovozlari: data/kreator/sounds/room.mp3 va applause.mp3; bo'lmasa ElevenLabs bilan bir marta yasaladi. Higgsfield kartochkasidagi bitta generatsiya chegarasi har kadr va lab tuzatishga tegishli: 60 kredit 17 soniyalik lab tuzatishni qoplaydi. Usul va rejissyorlik: marketing-playbook'ning film va body-language mavzulari."

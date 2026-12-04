@@ -1,0 +1,12 @@
+# Раз в минуту, в начале минуты: время берётся из настроек на каждом
+# запуске, поменяли в дашборде — работает без перезапуска.
+[Unit]
+Description=Taminot City Pharm: будить расписание раз в минуту
+
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=1s
+Unit=taminot-raspisanie.service
+
+[Install]
+WantedBy=timers.target

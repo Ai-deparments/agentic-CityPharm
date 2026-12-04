@@ -1,0 +1,46 @@
+# Our name, contact and prices, for `agentco quote` and `agentco license issue` (docs/licenses.md).
+# This file lives only on our machines (~/.agentco-vendor/vendor.yaml): never in the platform or a client's repository.
+# Every number below is an EXAMPLE. Put yours in, then delete the next line; until then every quote says EXAMPLE PRICES.
+example: true
+
+vendor:
+  name: "Your company"                   # on quotes
+  contact: "+998 90 000 00 00 · @your_telegram"   # on quotes, and in licenses: people see it when a license ends
+
+currency: USD                            # every price below is in this currency
+valid_days: 14                           # a quote is valid this long
+
+setup_fee: 1000                          # one-time, per company: installation and onboarding
+
+per_agent:                               # monthly, per AI staff member, by its model tier
+  T1: 15                                 # simple roles (Sonnet, effort low)
+  T2: 40                                 # standard (Sonnet, effort medium)
+  T3: 90                                 # the hardest roles (Sonnet, effort high)
+  job: 0                                 # code jobs: no model
+extra_copy: 0.5                          # each further copy of an agent (one per branch, per category) at this share
+
+departments:                             # optional: a department never costs more than this a month
+  leadership: 0                          # the CEO and COO come with every company
+
+agents: {}                               # optional: one agent's own monthly price, e.g. "moliya.head": 120
+
+packages:                                # monthly, per add-on package; 0 = included
+  knowledge: 0
+  recruiting: 20
+
+integration:                             # one-time, per system connected to the client's real data
+  default: 300
+  hh: 0                                  # just their token
+  elevenlabs: 0
+  groq: 0
+  whisper-local: 0
+
+api_costs: client                        # client: they pay Anthropic with their own API key (quotes show an estimate)
+                                         # resell: we pay it and add it to the monthly price
+api_markup: 1.0                          # with resell: our margin on model usage (1.2 = +20%)
+usd_rate: 1                              # with resell: our currency per US dollar (e.g. 12800 for UZS)
+
+tax:
+  name: QQS
+  rate: 12                               # percent
+  included: true                         # true: the prices above already include it

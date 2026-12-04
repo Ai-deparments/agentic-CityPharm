@@ -1,0 +1,23 @@
+id: marketing-page
+name: The Marketing page's copy (the platform's own)
+capabilities:
+- brand_page
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+default_mode: real      # the company's own copy, no outside system: real data unless company.yaml says otherwise
+env: []                 # no key: it reads what the runtime keeps in the company's own database
+tools:                  # the brand_page contract
+- brand_page
+- account_study         # what works on one account, from its own kept history
+data_policy:
+  copies:
+    en: "Nothing more: it reads the copy the runtime keeps of each brand's Instagram and ad account for the Marketing pages (the company's own database). Agents get numbers, captions and links of the brand's own posts, competitors' public numbers, and the seller desk's counts — never a customer's name or a Direct message."
+    uz: "Boshqa hech narsa: runtime Marketing sahifalari uchun har bir brendning Instagrami va reklama kabinetidan saqlaydigan nusxani o'qiydi (kompaniyaning o'z bazasi). Agentlar brendning o'z postlari raqamlari, izohlari va havolalarini, raqobatchilarning ochiq raqamlarini va sotuvchi panelining sonlarini oladi — hech qachon mijozning ismi yoki Direct xabarini emas."
+  personal_data: false
+notes:
+  en: "The platform's own (docs/marketing.md → Marketing pages): what the Marketing → Analytics page shows, for the agents. The runtime refreshes the copy every hour while the brand's Instagram (the social connector) and ad account are connected; the answer's as_of says when, and an older copy reaches the model with a note to say so. It answers inside the running company (the engine binds it to the company's database); `agentco check marketing-page --real` runs outside it and says so."
+  uz: "Platformaning o'zi (docs/marketing.md → Marketing sahifalari): Marketing → Analytics sahifasi ko'rsatadigan narsa, agentlar uchun. Brendning Instagrami (social konnektori) va reklama kabineti ulangan paytda runtime nusxani har soatda yangilaydi; javobdagi as_of qachonligini aytadi, eskiroq nusxa modelga shuni aytish haqidagi eslatma bilan boradi. Ishlayotgan kompaniya ichida javob beradi (engine uni kompaniya bazasiga ulaydi); `agentco check marketing-page --real` undan tashqarida ishlaydi va shuni aytadi."

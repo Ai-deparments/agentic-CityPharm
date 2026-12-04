@@ -1,0 +1,19 @@
+id: attendance
+name: Attendance devices
+capabilities:
+- attendance
+transport: python
+entry: tools.py
+modes: [mock]           # demo answers from the contract; real mode: fill in tools.py (docs/integrations.md)
+status: mock-only
+env: []
+tools: [attendance_day, attendance_period, work_schedules]   # the attendance contract (demo answers)
+data_policy:
+  copies:
+    en: Attendance events per employee
+    uz: Har bir xodimning davomat hodisalari
+  personal_data: true
+  retention_days: 365
+sources:
+- internal/scripts/hr-davomat.py
+- coordination-app/frontend/scripts/hr-snapshot.mjs

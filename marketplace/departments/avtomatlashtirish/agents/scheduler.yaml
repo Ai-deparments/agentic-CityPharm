@@ -1,0 +1,26 @@
+id: scheduler
+order: 3
+name:
+  en: Rejalashtirish (scheduler) AI
+  uz: Rejalashtirish (scheduler) AI
+persona: null
+role:
+  en: Rejalashtirish (scheduler) AI
+  uz: Rejalashtirish (scheduler) AI
+kind: job
+tier: T0
+default: true
+prompt: ''
+tools:
+- builtin:notify
+status: partial
+sources:
+- finance-agent/src
+- finance-agent-2/src
+- retail-taminot/backend/app/agents
+- field-service/lib
+- coordination-app/src
+- news-agent/news_agent
+notes:
+  en: 'Six separate schedulers: NestJS cron, APScheduler, systemd timers, launchd, Vercel cron.'
+  uz: 'Oltita alohida rejalashtiruvchi: NestJS cron, APScheduler, systemd taymerlari, launchd, Vercel cron.'

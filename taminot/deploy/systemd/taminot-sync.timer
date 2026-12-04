@@ -1,0 +1,12 @@
+# Выгрузка из учёта раз в ночь, в 04:30 по Ташкенту. Включать только на
+# одной машине и только после того, как подключён настоящий учёт.
+[Unit]
+Description=Taminot City Pharm: выгрузка из учёта раз в ночь
+
+[Timer]
+OnCalendar=*-*-* 04:30:00 Asia/Tashkent
+Persistent=true
+Unit=taminot-sync.service
+
+[Install]
+WantedBy=timers.target

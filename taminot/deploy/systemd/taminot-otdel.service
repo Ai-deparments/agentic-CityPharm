@@ -1,0 +1,26 @@
+# Отдел снабжения City Pharm на сервере: агенты, сторожа, кнопка и дашборд.
+# Шаблон: @ROOT@ и @PATH@ подставляет deploy/autostart_linux.sh --on.
+# Служба пользователя (systemctl --user), не системная: claude живёт в
+# учётке taminot и без неё не войдёт. Без linger (loginctl enable-linger
+# taminot, ставит root) служба живёт, только пока taminot в системе.
+[Unit]
+Description=Taminot City Pharm: отдел снабжения
+
+[Service]
+Type=simple
+WorkingDirectory=@ROOT@
+ExecStart=@ROOT@/deploy/run_all.sh
+Restart=always
+RestartSec=30
+# Как AbandonProcessGroup на маке: при остановке и перезапуске гасим
+# только сам скрипт (он гасит обе части дашборда), а сессии claude --bg,
+# сторожей и кнопку не трогаем — start_agents.sh пропустит живых.
+# Погасить весь отдел: ./start_agents.sh --stop
+KillMode=process
+Environment=PATH=@PATH@
+Environment=TZ=Asia/Tashkent
+StandardOutput=append:@ROOT@/logs/autostart.log
+StandardError=append:@ROOT@/logs/autostart.log
+
+[Install]
+WantedBy=default.target

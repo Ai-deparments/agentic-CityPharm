@@ -1,0 +1,83 @@
+id: video-watch
+name: Watching videos (frames here, Gemini when keyed)
+capabilities:
+- video
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env: []                # watch_video needs no key (ffmpeg, Pillow, numpy on the server); study_video GEMINI_API_KEY or OPENROUTER_API_KEY
+env_optional:
+- GEMINI_API_KEY
+- GEMINI_VIDEO_MODEL
+- GEMINI_VIDEO_DAILY_LIMIT
+- GEMINI_VIDEO_MAX_SECONDS
+- OPENROUTER_VIDEO_MODEL
+- OPENROUTER_VIDEO_MAX_MB
+- VIDEO_MAX_SECONDS
+- OPENROUTER_API_KEY
+- GROQ_API_KEY
+- ELEVENLABS_API_KEY
+- META_SYSTEM_USER_TOKEN
+- META_IG_USER_ID
+- META_BRANDS
+- VIDEO_YTDLP
+- VIDEO_YTDLP_COOKIES
+tools:        # the video contract (marketplace/capabilities/video.yaml)
+- watch_video
+- study_video
+- library          # the studio's: answered "switch to the video studio" (demo in demo mode)
+- get_cost
+- set_presenter
+- voice_sample
+- talking_video
+- photo_video
+- product_shot
+- product_ad
+- open_source
+- suggest_clips
+- cut_clip
+- ad_video
+- job_status
+- public_link
+data_policy:
+  copies:
+    en: "watch_video: a download stays in a private temporary folder on the server for 6 hours (so a close look at a part does not download it again), then it is deleted; its frames go to the company's model as pictures for that one question and are never kept; its sound goes to the company's speech service for the transcript. study_video: the video goes to Google's Gemini for that one analysis, through Google's own API with GEMINI_API_KEY (an uploaded file is deleted right after) or else through OpenRouter with OPENROUTER_API_KEY (inside the request, nothing stored there); a YouTube link is read by Google itself; only the text analysis comes back"
+    uz: "watch_video: yuklangan video serverdagi yopiq vaqtinchalik papkada 6 soat turadi (bir qismini yaqindan ko'rish uchun qayta yuklanmasligi uchun), keyin o'chiriladi; kadrlari shu bitta savol uchun kompaniya modeliga rasm bo'lib boradi va hech qachon saqlanmaydi; ovozi transkript uchun kompaniyaning nutq xizmatiga boradi. study_video: video shu bitta tahlil uchun Google Gemini'ga boradi: GEMINI_API_KEY bo'lsa Google'ning o'z API'si orqali (yuklangan fayl darhol o'chiriladi), bo'lmasa OPENROUTER_API_KEY bilan OpenRouter orqali (so'rov ichida, u yerda saqlanmaydi); YouTube havolasini Google o'zi o'qiydi; faqat matnli tahlil qaytadi"
+  personal_data: true
+notes:
+  en: "Ported from the owner's marketolog team (video_watch with its deep.py and sound.py, video_study, the video-deep-analysis skill). watch_video: the video is downloaded here; frames (dense on the first 3 seconds), contact sheets with each frame's number and time, the speech through the company's speech service (OPENROUTER_API_KEY, GROQ_API_KEY or ELEVENLABS_API_KEY; without one the words are not transcribed), and for a video or a part up to 5 minutes the deep breakdown measured with ffmpeg, Pillow and numpy, free: every cut and shot with one frame each, pacing, music sync against chance, loudness hits, silences, colours per shot, the voice and the music second by second; the agent's own model looks at the pictures (the engine's `_images`). study_video: Gemini 3.5 Flash-Lite by default, through Google's API with GEMINI_API_KEY or else through OpenRouter with OPENROUTER_API_KEY (google/gemini-3.5-flash-lite, the same price; the video inline, made smaller past OPENROUTER_VIDEO_MAX_MB, 15; openrouter.ai/docs/guides/overview/multimodal/videos) ($0.30 per million input tokens, video included, and $2.50 per million output tokens; about 263 tokens a second of video: about a cent a minute; ai.google.dev/gemini-api/docs/pricing, checked 2026-11-05), at most GEMINI_VIDEO_DAILY_LIMIT videos a day (50) of GEMINI_VIDEO_MAX_SECONDS (600). Sources: the company's own Instagram media through Meta's Graph API (a carousel's slides too) and files in its videos/ folder; another account's Instagram post, a YouTube or TikTok video only where the company set VIDEO_YTDLP=on (off by default; the owner's decision of 2026-11-05): yt-dlp downloads it (those sites' terms forbid automated downloading: the company's own risk, said to it); VIDEO_YTDLP_COOKIES names a cookies file inside the company's folder that the company put there itself; nothing here ever signs in. The marketolog's Apify fallbacks are left out. Every cost counts in the day's budget (both run without approval, like making an image)."
+  uz: "Egasining marketolog jamoasidan olingan (video_watch va uning deep.py, sound.py'si, video_study, video-deep-analysis skill'i). watch_video: video shu yerga yuklanadi; kadrlar (birinchi 3 soniyada zich), har kadr raqami va vaqti yozilgan kontakt varaqlar, nutq kompaniyaning nutq xizmati orqali (OPENROUTER_API_KEY, GROQ_API_KEY yoki ELEVENLABS_API_KEY; bo'lmasa so'zlar yozilmaydi), va 5 daqiqagacha video yoki qism uchun ffmpeg, Pillow va numpy bilan o'lchangan chuqur tahlil, bepul: har bir kesim va sahna bittadan kadri bilan, ritm, musiqa bilan moslik (tasodifga nisbatan), ovoz sakrashlari, jimliklar, sahnalar ranglari, ovoz va musiqa soniyama-soniya; rasmlarni agentning o'z modeli ko'radi (engine `_images`). study_video: standart Gemini 3.5 Flash-Lite, GEMINI_API_KEY bilan Google API'si orqali yoki bo'lmasa OPENROUTER_API_KEY bilan OpenRouter orqali (google/gemini-3.5-flash-lite, narxi bir xil; video so'rov ichida, OPENROUTER_VIDEO_MAX_MB (15) dan katta bo'lsa kichraytiriladi) (1 mln kirish tokeni $0.30, video ham, chiqish $2.50; video soniyasiga ~263 token: daqiqasiga taxminan bir sent; ai.google.dev/gemini-api/docs/pricing, 2026-11-05 da tekshirilgan), kuniga ko'pi bilan GEMINI_VIDEO_DAILY_LIMIT ta (50), GEMINI_VIDEO_MAX_SECONDS (600) soniyagacha. Manbalar: kompaniyaning o'z Instagram mediasi Meta Graph API orqali (karusel slaydlari ham) va videos/ papkasidagi fayllar; boshqa akkauntning Instagram posti, YouTube yoki TikTok videosi faqat kompaniya VIDEO_YTDLP=on qilgan bo'lsa (standart o'chiq; egasining 2026-11-05 qarori): yt-dlp yuklaydi (bu saytlar qoidalari avtomatik yuklashni taqiqlaydi: kompaniyaning o'z tavakkali, unga aytiladi); VIDEO_YTDLP_COOKIES — kompaniya o'zi papkasiga qo'ygan cookies fayli nomi; bu yerda hech narsa akkauntga kirmaydi. Marketologdagi Apify zaxira yo'llari olib tashlangan. Har bir xarajat kunlik byudjetda hisoblanadi (ikkalasi ham rasm yasash kabi tasdiqsiz ishlaydi)."
+sources:
+- https://ai.google.dev/gemini-api/docs/video-understanding
+- https://ai.google.dev/gemini-api/docs/pricing
+- https://openrouter.ai/docs/guides/overview/multimodal/videos
+- https://developers.facebook.com/docs/instagram-platform/reference/instagram-media
+- https://github.com/yt-dlp/yt-dlp
+docs: https://ai.google.dev/gemini-api/docs/video-understanding
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  GEMINI_API_KEY:
+    label: {en: "Gemini API key (for study_video, optional: without it the OpenRouter key is used)", uz: "Gemini API kaliti (study_video uchun, ixtiyoriy: bo'lmasa OpenRouter kaliti ishlatiladi)"}
+    where: {en: "Google AI Studio → Get API key (aistudio.google.com)", uz: "Google AI Studio → Get API key (aistudio.google.com)"}
+  GEMINI_VIDEO_MODEL:
+    label: {en: "Gemini model (optional)", uz: "Gemini modeli (ixtiyoriy)"}
+    where: {en: "Default gemini-3.5-flash-lite", uz: "Standart gemini-3.5-flash-lite"}
+    secret: false
+  OPENROUTER_VIDEO_MODEL:
+    label: {en: "Model for study_video through OpenRouter (optional)", uz: "OpenRouter orqali study_video modeli (ixtiyoriy)"}
+    where: {en: "Default google/gemini-3.5-flash-lite (one that takes video: openrouter.ai/models)", uz: "Standart google/gemini-3.5-flash-lite (videoni qabul qiladigan model: openrouter.ai/models)"}
+    secret: false
+  VIDEO_YTDLP:
+    label: {en: "Download other accounts' Instagram posts, YouTube and TikTok videos with yt-dlp (on/off)", uz: "Boshqa akkauntlarning Instagram postlari, YouTube va TikTok videolarini yt-dlp bilan yuklash (on/off)"}
+    where: {en: "on = competitors' public reels can be watched; those sites' terms forbid automated downloading: the company's own choice", uz: "on = raqobatchilarning ommaviy reelslarini ko'rish mumkin; bu saytlar qoidalari avtomatik yuklashni taqiqlaydi: kompaniyaning o'z tanlovi"}
+    secret: false
+  VIDEO_YTDLP_COOKIES:
+    label: {en: "Cookies file for yt-dlp (optional)", uz: "yt-dlp uchun cookies fayli (ixtiyoriy)"}
+    where: {en: "A file name inside the company's folder, e.g. secrets/instagram-cookies.txt (Netscape format, exported by the company itself)", uz: "Kompaniya papkasidagi fayl nomi, masalan secrets/instagram-cookies.txt (Netscape formati, kompaniya o'zi chiqargan)"}
+    secret: false
+  VIDEO_MAX_SECONDS:
+    label: {en: "Longest video watch_video downloads, in seconds (optional)", uz: "watch_video yuklaydigan eng uzun video, soniyada (ixtiyoriy)"}
+    where: {en: "Default 1800 (30 minutes)", uz: "Standart 1800 (30 daqiqa)"}
+    secret: false

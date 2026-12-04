@@ -1,0 +1,21 @@
+id: savdo
+number: 3
+name:
+  en: Sales
+  uz: Savdo Departamenti
+description:
+  en: SUN's server runs sales agents (Sarvar, Murabbiy, Chaqmoq, Vafo, Ovoz, Sotuv Desk) per Coordination's registry. Their code is not in this
+    folder, and they sell solar projects, not retail.
+  uz: Coordination reestriga ko'ra, SUN serverida sotuv agentlari ishlaydi (Sarvar, Murabbiy, Chaqmoq, Vafo, Ovoz, Sotuv Desk). Ularning kodi
+    bu papkada yo'q va ular chakana emas, quyosh loyihalarini sotadi.
+color: '#3F7FD9'
+category: department
+always_on: false
+default_enabled: false
+readiness: build
+director:
+  persona: Salmon
+  title: Savdo Direktori · CSO AI
+  order: 4
+sources:
+- internal/agents/tbsale

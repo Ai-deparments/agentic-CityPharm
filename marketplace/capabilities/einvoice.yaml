@@ -1,0 +1,46 @@
+id: einvoice
+name:
+  en: E-invoices
+  uz: Elektron hisob-fakturalar
+description:
+  en: >-
+    Electronic invoices (Didox, Faktura.uz, and others later): incoming and outgoing, with VAT and status. Only reads:
+    invoices are signed by people with their own e-signature.
+  uz: >-
+    Elektron hisob-fakturalar (Didox, Faktura.uz, keyinroq boshqalar): kiruvchi va chiquvchi, QQS va holati bilan.
+    Faqat o'qiydi: hisob-fakturalarni odamlar o'z ERI'si bilan imzolaydi.
+tools:
+- name: list_invoices
+  description:
+    en: "Invoices for a date range (default the last 30 days): incoming or outgoing, counterparty, amount, VAT, status."
+    uz: "Sana oralig'idagi hisob-fakturalar (standart oxirgi 30 kun): kiruvchi yoki chiquvchi, kontragent, summa, QQS, holat."
+  input_schema:
+    type: object
+    properties:
+      direction: {type: string, enum: [incoming, outgoing]}
+      date_from: {type: string, description: YYYY-MM-DD}
+      date_to: {type: string, description: YYYY-MM-DD}
+  returns:
+    type: object
+    required: [invoices]
+    properties:
+      invoices:
+        type: array
+        items:
+          type: object
+          required: [id, date, direction, amount, status]
+          properties:
+            id: {type: string}
+            number: {type: [string, "null"]}
+            date: {type: string}
+            direction: {type: string, enum: [incoming, outgoing]}
+            counterparty: {type: [string, "null"]}
+            tin: {type: [string, "null"]}
+            amount: {type: number}
+            vat: {type: [number, "null"]}
+            status: {type: string, description: "draft, sent, signed, rejected, cancelled"}
+  sample: {}
+  demo:
+    invoices:
+    - {id: demo-inv-118, number: "118", date: "2026-09-30", direction: incoming, counterparty: Demo Un Savdo, tin: "305111222", amount: 18600000, vat: 1992857, status: signed}
+    - {id: demo-inv-420, number: "420", date: "2026-09-29", direction: outgoing, counterparty: Demo Catering, tin: "306333444", amount: 9800000, vat: 1050000, status: sent}

@@ -1,0 +1,16 @@
+id: linko
+name: Linko (retail and distribution)
+capabilities: [pos, stock]
+transport: python
+entry: tools.py
+modes: [mock]                  # real once its _real_* calls are written and `./bin/agentco check linko --real` passes
+status: mock-only
+env: []
+tools: [list_branches, sales_summary, product_search, stock_levels, slow_movers, purchase_documents]   # the pos and stock contracts; optional: product_sales, customer_purchases, create_intake_draft
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: false
+notes:
+  en: "Demo only: real mode once Linko gives API access (integration is in its PRO plan, no public docs: ask info@linko.uz). Until then: its Excel exports through the Spreadsheets page."
+  uz: "Faqat sinov rejimi: Linko API ruxsat bergach haqiqiy rejim (integration is in its PRO plan, no public docs: ask info@linko.uz). Ungacha: Excel eksportlari Spreadsheets sahifasi orqali."
+docs: https://linko.uz

@@ -1,0 +1,97 @@
+id: legal
+name:
+  en: Laws
+  uz: Qonunlar
+description:
+  en: >-
+    The country's laws from an official source (lex.uz, through its official access only): search, one article's
+    current text, and recent changes. Answers that use them cite the article and its link.
+  uz: >-
+    Mamlakat qonunlari rasmiy manbadan (lex.uz, faqat rasmiy kirish orqali): qidiruv, bitta moddaning amaldagi matni va
+    yaqindagi o'zgarishlar. Ulardan foydalangan javoblar modda va havolasini keltiradi.
+tools:
+- name: search_law
+  description:
+    en: "Find laws and articles about a question (e.g. dismissal for absence, VAT for restaurants)."
+    uz: "Savol bo'yicha qonun va moddalarni topish (masalan, ishga kelmagani uchun bo'shatish, restoranlar uchun QQS)."
+  input_schema:
+    type: object
+    properties:
+      query: {type: string}
+    required: [query]
+  returns:
+    type: object
+    required: [results]
+    properties:
+      results:
+        type: array
+        items:
+          type: object
+          required: [code, title, url]
+          properties:
+            code: {type: string, description: "the act, e.g. Mehnat kodeksi"}
+            title: {type: string}
+            article: {type: [string, "null"]}
+            url: {type: string}
+            date: {type: [string, "null"]}
+  sample: {query: "mehnat shartnomasini bekor qilish"}
+  demo:
+    results:
+    - {code: "Mehnat kodeksi (demo)", title: "Ish beruvchining tashabbusi bilan mehnat shartnomasini bekor qilish", article: "161", url: "https://example.org/demo/law/labor-161", date: "2023-04-30"}
+- name: get_article
+  description:
+    en: "The current text of one article, with its link and the date of its version."
+    uz: "Bitta moddaning amaldagi matni, havolasi va tahriri sanasi bilan."
+  input_schema:
+    type: object
+    properties:
+      code: {type: string, description: "the act, e.g. Mehnat kodeksi"}
+      number: {type: string}
+    required: [code, number]
+  returns:
+    type: object
+    required: [code, number, text, url]
+    properties:
+      code: {type: string}
+      number: {type: string}
+      title: {type: [string, "null"]}
+      text: {type: string}
+      url: {type: string}
+      version_date: {type: [string, "null"]}
+  sample: {code: Mehnat kodeksi, number: "161"}
+  demo:
+    code: "Mehnat kodeksi (demo)"
+    number: "161"
+    title: "Ish beruvchining tashabbusi bilan mehnat shartnomasini bekor qilish"
+    text: "(demo matn) Bu yerda moddaning rasmiy manbadagi amaldagi matni bo'ladi."
+    url: "https://example.org/demo/law/labor-161"
+    version_date: "2023-04-30"
+- name: law_updates
+  description:
+    en: "Laws and changes published in the last N days (default 7)."
+    uz: "Oxirgi N kunda (standart 7) e'lon qilingan qonunlar va o'zgarishlar."
+  input_schema:
+    type: object
+    properties:
+      days: {type: integer}
+  returns:
+    type: object
+    required: [days, updates]
+    properties:
+      days: {type: integer}
+      updates:
+        type: array
+        items:
+          type: object
+          required: [title, date, url]
+          properties:
+            code: {type: [string, "null"]}
+            title: {type: string}
+            date: {type: string}
+            url: {type: string}
+            summary: {type: [string, "null"]}
+  sample: {days: 7}
+  demo:
+    days: 7
+    updates:
+    - {code: "Soliq kodeksi (demo)", title: "QQS hisob-fakturalari bo'yicha o'zgartirish (demo)", date: "2026-09-27", url: "https://example.org/demo/law/tax-update", summary: "(demo) Qisqa mazmun."}

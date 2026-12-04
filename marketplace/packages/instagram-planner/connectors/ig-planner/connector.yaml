@@ -1,0 +1,29 @@
+id: ig-planner
+name: Instagram planner (each brand's account, the company's queue)
+capabilities:
+- planner
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- META_BRANDS
+env_optional:
+- META_SYSTEM_USER_TOKEN         # the upload at the post's time (needs instagram_content_publish: Meta App Review)
+- META_API_VERSION
+tools:
+- channels
+- best_times
+- scheduled_posts
+- schedule_post
+- cancel_post
+data_policy:
+  copies:
+    en: "Each scheduled post in the instagram-planner package's table of the company's own database: brand, kind, video code, caption, time, status and the published link. best_times reads Meta's online_followers when asked and keeps nothing."
+    uz: "Har bir rejalashtirilgan post instagram-planner paketining kompaniya bazasidagi jadvalida: brend, turi, video kodi, matni, vaqti, holati va joylangan havolasi. best_times so'ralganda Meta'ning online_followers ma'lumotini o'qiydi va hech narsa saqlamaydi."
+  personal_data: false
+notes:
+  en: "Comes with the instagram-planner package. Agents plan videos only: a code the content bot gave (V-0412) or an https link to an .mp4/.mov, on one brand of META_BRANDS (key, name or @username; never guessed among several). The post is published at its time by the package, not by the agent."
+  uz: "instagram-planner paketi bilan keladi. Agentlar faqat video rejalashtiradi: kontent bot bergan kod (V-0412) yoki .mp4/.mov ga https havola, META_BRANDS dagi bitta brendga (kalit, nom yoki @username; bir nechta bo'lsa taxmin qilinmaydi). Post o'z vaqtida paket tomonidan joylanadi, agent tomonidan emas."

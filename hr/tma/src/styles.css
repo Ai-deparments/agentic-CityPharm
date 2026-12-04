@@ -1,0 +1,111 @@
+/* HR tokens on Telegram theme params (UX_SPECIFICATION §2.1).
+   Theme params drive surfaces and text; brand tokens drive actions and status.
+   Token names mirror web/src/styles/globals.css so both apps read as one product.
+   The brand colour is the company's (GET /api/auth/state → brand.color): src/lib/brand.ts sets --brand-color on
+   :root and the shades are mixed from it. Flat colours only. */
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --color-app: var(--tg-theme-secondary-bg-color, #fafafa);
+  --color-surface: var(--tg-theme-bg-color, #ffffff);
+  --color-ink: var(--tg-theme-text-color, #121828);
+  --color-ink-2: var(--tma-hint, #5e636b);
+  --color-ink-3: #a0a3ab;
+  --color-line: #ececec;
+  --color-subtle: #f4f5f6;
+  --color-skeleton: #eeeff1;
+
+  --color-primary: #121828;
+  --color-primary-fg: #ffffff;
+  --color-brand: var(--brand-color, #2d4bd8);
+  --color-brand-soft: color-mix(in oklab, var(--brand-color, #2d4bd8) 8%, #ffffff);
+  --color-focus: color-mix(in oklab, var(--brand-color, #2d4bd8) 40%, #ffffff);
+  --color-brand-on: var(--brand-on, #ffffff);
+  --color-danger: #e72925;
+  --color-danger-soft: #ffedea;
+  --color-violet: #7a4fe0;
+  --color-violet-soft: #f5eefe;
+  --color-neutral-soft: #f1f2f4;
+  --color-overlay: rgb(10 12 18 / 0.5);
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --shadow-card: 0 1px 2px rgb(18 24 40 / 0.03), 0 6px 16px -10px rgb(18 24 40 / 0.08);
+  --shadow-sheet: 0 -12px 40px -12px rgb(10 12 18 / 0.25);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.9, 0.3);
+
+  --animate-enter: tma-enter 220ms var(--ease-out) both;
+  --animate-item: tma-item 260ms var(--ease-out) both;
+  --animate-sheet: tma-sheet 280ms var(--ease-out) both;
+  --animate-fade: tma-fade 200ms var(--ease-out) both;
+  --animate-shimmer: tma-shimmer 1.6s ease-in-out infinite;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-app: var(--tg-theme-secondary-bg-color, #0f1117);
+  --color-surface: var(--tg-theme-bg-color, #1a1f2b);
+  --color-ink: var(--tg-theme-text-color, #f5f6f8);
+  --color-ink-2: var(--tma-hint, #9aa0aa);
+  --color-ink-3: #6f7785;
+  --color-line: #2a3140;
+  --color-subtle: #222836;
+  --color-skeleton: #252c3a;
+  --color-primary: color-mix(in oklab, var(--brand-color, #2d4bd8) 88%, #ffffff); /* navy is invisible on dark: the brand */
+  --color-primary-fg: var(--brand-on, #ffffff);
+  --color-brand: color-mix(in oklab, var(--brand-color, #2d4bd8) 55%, #ffffff);
+  --color-brand-soft: color-mix(in srgb, var(--brand-color, #2d4bd8) 18%, transparent);
+  --color-danger: #e5585c;
+  --color-danger-soft: rgb(229 88 92 / 0.18);
+  --color-violet: #a98bf5;
+  --color-violet-soft: rgb(169 139 245 / 0.18);
+  --color-neutral-soft: rgb(154 160 170 / 0.16);
+}
+
+@keyframes tma-enter { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+@keyframes tma-item { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes tma-sheet { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes tma-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tma-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* Base and component rules live in cascade layers: unlayered CSS would override every Tailwind utility
+   (e.g. `button { color: inherit }` beating `text-primary-fg`). */
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--color-app);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
+  }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+}
+
+@layer components {
+  .skeleton {
+    border-radius: 8px;
+    background: linear-gradient(90deg, var(--color-skeleton) 25%, color-mix(in srgb, var(--color-skeleton) 60%, var(--color-surface)) 50%, var(--color-skeleton) 75%);
+    background-size: 200% 100%;
+    animation: var(--animate-shimmer);
+  }
+  .press { transition: transform 130ms var(--ease-out), opacity 130ms var(--ease-out); }
+  .press:active { transform: scale(0.98); opacity: 0.9; }
+  .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 12px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}

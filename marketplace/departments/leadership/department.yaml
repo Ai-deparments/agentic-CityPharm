@@ -1,0 +1,17 @@
+id: leadership
+number: 0
+name:
+  en: Leadership
+  uz: Rahbariyat
+color: '#1B2233'
+category: leadership
+always_on: true
+default_enabled: true
+readiness: core
+description:
+  en: CEO and COO agents. Installed for every company.
+  uz: CEO va COO agentlari. Har bir kompaniyaga o'rnatiladi.
+sources:
+- OpenExecutive/packages/core/openexecutive/orchestrator
+- internal/agents/jarvis
+- coordination-app/src (agent registry)

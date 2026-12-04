@@ -1,0 +1,37 @@
+id: higgsfield
+name: Higgsfield (image and video)
+capabilities:
+- creative
+transport: python
+entry: tools.py
+modes:
+- mock
+- real
+status: ready
+env:
+- HIGGSFIELD_KEY_ID
+- HIGGSFIELD_KEY_SECRET
+tools:        # the creative contract (marketplace/capabilities)
+- get_cost
+- generate_image
+- generate_video
+- generation_status
+data_policy:
+  copies:
+    en: nothing — the prompt goes to Higgsfield and the result stays at Higgsfield (at least seven days); only its link comes back
+    uz: hech narsa — prompt Higgsfield'ga boradi va natija Higgsfield'da qoladi (kamida yetti kun); faqat havolasi qaytadi
+notes:
+  en: "Higgsfield's own API (docs.higgsfield.ai), pay as you go in US dollars, charged only for completed generations. Images use Soul 2 by default; a video model's path and request come from the client's Higgsfield console into .env (HIGGSFIELD_VIDEO_MODEL, HIGGSFIELD_VIDEO_BODY). Safety in code: no generation above HIGGSFIELD_MAX_USD (default 3) or without a known price, and every price must fit in the day's budget, where it is counted (generations run without approval). Built from the public docs; checked against a fake API until a client's key arrives."
+  uz: "Higgsfield'ning o'z API'si (docs.higgsfield.ai), AQSh dollarida foydalanganingizcha to'lov, faqat tugagan generatsiyalar uchun. Rasmlar standart holatda Soul 2; video modelining yo'li va so'rovi mijozning Higgsfield konsolidan .env ga yoziladi (HIGGSFIELD_VIDEO_MODEL, HIGGSFIELD_VIDEO_BODY). Xavfsizlik kodda: HIGGSFIELD_MAX_USD dan (standart 3) qimmat yoki narxi noma'lum generatsiya yo'q, har bir narx kunlik byudjetga sig'ishi kerak va unda hisoblanadi (generatsiya tasdiqsiz ishlaydi). Ochiq hujjatlardan yasalgan; mijoz kaliti kelguncha soxta API'da tekshirilgan."
+sources:
+- https://docs.higgsfield.ai/docs
+- creator-agent/kreator-agent/agent/.claude/skills/higgsfield/SKILL.md
+docs: https://docs.higgsfield.ai/
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  HIGGSFIELD_KEY_ID:
+    label: {en: "Key ID", uz: "Kalit ID"}
+    where: {en: "Higgsfield console → API keys", uz: "Higgsfield konsoli → API keys"}
+    secret: false
+  HIGGSFIELD_KEY_SECRET:
+    label: {en: "Key secret", uz: "Kalit siri"}
+    where: {en: "Higgsfield console → API keys (shown once, when the key is made)", uz: "Higgsfield konsoli → API keys (kalit yaratilganda bir marta ko'rsatiladi)"}

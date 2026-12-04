@@ -1,0 +1,42 @@
+# FICTIONAL example company used by tests and demos. Real companies live in their own private repositories.
+company:
+  id: demo-fastfood
+  name: Demo Burger
+  industry_pack: fast-food        # retail-clothing | fast-food | solar
+  language: uz                    # uz | ru | en
+  timezone: Asia/Tashkent
+  currency: UZS
+
+llm:
+  api_key_env: ANTHROPIC_API_KEY  # one Claude API key per company, billed to that company
+  daily_budget_usd: 25
+
+executive:
+  provider: builtin               # builtin = our CEO agent · openexecutive = Open Executive as the CEO layer
+
+# Departments: on / off. Inside a department, single agents can be switched on or off.
+departments:
+  data:
+    enabled: true
+    agents:
+      auditor: off
+  taminot:
+    enabled: true
+    agents:
+      head:
+        authority: {level: propose, spend_limit_uzs: 20000000, approver: owner}
+  sifat: on
+  hr: on
+  bi: on
+  moliya: off
+  savdo: off
+  marketing: off
+
+connectors:
+  pos: {use: billz, mode: mock}                 # mock = demo data · real = their system · off = connect later
+  stock: {use: billz, mode: mock}
+  attendance: {use: attendance, mode: off}
+  inspection: {use: inspections, mode: off}
+
+people:
+  - {name: Owner, telegram_id: null, owner: true}

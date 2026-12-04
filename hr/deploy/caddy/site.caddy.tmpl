@@ -1,0 +1,19 @@
+# @MARK@
+# @BREND@ — deploy/install.sh yozadi (/etc/caddy/sites/@XIZMAT@.caddy); qoʻlda oʻzgartirsangiz, --bajar qayta yozib yuboradi.
+@DOMEN@ {
+	encode zstd gzip
+	request_body {
+		max_size 60MiB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		# "?" — faqat ilova oʻzi qoʻymagan boʻlsa. Content-Security-Policy ni bu yerda QOʻYMAYMIZ: ilova uni oʻzi beradi
+		# (sahifalar, Telegram Mini App va /brand/logo uchun alohida); bu yerdagisi ilovanikini almashtirib yuborardi.
+		?X-Content-Type-Options "nosniff"
+		?Referrer-Policy "strict-origin-when-cross-origin"
+		?Permissions-Policy "camera=(), microphone=(), payment=(), usb=(), geolocation=(self)"
+		-Server
+		-X-Powered-By
+	}
+	reverse_proxy 127.0.0.1:@PORT@
+}

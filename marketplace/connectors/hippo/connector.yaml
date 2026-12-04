@@ -1,0 +1,16 @@
+id: hippo
+name: Hippo (retail, EDI and ERP)
+capabilities: [pos, stock]
+transport: python
+entry: tools.py
+modes: [mock]                  # real once its _real_* calls are written and `./bin/agentco check hippo --real` passes
+status: mock-only
+env: []
+tools: [list_branches, sales_summary, product_search, stock_levels, slow_movers, purchase_documents]   # the pos and stock contracts; optional: product_sales, customer_purchases, create_intake_draft
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: false
+notes:
+  en: "Demo only: real mode once Hippo gives API access (no public docs: ask hippo.uz). Until then: its Excel exports through the Spreadsheets page."
+  uz: "Faqat sinov rejimi: Hippo API ruxsat bergach haqiqiy rejim (no public docs: ask hippo.uz). Ungacha: Excel eksportlari Spreadsheets sahifasi orqali."
+docs: https://hippo.uz

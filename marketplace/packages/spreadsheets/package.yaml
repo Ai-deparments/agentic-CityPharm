@@ -1,0 +1,31 @@
+id: spreadsheets
+version: 0.1.0
+name: {en: Spreadsheets as a data source, uz: Jadvallar ma'lumot manbai sifatida}
+description:
+  en: >-
+    The company's own Excel or CSV files, or its Google Sheets, answer the agents' sales and stock questions instead of
+    demo data: sales, stock, a price list, purchase orders. Set on the monitor's Spreadsheets page (the columns are
+    guessed from their names, a person confirms them); a newer file is read from the next question on. A file needs no
+    API and no outside service; a Google sheet is read through Google's official Sheets API with the company's own
+    service account, which the sheet is shared with.
+  uz: >-
+    Kompaniyaning o'z Excel yoki CSV fayllari yoki Google Sheets jadvallari agentlarning savdo va qoldiq savollariga
+    demo ma'lumot o'rniga javob beradi: savdo, qoldiq, narxlar ro'yxati, xarid buyurtmalari. Monitoringning Jadvallar
+    sahifasida sozlanadi (ustunlar nomidan taxmin qilinadi, odam tasdiqlaydi); yangi fayl keyingi savoldan o'qiladi.
+    Faylga API va tashqi xizmat kerak emas; Google jadvali Google'ning rasmiy Sheets API orqali kompaniyaning o'z
+    service account'i bilan o'qiladi, jadval shu akkauntga ulashiladi.
+category: integration
+core: ">=0.4"
+provider: null                 # data only: its connector `sheets` (connectors/sheets) does the work
+config:
+  tables: {}                   # set on the Spreadsheets page: kind → {file, sheet, header_row, columns: {field: column name}}
+                               # or a Google sheet: kind → {source: {google: <address or id>, range: "Sotuv!A1:F"}, sheet,
+                               # header_row, columns}; the key: GOOGLE_SERVICE_ACCOUNT_JSON in the company's .env
+data_policy:
+  copies:
+    en: "Nothing: the files stay in the company's sheets/ folder and Google sheets in Google; both are read when the agents ask (a Google sheet's rows are kept in memory for a minute)."
+    uz: "Hech narsa: fayllar kompaniyaning sheets/ papkasida, Google jadvallari Google'da qoladi; ikkalasi ham agentlar so'raganda o'qiladi (Google jadvali qatorlari bir daqiqa xotirada turadi)."
+  personal_data: false
+notes:
+  en: "Kinds of tables and their columns: tables.yaml. Reading: agentco/sheets.py. Excel stores a formula's last value: save the file in Excel before uploading it. Google Sheets (connectors/sheets/gsheets.py): make a service account in Google Cloud with the Google Sheets API turned on, add a JSON key, put the key's content on one line into .env as GOOGLE_SERVICE_ACCOUNT_JSON, share the sheet with the account's e-mail as Viewer, and set the table's source: {google: <the sheet's address>, range: \"Sheet1!A1:Z\"} (range optional; the columns are mapped as for a file)."
+  uz: "Jadval turlari va ularning ustunlari: tables.yaml. O'qish: agentco/sheets.py. Excel formulaning oxirgi qiymatini saqlaydi: yuklashdan oldin faylni Excelda saqlang. Google Sheets (connectors/sheets/gsheets.py): Google Cloud'da Google Sheets API yoqilgan service account yarating, JSON kalit qo'shing, kalit mazmunini bir qatorda .env ga GOOGLE_SERVICE_ACCOUNT_JSON sifatida yozing, jadvalni akkaunt e-pochtasiga Viewer qilib ulashing va jadval manbasini yozing: source: {google: <jadval manzili>, range: \"Sheet1!A1:Z\"} (range shart emas; ustunlar fayldagidek moslanadi)."

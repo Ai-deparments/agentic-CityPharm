@@ -1,0 +1,16 @@
+id: alipos
+name: AliPOS (restaurant POS)
+capabilities: [pos, stock]
+transport: python
+entry: tools.py
+modes: [mock]                  # real once its _real_* calls are written and `./bin/agentco check alipos --real` passes
+status: mock-only
+env: []
+tools: [list_branches, sales_summary, product_search, stock_levels, slow_movers, purchase_documents]   # the pos and stock contracts; optional: product_sales, customer_purchases, create_intake_draft
+data_policy:
+  copies: {en: nothing, uz: hech narsa}
+  personal_data: false
+notes:
+  en: "Demo only: real mode once AliPOS gives API access (the API is in its Enterprise plan: ask info@alipos.uz). Until then: its Excel exports through the Spreadsheets page."
+  uz: "Faqat sinov rejimi: AliPOS API ruxsat bergach haqiqiy rejim (the API is in its Enterprise plan: ask info@alipos.uz). Ungacha: Excel eksportlari Spreadsheets sahifasi orqali."
+docs: https://alipos.uz

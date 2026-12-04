@@ -1,0 +1,20 @@
+id: moysklad
+name: MoySklad (sales and warehouse)
+capabilities: [pos, stock]
+transport: python
+entry: tools.py
+modes: [mock, real]
+status: ready
+env: [MOYSKLAD_TOKEN]
+tools: [list_branches, sales_summary, product_search, stock_levels, slow_movers, purchase_documents]   # the pos and stock contracts; optional: create_intake_draft
+data_policy: {copies: {en: nothing, uz: hech narsa}, personal_data: false}
+notes:
+  en: "MoySklad JSON API 1.2 with the company's token (MoySklad → Settings → Users → token, or an integration's token) in MOYSKLAD_TOKEN. Made with agentco make connector; real mode built from dev.moysklad.ru: check it with ./bin/agentco check moysklad --real on the first client."
+  uz: "Kompaniya tokeni bilan MoySklad JSON API 1.2 (MoySklad → Sozlamalar → Foydalanuvchilar → token yoki integratsiya tokeni), MOYSKLAD_TOKEN ga yoziladi. agentco make connector bilan yasalgan; haqiqiy rejim dev.moysklad.ru asosida: birinchi mijozda ./bin/agentco check moysklad --real bilan tekshiring."
+sources:
+- https://dev.moysklad.ru/doc/api/remap/1.2/
+docs: https://dev.moysklad.ru/
+env_help:          # what the web page asks for each key (agentco/apps/pages/services/data.py)
+  MOYSKLAD_TOKEN:
+    label: {en: "API token", uz: "API tokeni"}
+    where: {en: "MoySklad → Settings → Users → Token (or an integration's token)", uz: "MoySklad → Sozlamalar → Foydalanuvchilar → Token (yoki integratsiya tokeni)"}

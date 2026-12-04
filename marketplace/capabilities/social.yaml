@@ -1,0 +1,445 @@
+id: social
+name:
+  en: Social media
+  uz: Ijtimoiy tarmoqlar
+description:
+  en: >-
+    The company's own social media accounts (Instagram directly; through Metricool also Facebook, TikTok, YouTube,
+    LinkedIn, X and others): statistics, what people love, comments, competitors and publishing. Comments come without
+    their authors; competitors only through official APIs.
+  uz: >-
+    Kompaniyaning o'z ijtimoiy tarmoq akkauntlari (Instagram to'g'ridan-to'g'ri; Metricool orqali Facebook, TikTok,
+    YouTube, LinkedIn, X va boshqalar ham): statistika, odamlar nimani yoqtiradi, izohlar, raqobatchilar va joylash.
+    Izohlar muallifsiz keladi; raqobatchilar faqat rasmiy API orqali.
+tools:
+- name: account_stats
+  description:
+    en: "The account for the last N days: followers, reach, profile views, interactions, shares, saves; with audience=true also who the followers are (age, gender, city)."
+    uz: "Akkaunt oxirgi N kunda: obunachilar, qamrov, profil ko'rishlar, faollik, ulashish, saqlash; audience=true bilan obunachilar kimligi ham (yosh, jins, shahar)."
+  input_schema:
+    type: object
+    properties:
+      days: {type: integer, description: "1–30, default 7"}
+      audience: {type: boolean, description: "also the followers' age, gender and city"}
+      network: {type: string, description: "instagram (default), facebook, tiktok, youtube, linkedin, x…: only a network the company's system has"}
+      brand: {type: string, description: "which brand's account when the company has several (its name or Instagram username, e.g. Brand A); empty = the only one, or every brand for account_stats"}
+  returns:
+    type: object
+    required: [account, days, totals]
+    properties:
+      account: {type: string}
+      followers: {type: [integer, "null"]}
+      days: {type: integer}
+      totals: {type: object}
+      audience: {type: object}
+  sample: {days: 7}
+  demo:
+    account: "@demo_brand"
+    followers: 12480
+    days: 7
+    totals: {reach: 41200, profile_views: 1270, accounts_engaged: 2140, likes: 1830, comments: 96, shares: 402, saves: 311}
+    brands:                             # a company with several brands (META_BRANDS): each one's account, then the sums
+    - {brand: Brand A, account: "@demo_brand", followers: 9480, totals: {reach: 30100}}
+    - {brand: Brand B, account: "@demo_brand_b", followers: 3000, totals: {reach: 11100}}
+- name: account_days
+  optional: true
+  description:
+    en: "The account day by day for the last N days: each day's reach and new followers, and over the whole period how many people it reached (each once) and how many times its posts and stories were viewed."
+    uz: "Akkaunt oxirgi N kunda kunma-kun: har kunning qamrovi va yangi obunachilari, butun davr bo'yicha esa necha kishiga yetgani (har biri bir marta) va post hamda storislar necha marta ko'rilgani."
+  input_schema:
+    type: object
+    properties:
+      days: {type: integer, description: "1–30, default 30 (Instagram keeps new followers by day for 30 days)"}
+      brand: {type: string, description: "which brand's account when the company has several (its name or Instagram username, e.g. Brand A); empty = the only one"}
+  returns:
+    type: object
+    required: [account, days, totals]
+    properties:
+      account: {type: string}
+      followers: {type: [integer, "null"]}
+      days:
+        type: array
+        items:
+          type: object
+          required: [day]
+          properties:
+            day: {type: string}
+            reach: {type: [integer, "null"]}
+            new_followers: {type: [integer, "null"]}
+      totals: {type: object}
+  sample: {days: 30}
+  demo:
+    account: "@demo_brand"
+    followers: 12480
+    days:
+    - {day: "2026-10-06", reach: 5200, new_followers: 41}
+    - {day: "2026-10-07", reach: 6100, new_followers: 55}
+    totals: {reach: 9800, views: 31200, new_followers: 96}
+- name: post_stats
+  description:
+    en: "Every recent post with reach, views, likes, comments, shares, saves and watch time; averages by format, the best posting hours and weekdays, and the posts people loved most and least (ranked by shares and saves per 100 people reached)."
+    uz: "Har bir yaqindagi post: qamrov, ko'rishlar, layk, izoh, ulashish, saqlash va ko'rish vaqti; format bo'yicha o'rtacha, eng yaxshi soatlar va hafta kunlari, eng ko'p va eng kam yoqtirilgan postlar (100 kishiga ulashish va saqlash bo'yicha)."
+  input_schema:
+    type: object
+    properties:
+      days: {type: integer, description: "1–365, default 30"}
+      limit: {type: integer, description: "default 25, at most 200 (above 50 read page by page: one call a post, a long read)"}
+      network: {type: string, description: "instagram (default), facebook, tiktok, youtube, linkedin, x…: only a network the company's system has"}
+      brand: {type: string, description: "which brand's account when the company has several (its name or Instagram username, e.g. Brand A); empty = the only one, or every brand for account_stats"}
+  returns:
+    type: object
+    required: [posts]
+    properties:
+      posts:
+        type: array
+        items:
+          type: object
+          required: [id, date, type, reach, likes, comments, shares, saves]
+          properties:
+            id: {type: string}
+            date: {type: string}
+            type: {type: string}
+            caption: {type: [string, "null"]}
+            reach: {type: integer}
+            likes: {type: integer}
+            comments: {type: integer}
+            shares: {type: integer}
+            saves: {type: integer}
+      by_format: {type: object}
+      best_hours: {type: array, description: "the hours these posts went up (the company's clock), the best by average reach: posts, avg_reach, avg_engagement_pct"}
+      best_days: {type: array, description: "the weekdays, the same way"}
+      top: {type: array}
+      bottom: {type: array}
+      more_in_period: {type: boolean, description: "true when the period has more posts than were read (limit): the best and worst above are of the newest ones only"}
+      note: {type: string, description: "with more_in_period: how to read the whole period"}
+  sample: {days: 30}
+  demo:
+    posts:
+    - {id: demo-post-1, date: "2026-09-28 19:00", type: reel, caption: "Oshxonamiz ichidan 👀", reach: 38400, likes: 2650, comments: 188, shares: 910, saves: 420}
+    - {id: demo-post-2, date: "2026-09-26 12:00", type: photo, caption: "Narxlar yangilandi", reach: 540, likes: 12, comments: 1, shares: 0, saves: 1}
+    by_format: {reel: {posts: 1, avg_reach: 38400}, photo: {posts: 1, avg_reach: 540}}
+    best_hours: [{hour: "19:00", avg_reach: 38400, avg_engagement_pct: 10.9, posts: 1}]
+    best_days: [{day: "Sunday", avg_reach: 38400, avg_engagement_pct: 10.9, posts: 1}]
+    top: [{id: demo-post-1, score: 20.6}]
+    bottom: [{id: demo-post-2, score: 3.1}]
+- name: stories
+  optional: true
+  description:
+    en: "The account's stories up now (Instagram keeps a story and its numbers only for its 24 hours): each one's time, type, reach, views, replies, shares, follows, profile visits, link taps and how people moved through it (taps forward and back, exits, swipes to the next account, the share that left), with the totals. Meta gives other apps no likes of a story. The last 30 days' stories, kept while they were up, are on brand_page."
+    uz: "Akkauntning hozir turgan storislari (Instagram storis va uning raqamlarini faqat 24 soat saqlaydi): har birining vaqti, turi, qamrovi, ko'rishlari, javoblari, ulashishlari, obuna bo'lganlar, profilga kirishlar, havola bosishlar va odamlar undan qanday o'tgani (oldinga va orqaga bosish, chiqib ketish, keyingi akkauntga o'tish, chiqib ketganlar ulushi), jami bilan. Meta storis layklarini boshqa ilovalarga bermaydi. Oxirgi 30 kun storislari, turgan paytida saqlangani, brand_page da."
+  input_schema:
+    type: object
+    properties:
+      network: {type: string, description: "instagram (default): only a network the company's system has"}
+      brand: {type: string, description: "which brand's account when the company has several (its name or Instagram username, e.g. Brand A); empty = the only one"}
+  returns:
+    type: object
+    required: [account, count, stories]
+    properties:
+      account: {type: string}
+      count: {type: integer}
+      stories:
+        type: array
+        items:
+          type: object
+          required: [id, date, type, reach, views]
+          properties:
+            id: {type: string}
+            date: {type: string}
+            type: {type: string}
+            reach: {type: integer}
+            views: {type: integer}
+            replies: {type: integer}
+            shares: {type: integer}
+            follows: {type: integer}
+            profile_visits: {type: integer}
+            link_clicks: {type: integer}
+            exits: {type: integer}
+            exits_pct: {type: [number, "null"]}
+      totals: {type: object}
+      note: {type: string}
+  sample: {}
+  demo:
+    account: "@demo_brand"
+    count: 2
+    stories:
+    - {id: demo-story-1, date: "2026-10-08 18:20", type: video, reach: 1840, views: 2110, replies: 6, shares: 9, follows: 2, profile_visits: 41, link_clicks: 0, interactions: 15, taps_forward: 1180, taps_back: 52, exits: 240, next_account: 190, exits_pct: 11.4}
+    - {id: demo-story-2, date: "2026-10-08 12:05", type: photo, reach: 1210, views: 1390, replies: 1, shares: 2, follows: 0, profile_visits: 18, link_clicks: 23, interactions: 3, taps_forward: 820, taps_back: 20, exits: 210, next_account: 140, exits_pct: 15.1}
+    totals: {stories: 2, avg_reach: 1525, avg_views: 1750, replies: 7, shares: 11, follows: 2, profile_visits: 59, link_clicks: 23, exits: 450}
+    note: "Instagram keeps a story and its numbers only for its 24 hours: these are the ones up now."
+- name: comments
+  description:
+    en: "Recent comments on the company's own posts (text, date, likes, answered or not), never who wrote them: what people ask for, praise and complain about."
+    uz: "Kompaniyaning o'z postlaridagi yaqindagi izohlar (matn, sana, layk, javob berilganmi) — kim yozgani hech qachon berilmaydi: odamlar nimani so'rayapti, maqtayapti va nimadan norozi."
+  input_schema:
+    type: object
+    properties:
+      days: {type: integer, description: "1–30, default 7"}
+      limit: {type: integer, description: "at most 300, default 100"}
+      network: {type: string, description: "instagram (default), facebook, tiktok, youtube, linkedin…: only a network the company's system has"}
+      brand: {type: string, description: "which brand's account when the company has several (its name or Instagram username, e.g. Brand A); empty = the only one, or every brand for account_stats"}
+  returns:
+    type: object
+    required: [count, comments]
+    properties:
+      count: {type: integer}
+      unanswered: {type: integer}
+      comments:
+        type: array
+        items:
+          type: object
+          required: [text, date]
+          properties:
+            text: {type: [string, "null"]}
+            date: {type: string}
+            likes: {type: [integer, "null"]}
+            answered: {type: [boolean, "null"]}
+  sample: {days: 7}
+  demo:
+    count: 3
+    unanswered: 2
+    comments:
+    - {text: "Narxi qancha?", date: "2026-09-29 20:14", likes: 3, answered: false}
+    - {text: "Sergeli tumaniga yetkazib berasizlarmi?", date: "2026-09-29 21:02", likes: 1, answered: false}
+    - {text: "Juda mazali ekan, rahmat!", date: "2026-09-28 13:40", likes: 6, answered: true}
+- name: competitor_posts
+  description:
+    en: "A competitor's public business account: followers, posts per week, engagement by format and their best and recent posts, each with its type (reel, carousel, photo) and link — watch the strongest with video:watch_video (official APIs only, no scraping)."
+    uz: "Raqobatchining ochiq biznes akkaunti: obunachilar, haftasiga postlar, format bo'yicha faollik, eng yaxshi va oxirgi postlari — har biri turi (reels, karusel, rasm) va havolasi bilan; eng kuchlilarini video:watch_video bilan ko'r (faqat rasmiy API, scraping yo'q)."
+  input_schema:
+    type: object
+    properties:
+      username: {type: string, description: "their username, e.g. @brand"}
+      limit: {type: integer, description: "recent posts to read, at most 30, default 12"}
+      days: {type: integer, description: "instead of limit: every post of the last N days (at most 90), read page by page"}
+      network: {type: string, description: "instagram (default), facebook, youtube, x…: only a network the company's system has"}
+      brand: {type: string, description: "which brand's account when the company has several (its name or Instagram username, e.g. Brand A); empty = the only one, or every brand for account_stats"}
+    required: [username]
+  returns:
+    type: object
+    required: [account, recent]
+    properties:
+      account: {type: string}
+      followers: {type: [integer, "null"]}
+      posts_per_week: {type: [number, "null"]}
+      avg_engagement_pct: {type: [number, "null"]}
+      top: {type: array, description: "the best posts by engagement: date, type, caption, likes, comments, engagement_pct, link"}
+      recent: {type: array, description: "the recent posts, the same fields"}
+  sample: {username: "@rival_brand"}
+  demo:
+    account: "@rival_brand"
+    followers: 24300
+    posts_per_week: 4.5
+    avg_engagement_pct: 2.1
+    top: [{date: "2026-09-25", type: reel, caption: "Qanday tayyorlanadi 👀", likes: 1800, comments: 64, engagement_pct: 7.7, link: "https://www.instagram.com/p/RIVA001/"}]
+    recent: [{date: "2026-09-25", type: reel, caption: "Qanday tayyorlanadi 👀", likes: 1800, comments: 64, engagement_pct: 7.7, link: "https://www.instagram.com/p/RIVA001/"}]
+- name: direct_messages
+  optional: true
+  description:
+    en: "The account's Direct conversations of the last N days: the last messages of each with who wrote them (customer or company), whether the customer is waiting for an answer and whether Instagram's 24-hour reply window is still open. Customers are numbered, never named."
+    uz: "Akkauntning oxirgi N kundagi Direct suhbatlari: har birining oxirgi xabarlari va ularni kim yozgani (mijoz yoki kompaniya), mijoz javob kutyaptimi va Instagram'ning 24 soatlik javob oynasi hali ochiqmi. Mijozlar raqamlanadi, hech qachon ismi aytilmaydi."
+  input_schema:
+    type: object
+    properties:
+      days: {type: integer, description: "1–30, default 7"}
+      waiting_only: {type: boolean, description: "only conversations whose last message is the customer's"}
+      limit: {type: integer, description: "at most 50 conversations, default 20"}
+      brand: {type: string, description: "which brand's account when the company has several (its name or Instagram username, e.g. Brand A); empty = the only one"}
+  returns:
+    type: object
+    required: [days, count, waiting, conversations]
+    properties:
+      days: {type: integer}
+      count: {type: integer}
+      waiting: {type: integer}
+      conversations:
+        type: array
+        items:
+          type: object
+          required: [customer, last_at, waiting, messages]
+          properties:
+            customer: {type: string}
+            last_at: {type: string}
+            waiting: {type: boolean}
+            window_open: {type: boolean}
+            messages: {type: array}
+  sample: {days: 7}
+  demo:
+    days: 7
+    count: 2
+    waiting: 1
+    conversations:
+    - {customer: "#1", last_at: "2026-10-30 18:40", waiting: true, window_open: true, messages: [{from: customer, at: "2026-10-30 18:40", text: "Narxi qancha?"}]}
+    - {customer: "#2", last_at: "2026-10-29 12:05", waiting: false, window_open: false, messages: [{from: customer, at: "2026-10-29 12:00", text: "Toshkentga yetkazib berasizmi?"}, {from: company, at: "2026-10-29 12:05", text: "Ha, 1 kun ichida"}]}
+- name: publish_readiness
+  description:
+    en: "Whether each brand's Instagram account can be posted to: its settings (the account id, the token), then, with the real system, the account read with that token, the publishing permission and today's publishing quota; and what publishing makes (photos, reels, stories, carousels of 2–10) from public https links. Reads only."
+    uz: "Har bir brendning Instagram akkauntiga post qo'yib bo'ladimi: sozlamalari (akkaunt ID, token), keyin haqiqiy tizimda — akkaunt shu token bilan o'qiladimi, post qo'yish ruxsati va bugungi post limiti; va nimalar qo'yiladi (rasm, reels, story, 2–10 slaydli karusel) — ochiq https havolalardan. Faqat o'qiydi."
+  optional: true                 # a system may leave it out: its agents work without it
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "one brand (its name or Instagram username); empty = every brand"}
+  returns:
+    type: object
+    required: [brands]
+    properties:
+      mode: {type: string}
+      brands:
+        type: array
+        items:
+          type: object
+          required: [brand, ready, checks]
+          properties:
+            brand: {type: string}
+            instagram: {type: string}
+            ready: {type: boolean}
+            missing: {type: array, items: {type: string}}
+            checks:
+              type: array
+              items:
+                type: object
+                required: [id, ok]
+                properties:
+                  id: {type: string}
+                  ok: {type: [boolean, "null"], description: "true, false, or null when it could not be told"}
+      kinds: {type: object, description: "can: what is published today; cannot: not yet"}
+      media: {type: string}
+      note: {type: string}
+      as_of: {type: string}
+  sample: {}
+  demo:
+    mode: mock
+    brands:
+    - {brand: "Alfa", instagram: alfa_official, ready: false, missing: [connector_real], checks: [{id: connector_real, ok: false}, {id: ig_user_id, ok: true}, {id: token, ok: true, var: IG_TOKEN_ALFA, kind: instagram}]}
+    kinds: {can: [photo, reel, story, carousel], cannot: []}
+    media: "a public https:// link (Instagram fetches it from there)"
+    as_of: "2026-10-08 09:00"
+- name: direct_readiness
+  description:
+    en: "Whether each brand's Instagram Direct can be read and answered (the AI seller, the agents): its settings (the account id, the token, the page for a Facebook token), then, with the real system, Meta letting it read the conversations, the permission to answer, and the account's messages sent to the company's app (the webhook). Reads only: no message is sent."
+    uz: "Har bir brendning Instagram Direct'ini o'qib va javob yozib bo'ladimi (AI sotuvchi, agentlar): sozlamalari (akkaunt ID, token, Facebook tokeni uchun sahifa), keyin haqiqiy tizimda — Meta suhbatlarni o'qishga ruxsat beradimi, javob yozish ruxsati, akkaunt xabarlari kompaniya ilovasiga yuboriladimi (webhook). Faqat o'qiydi: hech qanday xabar yuborilmaydi."
+  optional: true
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "one brand (its name or Instagram username); empty = every brand"}
+  returns:
+    type: object
+    required: [brands]
+    properties:
+      mode: {type: string}
+      brands:
+        type: array
+        items:
+          type: object
+          required: [brand, ready, checks]
+          properties:
+            brand: {type: string}
+            instagram: {type: string}
+            ready: {type: boolean}
+            missing: {type: array, items: {type: string}}
+            checks:
+              type: array
+              items:
+                type: object
+                required: [id, ok]
+                properties:
+                  id: {type: string}
+                  ok: {type: [boolean, "null"], description: "true, false, or null when it could not be told"}
+      note: {type: string}
+      as_of: {type: string}
+  sample: {}
+  demo:
+    mode: mock
+    brands:
+    - {brand: "Alfa", instagram: alfa_official, ready: false, missing: [connector_real], checks: [{id: connector_real, ok: false}, {id: ig_user_id, ok: true}, {id: token, ok: true, var: IG_TOKEN_ALFA, kind: instagram}]}
+    as_of: "2026-10-08 09:00"
+- name: account_check
+  description:
+    en: "Whether each brand's own ids and tokens work and are its own: the Instagram token (does it work, until when), the Instagram account id (read with that token, its username the brand's), the Facebook page (its linked Instagram the brand's, not another brand's), the ads token, the ad account (its state, and the brand's Instagram added to it) and each competitor (found by business discovery). Reads only; for the Brands page, not for agents."
+    uz: "Har bir brendning ID va tokenlari ishlayaptimi va o'zinikimi: Instagram tokeni (ishlayaptimi, qachongacha), Instagram akkaunt ID (shu token bilan o'qiladimi, username brendnikimi), Facebook sahifa (unga ulangan Instagram brendnikimi, boshqa brendniki emasmi), reklama tokeni, reklama kabineti (holati va brend Instagrami unga qo'shilganmi) va har bir raqobatchi (business discovery orqali topiladimi). Faqat o'qiydi; Brands sahifasi uchun, agentlar uchun emas."
+  optional: true                 # a system may leave it out: the Brands page then says so
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "one brand (its key, name or Instagram username); empty = every brand"}
+      main_only: {type: boolean, description: "the company's main token alone (META_SYSTEM_USER_TOKEN)"}
+      token: {type: string, description: "one token the brands use, by its .env name (IG_TOKEN_…, META_ADS_TOKEN…)"}
+  returns:
+    type: object
+    required: [brands]
+    properties:
+      mode: {type: string}
+      brands:
+        type: array
+        items:
+          type: object
+          required: [brand, ready, checks]
+          properties:
+            brand: {type: string}
+            key: {type: string}
+            instagram: {type: string}
+            ready: {type: boolean}
+            missing: {type: array, items: {type: string}}
+            checks:
+              type: array
+              items:
+                type: object
+                required: [id, ok]
+                properties:
+                  id: {type: string}
+                  ok: {type: [boolean, "null"], description: "true, false, or null when it could not be told"}
+      note: {type: string}
+      as_of: {type: string}
+  sample: {}
+  demo:
+    mode: mock
+    brands:
+    - {brand: "Alfa", key: alfa, instagram: alfa_official, ready: false, missing: [connector_real], checks: [{id: connector_real, ok: false}, {id: ig_user_id, ok: true}, {id: ig_token, ok: true, var: IG_TOKEN_ALFA}, {id: page_id, ok: true}, {id: ad_account_id, ok: true}]}
+    note: "the Instagram system is in demo mode: only the settings were checked; Meta itself was not asked"
+    as_of: "2026-10-08 09:00"
+- name: publish_post
+  description:
+    en: "Publish a photo, reel, story or carousel (2–10 pictures and videos in one post) on the company's account, now. The media: a photo or video sent in the chat, by its file name exactly as it came, or a public https link. A person approves the exact post first; once approved it goes out at once."
+    uz: "Kompaniya akkauntiga rasm, reels, storis yoki karusel (bitta postda 2–10 ta rasm va video) joylash, hozir. Media: chatda yuborilgan rasm yoki video, fayl nomi qanday kelgan bo'lsa shunday, yoki ochiq https havola. Avval odam aynan shu postni tasdiqlaydi; tasdiqlangach darhol joylanadi."
+  input_schema:
+    type: object
+    properties:
+      kind: {type: string, enum: [photo, reel, story, carousel]}
+      media_url: {type: string, description: "photo, reel, story: the file's name as it was sent in the chat (20261114-101500-a1b2c3-video.mp4), or a public https link to the image or video"}
+      media_urls: {type: array, items: {type: string}, description: "carousel: 2–10 file names or public https links of its pictures and videos, in their order"}
+      caption: {type: string, description: "the caption (not for stories): at most 2200 characters and 30 hashtags"}
+      network: {type: string, description: "instagram (default), facebook, tiktok…: only a network the company's system has"}
+      brand: {type: string, description: "which brand's account when the company has several (its name or Instagram username, e.g. Brand A); empty = the only one, or every brand for account_stats"}
+    required: [kind]
+  write: true
+  preview: true
+  returns:
+    type: object
+    required: [ok, id]
+    properties:
+      ok: {type: boolean}
+      id: {type: string}
+      link: {type: [string, "null"]}
+  demo: {ok: true, id: demo-post-17, link: "https://www.instagram.com/p/DEMO017/"}
+pulse:                                  # the owner's business page (docs/business-home.md)
+- id: social.followers
+  name: {en: Followers, uz: Obunachilar}
+  tool: account_stats
+  args: {days: 1}
+  value: followers
+  compare: yesterday_close
+  slot: second
+  rank: 3
+  every: 360
+  breakdown: {rows: "brands[]", label: brand, value: followers}
+- id: social.reach_week
+  name: {en: Reach in 7 days, uz: 7 kunlik qamrov}
+  tool: account_stats
+  args: {days: 7}
+  value: totals.reach
+  slot: second
+  rank: 4
+  every: 720
+  breakdown: {rows: "brands[]", label: brand, value: totals.reach}

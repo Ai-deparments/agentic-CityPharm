@@ -1,0 +1,80 @@
+id: jobs
+name:
+  en: Job market
+  uz: Mehnat bozori
+description:
+  en: >-
+    Vacancies and candidates on job sites through their official APIs (hh.uz, and others later): who is hiring for a
+    role, what they pay, and which candidates fit. Without the company's paid access a search link is given instead.
+  uz: >-
+    Ish saytlaridagi vakansiyalar va nomzodlar, ularning rasmiy API'si orqali (hh.uz, keyinroq boshqalar): kim yollayapti,
+    qancha to'layapti va qaysi nomzodlar mos. Kompaniyaning pullik ruxsati bo'lmasa, o'rniga qidiruv havolasi beriladi.
+tools:
+- name: vacancy_search
+  description:
+    en: "Open vacancies for a role — who is hiring and what they pay."
+    uz: "Lavozim bo'yicha ochiq vakansiyalar — kim yollayapti va qancha to'layapti."
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: 'role and skills, e.g. "oshpaz", "python dasturchi"'}
+      city: {type: string, description: "e.g. Toshkent, Samarqand; empty = the whole country"}
+      per_page: {type: integer}
+    required: [text]
+  returns:
+    type: object
+    required: [items]
+    properties:
+      found: {type: [integer, "null"]}
+      items:
+        type: array
+        items:
+          type: object
+          required: [title]
+          properties:
+            title: {type: [string, "null"]}
+            employer: {type: [string, "null"]}
+            city: {type: [string, "null"]}
+            salary: {type: [string, "null"]}
+            url: {type: [string, "null"]}
+      search_link: {type: string}
+  sample: {text: oshpaz}
+  demo:
+    found: 2
+    items:
+    - {title: "Oshpaz (lavash, shaurma)", employer: Demo Fastfood A, city: Toshkent, salary: "6000000–8000000 UZS", url: "https://example.org/demo/vacancy/1"}
+    - {title: Kassir, employer: Demo Fastfood B, city: Toshkent, salary: "4500000–5500000 UZS", url: "https://example.org/demo/vacancy/2"}
+- name: resume_search
+  description:
+    en: "Candidates (resumes) for a role, without contacts; needs the company's paid access to the site's resume database."
+    uz: "Lavozim bo'yicha nomzodlar (rezyumelar), kontaktlarsiz; kompaniyaning saytdagi rezyume bazasiga pullik ruxsati kerak."
+  input_schema:
+    type: object
+    properties:
+      text: {type: string, description: role and skills}
+      city: {type: string, description: "e.g. Toshkent, Samarqand; empty = the whole country"}
+      experience: {type: string, enum: [noExperience, between1And3, between3And6, moreThan6], description: years of experience}
+      per_page: {type: integer}
+    required: [text]
+  returns:
+    type: object
+    required: [items]
+    properties:
+      found: {type: [integer, "null"]}
+      items:
+        type: array
+        items:
+          type: object
+          required: [title]
+          properties:
+            title: {type: [string, "null"]}
+            city: {type: [string, "null"]}
+            age: {type: [integer, "null"]}
+            experience_years: {type: [number, "null"]}
+            last_job: {type: [string, "null"]}
+            url: {type: [string, "null"]}
+  sample: {text: oshpaz}
+  demo:
+    found: 1
+    items:
+    - {title: "Oshpaz, 5 yil fastfud tajribasi", city: Toshkent, age: 29, experience_years: 5.2, last_job: "Demo Burger, bosh oshpaz", url: "https://example.org/demo/resume/1"}

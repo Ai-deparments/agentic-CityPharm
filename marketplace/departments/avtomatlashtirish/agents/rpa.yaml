@@ -1,0 +1,18 @@
+id: rpa
+order: 6
+name:
+  en: RPA (robot avtomatika) AI
+  uz: RPA (robot avtomatika) AI
+persona: null
+role:
+  en: RPA (robot avtomatika) AI
+  uz: RPA (robot avtomatika) AI
+kind: job
+tier: T0
+default: false
+prompt: ''
+tools:
+- builtin:notify
+status: none
+sources: []
+notes: ''

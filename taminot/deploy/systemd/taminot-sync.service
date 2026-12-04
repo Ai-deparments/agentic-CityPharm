@@ -1,0 +1,13 @@
+# Выгрузка из учёта клиента (только чтение): ask.sh sync.
+# Пока источник — демо, таймер не включать.
+[Unit]
+Description=Taminot City Pharm: выгрузка из учёта
+
+[Service]
+Type=oneshot
+WorkingDirectory=@ROOT@
+ExecStart=/bin/bash @ROOT@/scripts/ask.sh sync
+Environment=PATH=@PATH@
+Environment=TZ=Asia/Tashkent
+StandardOutput=append:@ROOT@/logs/sync.log
+StandardError=append:@ROOT@/logs/sync.log

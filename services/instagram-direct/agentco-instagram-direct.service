@@ -1,0 +1,26 @@
+# Without Docker, beside a native install (README.md → Without Docker). An example: change client-acme and agentco-acme
+# to the company's folder and its runtime unit (systemctl list-units "agentco-*").
+# Copy to /etc/systemd/system/, check once (README), then: systemctl enable --now agentco-instagram-direct
+[Unit]
+Description=Agent Company: Instagram Direct answered by the agents
+After=network-online.target agentco-acme.service
+Wants=network-online.target
+
+[Service]
+WorkingDirectory=/root/agentco/instagram-direct
+# IG_ACCESS_TOKEN, IG_APP_SECRET and IG_VERIFY_TOKEN (mode 600); the front's key is read from the company's own .env
+EnvironmentFile=/root/agentco/instagram-direct/.env
+Environment=COMPANY_ENV=/root/agentco/client-acme/.env
+Environment=IG_STATE=/root/agentco/instagram-direct/state
+Environment=AGENTCO_API_URL=http://127.0.0.1:8300
+ExecStart=/root/agentco/instagram-direct/.venv/bin/python bridge.py
+Restart=always
+RestartSec=10
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ReadWritePaths=/root/agentco/instagram-direct/state
+
+[Install]
+WantedBy=multi-user.target

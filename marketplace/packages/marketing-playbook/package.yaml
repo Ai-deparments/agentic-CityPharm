@@ -1,0 +1,59 @@
+id: marketing-playbook
+version: 0.1.0
+name: {en: Marketing playbook, uz: Marketing qo'llanmasi}
+description:
+  en: >-
+    The methods of a working marketing team, for the Marketing department's agents: content plans, video scripts, AI
+    video and image prompts, content and sales copy, design (composition, typography, colour, formats, the text layer),
+    account and competitor analysis, ad decisions (stop / keep / scale) and boosts, the weekly report, and notes on three
+    advertising classics (Hopkins, Schwartz, Halbert). Agents read a topic when they need it; nothing is added to every
+    question. Ported from the owner's marketolog team (Hermes) and rewritten for this platform's tools and rules.
+  uz: >-
+    Ishlayotgan marketing jamoasining usullari, Marketing bo'limi agentlari uchun: kontent-reja, video ssenariy, AI video va
+    rasm promptlari, kontent va sotuv matnlari, dizayn (kompozitsiya, tipografika, rang, formatlar, matn qatlami), akkaunt va
+    raqobatchilar tahlili, reklama qarorlari (to'xtatish / davom / kengaytirish) va boost, haftalik hisobot hamda uchta
+    reklama klassikasi (Hopkins, Schwartz, Halbert) bo'yicha konspektlar. Agent mavzuni kerak bo'lganda o'qiydi; har bir
+    savolga qo'shilmaydi. Egasining marketolog jamoasidan (Hermes) olinib, shu platforma vositalari va qoidalariga moslab
+    qayta yozilgan.
+category: feature
+core: ">=0.2"
+provider: provider.py
+tools:
+- name: topics
+  description:
+    en: "The playbook's topics (id, title, what it is for); the ones written for you come first. Read one with read."
+    uz: "Qo'llanma mavzulari (id, nomi, nima uchun); sizga yozilganlari birinchi. Bittasini read bilan o'qing."
+  input_schema:
+    type: object
+    properties: {}
+- name: read
+  description:
+    en: "One topic of the playbook in full (a long one in parts): the method to follow before doing that kind of work."
+    uz: "Qo'llanmaning bitta mavzusi to'liq (uzuni qismlarga bo'lingan): shu turdagi ishdan oldin amal qilinadigan usul."
+  input_schema:
+    type: object
+    properties:
+      topic: {type: string, description: "a topic id from topics, e.g. content-plan"}
+      part: {type: integer, description: "1, 2 … for a long topic (default 1)"}
+    required: [topic]
+- name: search
+  description:
+    en: "Search the whole playbook by words (e.g. 'hook first 2 seconds', 'frequency CTR fatigue'): the best passages with their topic."
+    uz: "Butun qo'llanmadan so'zlar bo'yicha qidirish (masalan 'hook birinchi 2 soniya', 'frequency CTR charchoq'): eng mos parchalar mavzusi bilan."
+  input_schema:
+    type: object
+    properties:
+      query: {type: string}
+      top_k: {type: integer, description: "how many passages, default 3, at most 8"}
+    required: [query]
+grants:
+  marketing: [topics, read, search]
+config: {}
+data_policy:
+  copies:
+    en: nothing — the playbook ships with the package and reads no company data
+    uz: hech narsa — qo'llanma paket bilan keladi va kompaniya ma'lumotlarini o'qimaydi
+  personal_data: false
+notes:
+  en: "Plain Markdown in library/<topic>.md with a short header (title, for, about, source): a new topic is a new file. The company's own facts (brand, audience, prices, red lines) are not here: they are its knowledge documents (knowledge:search). The ads topics adapt coreyhaines31/marketingskills and claude-ads (MIT, LICENSE-marketingskills). Book topics are notes in our own words; the books themselves are not shipped."
+  uz: "library/<topic>.md dagi oddiy Markdown, qisqa sarlavhasi bilan (title, for, about, source): yangi mavzu — yangi fayl. Kompaniyaning o'z faktlari (brend, auditoriya, narxlar, qizil chiziqlar) bu yerda emas: ular uning bilim hujjatlarida (knowledge:search). Reklama mavzulari coreyhaines31/marketingskills va claude-ads (MIT, LICENSE-marketingskills) dan moslashtirilgan. Kitob mavzulari o'z so'zlarimiz bilan yozilgan konspektlar; kitoblarning o'zi paketda yo'q."

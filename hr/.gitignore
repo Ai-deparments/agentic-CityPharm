@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+hrapp/apps/pages/static/app/
+build/
+*.log
+.DS_Store
+.env
+company.private.yaml
+hrapp.egg-info/

@@ -1,0 +1,150 @@
+id: brand_page
+name:
+  en: The Marketing page's numbers
+  uz: Marketing sahifasi raqamlari
+description:
+  en: >-
+    What the Marketing → Analytics page shows for a brand, read from the copy the platform keeps of its Instagram and
+    its ad account (refreshed every hour while they are connected): followers and their growth, reach and views of the
+    last 30 days, every recent post with its numbers, who the followers are, competitors, the ads and the people who
+    came. Its date says how fresh it is, and it answers even when the live Instagram tools are not connected. The
+    platform's own data: no outside system is called.
+  uz: >-
+    Marketing → Analytics sahifasi brend uchun ko'rsatadigan narsa, platforma uning Instagrami va reklama kabinetidan
+    saqlaydigan nusxadan o'qiladi (ular ulangan paytda har soatda yangilanadi): obunachilar va ularning o'sishi, oxirgi
+    30 kun qamrovi va ko'rishlari, har bir yaqindagi post raqamlari bilan, obunachilar kimligi, raqobatchilar, reklama
+    va kelgan odamlar. Sanasi qanchalik yangi ekanini aytadi va jonli Instagram vositalari ulanmagan bo'lsa ham javob
+    beradi. Platformaning o'z ma'lumoti: tashqi tizim chaqirilmaydi.
+fresh_hours: 26                         # the copy is read every hour: older means the live connection stopped
+tools:
+- name: brand_page
+  description:
+    en: "One brand's Marketing page, as the runtime last read it: followers (and 30 days ago), new followers, reach and views of the last 30 days, reach by day, every recent post with reach, views, likes, comments, shares, saves, watch time and engagement, the stories of the last 30 days (kept while each was up: reach, views, replies, shares, profile visits, link taps, exits), the audience (cities, age, gender), months, competitors and their topics, the ads (spend, leads, conversations, campaigns) and the people who wrote to the seller. With no brand: every brand's headline numbers. Its as_of is when it was read."
+    uz: "Bitta brendning Marketing sahifasi, runtime oxirgi marta o'qiganidek: obunachilar (va 30 kun oldin), yangi obunachilar, oxirgi 30 kun qamrovi va ko'rishlari, kunlik qamrov, har bir yaqindagi post qamrovi, ko'rishi, layki, izohi, ulashishi, saqlashi, tomosha vaqti va faolligi bilan, oxirgi 30 kun storislari (turgan paytida saqlangan: qamrov, ko'rishlar, javoblar, ulashishlar, profilga kirishlar, havola bosishlar, chiqib ketishlar), auditoriya (shaharlar, yosh, jins), oylar, raqobatchilar va mavzulari, reklama (sarf, lidlar, yozishmalar, kampaniyalar) va sotuvchiga yozgan odamlar. Brendsiz: har bir brendning asosiy raqamlari. as_of — qachon o'qilgani."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "the brand's name or its Instagram username; empty = every brand's headline numbers"}
+  returns:
+    type: object
+    required: [brands]
+    properties:
+      as_of: {type: [string, "null"], description: "when the copy was read, on the company's clock"}
+      brands: {type: array, description: "every brand kept: name, account, followers, new followers, reach and views of 30 days, posts in 30 days"}
+      brand: {type: [string, "null"]}
+      account: {type: [string, "null"]}
+      tiles: {type: object}
+      followers_30_days_ago: {type: [integer, "null"]}
+      reach_by_day: {type: array}
+      posts: {type: array, description: "the last 30 days' posts, newest first: date, kind, caption, link, reach, views, likes, comments, shares, saves, watch_s, engagement_pct, save_share_pct"}
+      best_times: {type: [object, "null"], description: "when our own posts (90 days kept) and stories (30 days) went up and how they did, on the company's clock: by_hour and by_weekday (posts, avg_reach, avg_engagement_pct), stories_by_hour (stories, avg_views, avg_exits_pct), best (hour_by_reach, hour_by_engagement, weekday_by_reach, story_hour_by_views: only an hour or day with at least 2)"}
+      stories: {type: [object, "null"], description: "the last 30 days' stories, as kept while each was up: count, averages and the totals, and each one newest first (date, kind, reach, views, replies, shares, follows, profile_visits, link_clicks, exits_pct)"}
+      audience: {type: [object, "null"]}
+      months: {type: array}
+      competitors: {type: [object, "null"]}
+      ads: {type: [object, "null"]}
+      people: {type: [object, "null"]}
+      note: {type: [string, "null"]}
+  sample: {brand: "Brand A"}
+  demo:
+    as_of: "2026-10-08 09:00"
+    brands:
+    - {brand: "Brand A", account: "@demo_brand", followers: 12480, new_followers: 410, reach_30d: 86400, views_30d: 241000, posts_30d: 9}
+    brand: "Brand A"
+    account: "@demo_brand"
+    tiles: {followers: 12480, new_followers: 410, reach: 86400, views: 241000, avg_likes: 210, posts: 9, reels_watch: 8.4, reels: 4, engagement_pct: 3.1}
+    followers_30_days_ago: 12070
+    reach_by_day: [{day: "2026-10-06", value: 2400}, {day: "2026-10-07", value: 3100}]
+    posts:
+    - {date: "2026-10-05", kind: reel, caption: "Oshxonamiz ichidan 👀", link: "https://www.instagram.com/reel/DEMO001/", reach: 9800, views: 18400, likes: 610, comments: 44, shares: 120, saves: 75, watch_s: 9.1, engagement_pct: 8.6, save_share_pct: 1.99}
+    - {date: "2026-10-02", kind: carousel, caption: "3 ta xato", link: "https://www.instagram.com/p/DEMO002/", reach: 4100, views: 7300, likes: 190, comments: 12, shares: 31, saves: 88, watch_s: null, engagement_pct: 7.7, save_share_pct: 2.9}
+    stories:
+      count: 2
+      avg_reach: 1525
+      avg_views: 1750
+      totals: {replies: 7, shares: 11, follows: 2, profile_visits: 59, link_clicks: 23}
+      items:
+      - {date: "2026-10-07 18:20", kind: video, reach: 1840, views: 2110, replies: 6, shares: 9, follows: 2, profile_visits: 41, link_clicks: 0, exits_pct: 11.4}
+      - {date: "2026-10-06 12:05", kind: photo, reach: 1210, views: 1390, replies: 1, shares: 2, follows: 0, profile_visits: 18, link_clicks: 23, exits_pct: 15.1}
+    best_times:
+      posts: 9
+      stories: 2
+      days: 90
+      by_hour: [{hour: "12:00", posts: 3, avg_reach: 2100, avg_engagement_pct: 4.2}, {hour: "19:00", posts: 4, avg_reach: 7400, avg_engagement_pct: 7.9}]
+      by_weekday: [{day: "Tuesday", posts: 3, avg_reach: 3900, avg_engagement_pct: 5.1}, {day: "Saturday", posts: 2, avg_reach: 8200, avg_engagement_pct: 8.3}]
+      stories_by_hour: [{hour: "12:00", stories: 1, avg_views: 1390, avg_exits_pct: 15.1}, {hour: "18:00", stories: 1, avg_views: 2110, avg_exits_pct: 11.4}]
+      best: {hour_by_reach: "19:00", hour_by_engagement: "19:00", weekday_by_reach: "Saturday", story_hour_by_views: null}
+      note: "when our own posts and stories went up, on the company's clock; only an hour or a weekday with at least 2 counts for best."
+    audience: {age: [["25-34", 44], ["35-44", 26]], gender: [["F", 61], ["M", 25], ["U", 14]], city: [["Tashkent", 52]]}
+    months: [{month: "2026-10", days: 8, followers: 12480, reach: 22100}]
+    competitors: null
+    ads: null
+    people: null
+- name: account_study
+  description:
+    en: "What works on one brand's Instagram account, as its own history shows it — how the algorithm treats THIS account: its history read once a year back, then every post kept each hour. The formats, weekdays, hours, topics and kinds of caption (length, hashtags, a question to the reader) that reach more or fewer people than its usual post (medians, a group from 3 posts, a finding from ±20 %), the signals its best-reaching third had more of than its weakest third (shares, saves, comments, likes per 100 reached, reel watch time), reach and posts month by month with the followers gained, its best and weakest posts, how the posts promoted with ads and the ones the planner published did, and plain findings with their numbers. Read it before a content plan, a post to promote or a judgement of what works."
+    uz: "Bitta brendning Instagram akkauntida nima ishlaydi, uning o'z tarixi ko'rsatganidek — algoritm AYNAN shu akkauntga qanday munosabatda: tarixi bir marta bir yil orqaga o'qiladi, keyin har soatda har bir post saqlanadi. Odatdagi postidan ko'proq yoki kamroq odamga yetgan formatlar, hafta kunlari, soatlar, mavzular va matn turlari (uzunligi, heshteglar, o'quvchiga savol) (medianalar, guruh 3 postdan, xulosa ±20 % dan), eng ko'p qamrov olgan uchdan biri eng kuchsiz uchdan biridan ko'proq olgan signallar (ulashish, saqlash, izoh, layk — har 100 qamrovga, reels tomosha vaqti), oyma-oy qamrov va postlar soni hamda kelgan obunachilar, eng yaxshi va eng kuchsiz postlari, reklama qilingan va planner joylagan postlar natijasi, va raqamlari bilan oddiy xulosalar. Kontent-reja, reklama qilinadigan post yoki nima ishlashi haqidagi xulosadan oldin o'qing."
+  input_schema:
+    type: object
+    properties:
+      brand: {type: string, description: "the brand's name or its Instagram username; with several brands, one must be named"}
+  returns:
+    type: object
+    properties:
+      brand: {type: string}
+      account: {type: [string, "null"]}
+      as_of: {type: [string, "null"]}
+      posts: {type: integer, description: "how many of its posts the study rests on"}
+      from: {type: string}
+      to: {type: string}
+      posts_a_week: {type: number}
+      usual_post: {type: object, description: "the median post: reach, views, engagement %, saves+shares per 100 reached, reel watch time, reach per follower"}
+      formats: {type: array, description: "per format: posts, median reach, engagement, saves+shares per 100, watch time, lift (÷ the usual post's reach)"}
+      weekdays: {type: array}
+      hours: {type: array, description: "on the company's clock"}
+      topics: {type: array}
+      caption_length: {type: array}
+      hashtags: {type: array}
+      asks: {type: array, description: "captions that ask the reader something (a question, write in the comments or Direct) against those that do not"}
+      signals: {type: [object, "null"], description: "the best-reaching third against the weakest third: each signal and how many times more the best had; null below 9 posts"}
+      months: {type: array, description: "each month: posts, posts a week, median reach, followers gained"}
+      top_by_reach: {type: array}
+      top_loved: {type: array, description: "the most shared and saved per person reached"}
+      weakest: {type: array}
+      promoted: {type: array, description: "the posts promoted with ads through the platform, with their own numbers"}
+      planned: {type: [object, "null"], description: "the planner's published posts: how many, found among the kept, their median reach"}
+      findings: {type: array, items: {type: string}, description: "plain sentences, each with the numbers it rests on"}
+      notes: {type: array, items: {type: string}}
+      brands: {type: array, description: "with several brands and none named: the brands to name"}
+  sample: {brand: "Brand A"}
+  demo:
+    brand: "Brand A"
+    account: "@brand_a"
+    as_of: "2026-10-08 09:00"
+    posts: 46
+    from: "2025-10-12"
+    to: "2026-10-07"
+    posts_a_week: 0.9
+    usual_post: {median_reach: 1830, median_views: 2650, median_engagement_pct: 4.8, median_save_share_per_100: 1.2, median_reel_watch_s: 6.4, reach_per_follower: 0.15}
+    formats:
+    - {group: reel, posts: 21, median_reach: 3120, median_engagement_pct: 5.6, median_save_share_per_100: 1.9, median_watch_s: 6.4, lift: 1.7}
+    - {group: carousel, posts: 14, median_reach: 1650, median_engagement_pct: 4.9, median_save_share_per_100: 1.4, median_watch_s: null, lift: 0.9}
+    - {group: photo, posts: 11, median_reach: 980, median_engagement_pct: 3.1, median_save_share_per_100: 0.4, median_watch_s: null, lift: 0.54}
+    weekdays: [{group: Saturday, posts: 7, median_reach: 2640, median_engagement_pct: 5.9, median_save_share_per_100: 1.6, median_watch_s: 7.1, lift: 1.44}]
+    hours: [{group: "19:00", posts: 9, median_reach: 2900, median_engagement_pct: 5.2, median_save_share_per_100: 1.5, median_watch_s: 6.9, lift: 1.58}]
+    topics: [{group: "Maslahat va usul", posts: 12, median_reach: 2710, median_engagement_pct: 6.1, median_save_share_per_100: 2.4, median_watch_s: 7.2, lift: 1.48}]
+    caption_length: [{group: "short (under 80 characters)", posts: 17, median_reach: 2210, median_engagement_pct: 5.0, median_save_share_per_100: 1.3, median_watch_s: 6.1, lift: 1.21}]
+    hashtags: [{group: "1–5 hashtags", posts: 30, median_reach: 1900, median_engagement_pct: 4.9, median_save_share_per_100: 1.2, median_watch_s: 6.3, lift: 1.04}]
+    asks: [{group: "a question to the reader", posts: 15, median_reach: 2050, median_engagement_pct: 6.2, median_save_share_per_100: 1.3, median_watch_s: 6.6, lift: 1.12}]
+    signals: {posts_each: 15, signals: [{signal: "shares per 100 reached", best_third: 1.4, weakest_third: 0.3, times: 4.7}, {signal: "reel watch time, seconds", best_third: 7.9, weakest_third: 4.2, times: 1.9}]}
+    months: [{month: "2026-09", posts: 5, posts_a_week: 1.1, median_reach: 2100, followers_gained: 240}, {month: "2026-10", posts: 2, posts_a_week: 0.5, median_reach: 1650, followers_gained: 60}]
+    top_by_reach: [{date: "2026-09-21 19:10", kind: reel, caption: "Kuzgi to'plam — 199 000 so'm", link: "https://www.instagram.com/reel/DEMO1/", reach: 9400, views: 14100, shares: 120, saves: 61, comments: 14, watch_s: 7.2}]
+    top_loved: []
+    weakest: []
+    promoted: []
+    planned: null
+    findings:
+    - "Reels reach 1.7× the usual post (median 3120 vs 1830, 21 posts)."
+    - "Photos reach less: 0.54× the usual post (median 980, 11 posts)."
+    - "What Instagram answers with reach here: shares per 100 reached — the best-reaching third of posts had 4.7× the weakest third's (1.4 vs 0.3)."
+    notes: ["from this account's own 46 kept posts: medians; Instagram's own rules are not published — this is what it did with THIS account's posts"]

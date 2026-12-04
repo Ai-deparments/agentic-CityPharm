@@ -1,0 +1,158 @@
+id: candidates
+name:
+  en: Candidates
+  uz: Nomzodlar
+description:
+  en: >-
+    The company's own candidates (the HR module's recruiting, decisions/018): how each vacancy's pipeline and the
+    reserve stand, and each candidate's card as the recruiter needs it — the vacancy, stage, where they came from, the
+    interview score the code computed, the per-answer grades and the role and skills they seek. A candidate is a
+    reference (K-12), never a name, a phone, an e-mail, a Telegram account, an age or a sex. Only reads: hiring and
+    rejecting are a person's button on the web.
+  uz: >-
+    Kompaniyaning o'z nomzodlari (HR modulining ishga qabul qismi, decisions/018): har bir vakansiya bosqichlari va
+    rezerv qanday, har bir nomzod kartasi rekruterga keraklicha — vakansiya, bosqich, qayerdan kelgani, kod hisoblagan
+    suhbat bali, har bir javob bahosi va izlayotgan lavozimi hamda ko'nikmalari. Nomzod — havola (K-12), hech qachon
+    ism, telefon, e-mail, Telegram akkaunt, yosh yoki jins emas. Faqat o'qiydi: ishga olish va rad etish — vebdagi
+    odamning tugmasi.
+tools:
+- name: pipeline_summary
+  description:
+    en: "Per open vacancy: how many candidates applied, finished the interview, were hired and rejected, and their average interview score (out of 100); and the reserve of outbound candidates: how many, by source, and how many can be written to. Counts only."
+    uz: "Har bir ochiq vakansiya bo'yicha: nechta nomzod topshirgan, suhbatni tugatgan, ishga olingan va rad etilgan, o'rtacha suhbat bali (100 dan); va tashqi nomzodlar rezervi: nechta, manba bo'yicha va nechtasiga yozish mumkin. Faqat sonlar."
+  input_schema:
+    type: object
+    properties:
+      vacancy: {type: string, description: "a vacancy title (part of it); empty = every open vacancy"}
+  returns:
+    type: object
+    required: [vacancies, reserve]
+    properties:
+      vacancies:
+        type: array
+        items:
+          type: object
+          required: [vacancy, applied, interviewed, hired, rejected, average_score]
+          properties:
+            vacancy: {type: string}
+            applied: {type: integer}
+            interviewed: {type: integer}
+            hired: {type: integer}
+            rejected: {type: integer}
+            average_score: {type: [number, "null"]}
+      reserve:
+        type: object
+        required: [total, by_origin, contactable]
+        properties:
+          total: {type: integer}
+          by_origin:
+            type: array
+            items:
+              type: object
+              required: [origin, count]
+              properties:
+                origin: {type: string}
+                count: {type: integer}
+          contactable: {type: integer}
+      demo: {type: boolean}
+  demo:
+    vacancies:
+    - {vacancy: "Sotuvchi-konsultant", applied: 12, interviewed: 9, hired: 1, rejected: 3, average_score: 64.5}
+    - {vacancy: "Omborchi", applied: 5, interviewed: 4, hired: 0, rejected: 1, average_score: 58.0}
+    reserve:
+      total: 23
+      by_origin: [{origin: TELEGRAM, count: 17}, {origin: HH, count: 6}]
+      contactable: 14
+- name: candidate_list
+  description:
+    en: "Candidates as references (K-12), best interview score first: for one vacancy, the inbound pool (the bot) or the reserve (outbound). Each: vacancy, stage, origin, score, the AI rating hint, interview state, the role and skills sought, city, and the human decision if made. Never a name, a contact, an age or a sex. At most 20."
+    uz: "Nomzodlar havola sifatida (K-12), eng yuqori suhbat bali birinchi: bitta vakansiya, kiruvchi (bot) yoki rezerv (tashqi). Har biri: vakansiya, bosqich, manba, ball, AI baho maslahati, suhbat holati, izlayotgan lavozim va ko'nikmalar, shahar va odamning qarori (bo'lsa). Hech qachon ism, aloqa, yosh yoki jins emas. Ko'pi bilan 20."
+  input_schema:
+    type: object
+    properties:
+      vacancy: {type: string, description: "a vacancy title (part of it)"}
+      pool: {type: string, enum: [inbound, reserve], description: "inbound = the bot's applicants; reserve = outbound candidates"}
+      min_score: {type: number, description: "0–100"}
+      limit: {type: integer, description: "1–20, default 10"}
+  returns:
+    type: object
+    required: [candidates]
+    properties:
+      candidates:
+        type: array
+        items:
+          type: object
+          required: [ref, pool, stage, origin]
+          properties:
+            ref: {type: string}
+            vacancy: {type: [string, "null"]}
+            pool: {type: string}
+            stage: {type: string}
+            origin: {type: string}
+            score: {type: [number, "null"]}
+            rating: {type: [string, "null"]}
+            interview: {type: string}
+            headline: {type: string}
+            skills: {type: string}
+            city: {type: string}
+            decision: {type: string}
+      demo: {type: boolean}
+  demo:
+    candidates:
+    - {ref: K-12, vacancy: "Sotuvchi-konsultant", pool: inbound, stage: Ariza, origin: BOT, score: 81.3, rating: "YES", interview: DONE, headline: "", skills: "", city: "", decision: ""}
+    - {ref: K-17, vacancy: null, pool: reserve, stage: Ariza, origin: TELEGRAM, score: null, rating: null, interview: NONE, headline: "Sotuvchi", skills: "savdo, kassa", city: "Toshkent", decision: ""}
+- name: candidate_detail
+  description:
+    en: "One candidate by reference (K-12): the summary of candidate_list plus each interview question with its criterion, the points the grader gave (out of max_points), its short rationale and whether the answer tried to steer the grader. The candidate's own words are not given."
+    uz: "Bitta nomzod havola bo'yicha (K-12): candidate_list ma'lumoti hamda har bir suhbat savoli, mezoni, baholovchi bergan ball (max_points dan), qisqa izohi va javob baholovchini boshqarishga uringanmi. Nomzodning o'z so'zlari berilmaydi."
+  input_schema:
+    type: object
+    required: [ref]
+    properties:
+      ref: {type: string, description: "K-<number>"}
+  returns:
+    type: object
+    required: [ref, pool, stage, origin, answers]
+    properties:
+      ref: {type: string}
+      vacancy: {type: [string, "null"]}
+      pool: {type: string}
+      stage: {type: string}
+      origin: {type: string}
+      score: {type: [number, "null"]}
+      rating: {type: [string, "null"]}
+      interview: {type: string}
+      headline: {type: string}
+      skills: {type: string}
+      city: {type: string}
+      decision: {type: string}
+      answers:
+        type: array
+        items:
+          type: object
+          required: [question, points, max_points]
+          properties:
+            question: {type: string}
+            criterion: {type: string}
+            points: {type: [integer, "null"]}
+            max_points: {type: integer}
+            rationale: {type: string}
+            flagged: {type: boolean}
+      demo: {type: boolean}
+  sample: {ref: K-12}
+  demo:
+    ref: K-12
+    vacancy: "Sotuvchi-konsultant"
+    pool: inbound
+    stage: Ariza
+    origin: BOT
+    score: 81.3
+    rating: "YES"
+    interview: DONE
+    headline: ""
+    skills: ""
+    city: ""
+    decision: ""
+    answers:
+    - {question: "Sotuvda qancha tajribangiz bor?", criterion: "Tajriba", points: 3, max_points: 4, rationale: "Ikki yillik do'kon tajribasi.", flagged: false}
+    - {question: "Mijoz e'tirozi bilan qanday ishlaysiz?", criterion: "Muloqot", points: 4, max_points: 4, rationale: "Aniq misol keltirdi.", flagged: false}

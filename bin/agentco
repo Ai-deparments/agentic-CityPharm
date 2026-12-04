@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Runs `agentco` from this checkout's own environment (made by ./install.sh). Safe to symlink into your PATH.
+src="${BASH_SOURCE[0]}"
+while [ -h "$src" ]; do
+  dir="$(cd -P "$(dirname "$src")" && pwd)"; src="$(readlink "$src")"; [[ $src != /* ]] && src="$dir/$src"
+done
+root="$(cd -P "$(dirname "$src")/.." && pwd)"
+if [ ! -x "$root/.venv/bin/python" ]; then
+  echo "Agent Company is not installed yet. Run: $root/install.sh" >&2
+  exit 1
+fi
+exec "$root/.venv/bin/python" -m agentco "$@"

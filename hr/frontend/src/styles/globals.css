@@ -1,0 +1,433 @@
+/* OWNER: Agent 02 (Design System). Values measured in docs/ui-reconstruction/DESIGN_SYSTEM.md.
+   Token NAMES are a contract used by every agent — extend, do not rename. */
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+/* The platform's CSP is style-src 'self': a <style> element made at run time is refused, so the toasts' stylesheet is
+   built in here (sonner would otherwise add the same rules itself). */
+@import "sonner/dist/styles.css";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  /* Surfaces */
+  --color-app: #fafafa;
+  --color-surface: #ffffff;
+  --color-subtle: #f8f8f8;
+  --color-disabled: #f2f2f2;
+  --color-line: #ececec;
+  --color-line-strong: #dfe1e6;
+
+  /* Text */
+  --color-ink: #121828;
+  --color-ink-2: #5f6570;
+  --color-ink-3: #a0a3ab;
+  --color-icon: #a6a9b0;
+
+  /* Navy scale */
+  --color-navy-900: #121828;
+  --color-navy-800: #202938;
+  --color-navy-700: #303948;
+
+  /* Primary action (navy in light, inverted in dark) */
+  --color-primary: #121828;
+  --color-primary-hover: #202938;
+  --color-primary-fg: #ffffff;
+
+  /* Brand green */
+  --color-brand: #27a174;
+  --color-brand-hover: #1f8a63;
+  --color-brand-soft: #e8f7f2;
+  --color-brand-nav: #10ad5d;
+  --color-focus: #91d1bb;
+
+  /* Status */
+  --color-danger: #e03137;
+  --color-danger-hover: #c7262c;
+  --color-danger-soft: #ffedea;
+  --color-warn: #e5a50a;
+  --color-warn-soft: #fff6dc;
+  --color-info: #3576ef;
+  --color-info-hover: #2a63d1;
+  --color-info-soft: #e9f1ff;
+  --color-violet: #8c61fc;
+  --color-violet-soft: #f5eefe;
+  --color-teal: #2bd5be;
+  --color-teal-soft: #e3faf6;
+  --color-orange: #fc964b;
+  --color-orange-soft: #fff0e4;
+  --color-yellow: #ffcf24;
+  --color-yellow-soft: #fff8dc;
+
+  /* Controls */
+  --color-track: #cfd7e0;
+  --color-overlay: rgb(10 12 18 / 0.5);
+  --color-skeleton: #f1f1f2;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --radius-sm: 8px;
+  --radius-modal: 20px;
+
+  /* Elevation — the reference is almost flat */
+  --shadow-card: 0 1px 2px rgb(18 24 40 / 0.02), 0 6px 16px -10px rgb(18 24 40 / 0.05);
+  --shadow-raised: 0 1px 2px rgb(18 24 40 / 0.06), 0 3px 8px rgb(18 24 40 / 0.07);
+  --shadow-popover: 0 2px 6px rgb(18 24 40 / 0.04), 0 16px 48px -8px rgb(18 24 40 / 0.14);
+  --shadow-modal: 0 24px 64px -12px rgb(10 12 18 / 0.28);
+  --shadow-drawer: -16px 0 48px -16px rgb(10 12 18 / 0.2);
+  --shadow-focus: 0 0 0 3px rgb(39 161 116 / 0.16);
+  --shadow-focus-danger: 0 0 0 3px rgb(224 49 55 / 0.14);
+
+  /* Motion (CONTRACTS.md §6) */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.9, 0.3);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --animate-pop-in: hr-pop-in 180ms var(--ease-out) both;
+  --animate-pop-out: hr-pop-out 130ms var(--ease-in) both;
+  --animate-fade-in: hr-fade-in 200ms var(--ease-out) both;
+  --animate-fade-out: hr-fade-out 150ms var(--ease-in) both;
+  --animate-collapse-down: hr-collapse-down 200ms var(--ease-out) both;
+  --animate-collapse-up: hr-collapse-up 180ms var(--ease-in) both;
+  --animate-skeleton: hr-skeleton 1.6s ease-in-out infinite;
+  --animate-spin-fast: spin 0.7s linear infinite;
+}
+
+:root {
+  --duration-fast: 140ms;
+  --duration-base: 200ms;
+  --duration-slow: 280ms;
+  color-scheme: light;
+}
+
+/* Dark theme — NOT in the reference (no dark screen exists). Restrained navy surfaces from the measured navy scale. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-app: #0d111c;
+  --color-surface: #151b2b;
+  --color-subtle: #1c2334;
+  --color-disabled: #222a3b;
+  --color-line: #262e40;
+  --color-line-strong: #364056;
+
+  --color-ink: #f1f3f7;
+  --color-ink-2: #a9b0bd;
+  --color-ink-3: #717a8a;
+  --color-icon: #7f8797;
+
+  --color-primary: #f1f3f7;
+  --color-primary-hover: #ffffff;
+  --color-primary-fg: #121828;
+
+  --color-brand: #32b384;
+  --color-brand-hover: #3fc493;
+  --color-brand-soft: #16302a;
+  --color-focus: #2c7a5e;
+
+  --color-danger: #f0575c;
+  --color-danger-hover: #f36f73;
+  --color-danger-soft: #3a1d22;
+  --color-warn: #f0b429;
+  --color-warn-soft: #362c14;
+  --color-info: #5b91f5;
+  --color-info-hover: #74a3f7;
+  --color-info-soft: #1a2a48;
+  --color-violet: #a384ff;
+  --color-violet-soft: #2a2247;
+  --color-teal-soft: #14322f;
+  --color-orange-soft: #382617;
+  --color-yellow-soft: #352e14;
+
+  --color-track: #3a4458;
+  --color-overlay: rgb(3 5 10 / 0.66);
+  --color-skeleton: #222a3b;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.2);
+  --shadow-raised: 0 1px 2px rgb(0 0 0 / 0.4), 0 3px 8px rgb(0 0 0 / 0.3);
+  --shadow-popover: 0 2px 6px rgb(0 0 0 / 0.3), 0 16px 48px -8px rgb(0 0 0 / 0.55);
+  --shadow-modal: 0 24px 64px -12px rgb(0 0 0 / 0.6);
+  --shadow-drawer: -16px 0 48px -16px rgb(0 0 0 / 0.6);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  /* «Katta shrift» (app/ui-store.ts): rem-sized text and spacing grow by a quarter; media queries are unaffected. */
+  html[data-text-size="large"] {
+    font-size: 125%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-weight: 500;
+    background: var(--color-app);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "calt", "liga";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: rgb(39 161 116 / 0.2);
+    color: inherit;
+  }
+
+  ::placeholder {
+    color: var(--color-ink-3);
+    opacity: 1;
+  }
+
+  /* One focus ring for everything that does not draw its own. */
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="option"],
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"],
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+
+  /* Thin, quiet scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-line-strong);
+    border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-ink-3);
+    background-clip: content-box;
+    border: 3px solid transparent;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes hr-pop-in {
+  from {
+    opacity: 0;
+    transform: translate(var(--hr-shift-x, 0), var(--hr-shift-y, -6px)) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes hr-pop-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--hr-shift-x, 0), var(--hr-shift-y, -6px)) scale(0.985);
+  }
+}
+@keyframes hr-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hr-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes hr-collapse-down {
+  from {
+    height: 0;
+    opacity: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height, var(--radix-collapsible-content-height, auto));
+    opacity: 1;
+  }
+}
+@keyframes hr-collapse-up {
+  from {
+    height: var(--radix-accordion-content-height, var(--radix-collapsible-content-height, auto));
+    opacity: 1;
+  }
+  to {
+    height: 0;
+    opacity: 0;
+  }
+}
+@keyframes hr-skeleton {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+/* Popper surfaces (popover, menu, select, tooltip): fade + 6 px shift away from the trigger. */
+.hr-pop {
+  transform-origin: var(--radix-popper-transform-origin, center);
+}
+.hr-pop[data-side="bottom"] {
+  --hr-shift-y: -6px;
+}
+.hr-pop[data-side="top"] {
+  --hr-shift-y: 6px;
+}
+.hr-pop[data-side="left"] {
+  --hr-shift-x: 6px;
+  --hr-shift-y: 0px;
+}
+.hr-pop[data-side="right"] {
+  --hr-shift-x: -6px;
+  --hr-shift-y: 0px;
+}
+.hr-pop[data-state="open"],
+.hr-pop[data-state="delayed-open"],
+.hr-pop[data-state="instant-open"] {
+  animation: var(--animate-pop-in);
+}
+.hr-pop[data-state="closed"] {
+  animation: var(--animate-pop-out);
+}
+
+/* Rich text content (RichTextEditor output and anywhere its HTML is rendered) */
+.hr-prose {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+.hr-prose p,
+.hr-prose div {
+  margin: 0;
+}
+.hr-prose ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: 0.25rem 0;
+}
+.hr-prose ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+  margin: 0.25rem 0;
+}
+.hr-prose a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.hr-prose b,
+.hr-prose strong {
+  font-weight: 700;
+}
+/* Alignment chosen in the editor: an attribute, never an inline style (the CSP refuses those in parsed HTML). */
+.hr-prose [data-align="center"] {
+  text-align: center;
+}
+.hr-prose [data-align="right"] {
+  text-align: right;
+}
+.hr-prose[contenteditable]:empty::before {
+  content: attr(data-placeholder);
+  color: var(--color-ink-3);
+  pointer-events: none;
+}
+
+/* Recharts: no focus rectangles on SVG wrappers */
+.recharts-wrapper,
+.recharts-wrapper *:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---- Strict CSP (style-src 'self') ------------------------------------------------------------------------------
+   Rules that Radix adds as run-time <style> elements, which the platform's policy refuses; kept here word for word.
+   The select's list hides its own scrollbar; a page under an open dialog, drawer or menu does not scroll. (The
+   width of the removed scrollbar is measured at run time and cannot be written here: with classic scrollbars the
+   page shifts by that width while a dialog is open.) */
+[data-radix-select-viewport] {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+[data-radix-select-viewport]::-webkit-scrollbar {
+  display: none;
+}
+body[data-scroll-locked] {
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+  position: relative !important;
+}
+
+/* Inside the company's platform (lib/embedded.ts): no sidebar or top bar of ours, the page fills the frame on the
+   app's own background, and scrolling to the end of it does not scroll the platform's page behind. */
+html.hr-embedded {
+  background: var(--color-app);
+}
+html.hr-embedded #main-content {
+  overscroll-behavior: contain;
+}
