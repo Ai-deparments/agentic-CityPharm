@@ -1,10 +1,11 @@
 /* City Pharm's home page (#bosh, the first page for business.view): the day in a few big numbers from the procurement
    engine (GET /api/taminot/summary), what to do today, sales by day, and every section of the platform as a large
-   button — procurement and HR in one place, one sign-in. */
+   button — procurement and HR in one place, one sign-in. Every number, line and day column opens what lies under it
+   (taminot/Drill.tsx). */
 import { Icon, type IconName } from "../../../components/Icon";
 import { useMonitor, type ViewProps } from "../context";
 import { HR_SECTIONS } from "../hr/HrView";
-import { Card, DayBars, Frame, Kpi, fmt, rows, useTm, type Row } from "../taminot/TaminotViews";
+import { Card, DayBars, Frame, Kpi, Plan, fmt, rows, useTm, type Row } from "../taminot/TaminotViews";
 
 const said = {
   uz: {
@@ -41,22 +42,12 @@ export function BoshView({ active, visit }: ViewProps) {
           <div className="tm-kpis bosh-kpis">
             {KPI_IDS.map((id) => byId.get(id)).filter(Boolean).map((k) => (
               <Kpi key={String(k!.id)} label={String(k!.label)} value={fmt(k!.v)} sub={HINTED.has(String(k!.id)) ? String(k!.hint ?? "") : undefined}
-                   tone={k!.id === "ending" || k!.id === "lost" || k!.id === "dead" ? "bad" : undefined} />
+                   tone={k!.id === "ending" || k!.id === "lost" || k!.id === "dead" ? "bad" : undefined} open={{ kind: "kpi", key: String(k!.id) }} />
             ))}
-            <Kpi label={w.weOwe} value={fmt(debts.unpaid_total)} tone="bad" />
+            <Kpi label={w.weOwe} value={fmt(debts.unpaid_total)} tone="bad" open={{ kind: "kpi", key: "debt" }} />
           </div>
           <div className="tm-grid2">
-            <Card title={w.plan} id="bosh-plan">
-              <ol className="tm-plan">
-                {rows(data.plan).map((r, i) => (
-                  <li key={i} className={`u-${String(r.urgency ?? "low")}`}>
-                    <b>{String(r.title)}</b>
-                    <span>{String(r.detail ?? "")}</span>
-                    {r.sum ? <em>{fmt(r.sum)}</em> : null}
-                  </li>
-                ))}
-              </ol>
-            </Card>
+            <Card title={w.plan} id="bosh-plan"><Plan rows={rows(data.plan)} /></Card>
             <Card title={w.sales} id="bosh-sales">
               <DayBars points={(Array.isArray(data.sales_daily) ? data.sales_daily : []) as Row[]} label={w.revenue} />
             </Card>

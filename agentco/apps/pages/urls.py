@@ -85,6 +85,7 @@ urlpatterns = [
     path("api/business/stream", business.stream),
 
     # the procurement (Taʼminot) pages: the department engine's numbers (taminot/), read only
+    re_path(r"^api/taminot/drill/(?P<kind>[a-z]+)$", taminot.drill),
     re_path(r"^api/taminot/(?P<what>[a-z]+)$", taminot.read),
     # the HR pages inside the monitor: a signed link for this account (services/hr.py)
     path("api/hr-link", taminot.hr_link),

@@ -2,6 +2,7 @@
    for those allowed, the company's data, departments, bot users, groups and web accounts. This is the frame: the nav,
    the bar, where the page is (the address after #), the stream of what happens, the KPIs, the dialogs and the
    keyboard; each view is its own folder. The old page (agentco/ui/static/monitor.js) did all of this; docs/decisions/015. */
+import { DrillHost } from "./taminot/Drill";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "../../components/Icon";
@@ -610,6 +611,7 @@ export function MonitorPage() {
         </main>
         <DetailPanel />
       </div>
+      <DrillHost />
       <div className={toastState.on ? "toast on" : "toast"} id="toast" role="status">{toastState.text}</div>
       <div className="tip" id="tip" ref={tip} hidden />
       {modal && createPortal(

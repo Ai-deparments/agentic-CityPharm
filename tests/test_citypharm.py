@@ -68,3 +68,41 @@ def test_the_procurement_pages_read_the_engines_demo_chain(tmp_path):
     with pytest.raises(taminot.TaminotError) as missing:
         taminot.read(tmp_path, "nothing", "uz")
     assert missing.value.status == 404
+
+
+def _rows_of(answer, title_index=0):
+    return [b for b in answer["blocks"] if b["type"] == "table"][title_index]["rows"]
+
+
+def test_every_big_number_opens_into_the_rows_that_make_it(tmp_path):
+    from agentco.apps.pages.services import taminot_drill as drill
+    full = taminot.engine_answer(tmp_path, "ru")
+    tiles = {k["id"]: k["v"]["raw"] for k in full["kpi"]}
+    for key, column in (("ending", None), ("order_today", "cost_total"), ("lost", "lost_profit"),
+                        ("dead", "money"), ("revenue30", "vyruchka"), ("stock_money", "ostatok_sum")):
+        rows = _rows_of(drill.drill(tmp_path, "kpi", key, "ru"))
+        got = len(rows) if column is None else sum(r[column]["raw"] or 0 for r in rows)
+        assert got == pytest.approx(tiles[key], abs=len(rows) + 1), key
+    debts = full["dolgi"]
+    assert sum(r["net"]["raw"] for r in _rows_of(drill.drill(tmp_path, "kpi", "debt", "ru"))) == pytest.approx(debts["unpaid_total"]["raw"])
+    assert len(_rows_of(drill.drill(tmp_path, "kpi", "soon", "ru"))) == full["bugun"]["soon"]["count"]
+
+
+def test_a_product_a_supplier_a_branch_and_a_day_open_and_lead_further(tmp_path):
+    from agentco.apps.pages.services import taminot_drill as drill
+    full = taminot.engine_answer(tmp_path, "uz")
+    name = full["order"]["rows"][0]["name"]
+    item = drill.drill(tmp_path, "item", name, "uz")
+    assert item["title"] == name and any(b["type"] == "bars" for b in item["blocks"])
+    supplier = next(r["_open"] for b in item["blocks"] if b["type"] == "table" for r in b["rows"] if r["_open"]["kind"] == "supplier")
+    assert drill.drill(tmp_path, "supplier", supplier["key"], "uz")["title"] == supplier["key"]
+    branch = full["filialy"]["rows"][0]
+    page = drill.drill(tmp_path, "branch", branch["id"], "uz")
+    assert page["blocks"][0]["items"][0]["value"] == branch["vyruchka"]
+    last = full["sales_daily"][-1]
+    day = drill.drill(tmp_path, "day", last["iso"], "uz")
+    assert day["total"]["value"]["raw"] == pytest.approx(last["revenue"]["raw"])
+    assert sum(r["rev"]["raw"] for r in _rows_of(day)) == pytest.approx(last["revenue"]["raw"])
+    for kind, key in (("item", "no such thing"), ("branch", "nope"), ("day", "yesterday"), ("kpi", "x"), ("nothing", "x")):
+        with pytest.raises(taminot.TaminotError):
+            drill.drill(tmp_path, kind, key, "uz")

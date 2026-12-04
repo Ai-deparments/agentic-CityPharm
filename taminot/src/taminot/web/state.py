@@ -585,7 +585,7 @@ def _collect(db_path: str, client: str, lang: str, budget: Optional[float] = Non
         dups = duplicates(con)
         dead_meta = _dead_meta(con)
         sales_daily = [
-            {"date": D(r["d"], short=True), "revenue": _m(r["v"]),
+            {"date": D(r["d"], short=True), "iso": r["d"], "revenue": _m(r["v"]),
              "qty": _n(r["q"])}
             for r in con.execute(
                 "SELECT sale_date d, SUM(total) v, SUM(qty) q FROM sales "

@@ -7,6 +7,8 @@
     GET /api/taminot/suppliers   suppliers, debts both ways, payments due, dearer purchases
     GET /api/taminot/branches    each branch's stock
     GET /api/taminot/summary     the platform's home page: the day's numbers, the plan, sales, debts' totals
+    GET /api/taminot/drill/<kind>?key=   what lies under a number: a product, a supplier, a branch, a day, a big number
+                                         taken apart (services/taminot_drill.py)
 Every answer: ?lang=uz|ru (the page's language).
 """
 
@@ -30,6 +32,18 @@ def read(request: HttpRequest, what: str) -> HttpResponse:
     except service.TaminotError as exc:
         return answer({"error": str(exc)}, exc.status)
     except Exception as exc:  # noqa: BLE001 — a sentence for the page, not a dropped connection
+        return answer({"error": first_line(exc)}, 500)
+
+
+@methods("GET")
+@requires("business.view")
+def drill(request: HttpRequest, kind: str) -> HttpResponse:
+    from agentco.apps.pages.services import taminot_drill
+    try:
+        return answer(taminot_drill.drill(current().company_dir, kind, request.GET.get("key", ""), request.GET.get("lang", "uz")))
+    except service.TaminotError as exc:
+        return answer({"error": str(exc)}, exc.status)
+    except Exception as exc:  # noqa: BLE001
         return answer({"error": first_line(exc)}, 500)
 
 

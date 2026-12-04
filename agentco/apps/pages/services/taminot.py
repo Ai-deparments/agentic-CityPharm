@@ -62,9 +62,8 @@ def snapshot(company_dir: Path) -> Path:
     return db
 
 
-def read(company_dir: Path, section: str, lang: str, budget: Optional[float] = None) -> Dict[str, Any]:
-    if section not in SECTIONS:
-        raise TaminotError("not found", 404)
+def engine_answer(company_dir: Path, lang: str, budget: Optional[float] = None) -> Dict[str, Any]:
+    """The engine's whole answer for this company in uz or ru, cached a few minutes."""
     lang = "uz" if lang == "uz" else "ru"
     db = snapshot(company_dir)
     key = f"{db}|{lang}|{budget or ''}"
@@ -77,6 +76,13 @@ def read(company_dir: Path, section: str, lang: str, budget: Optional[float] = N
             _CACHE[key] = (time.monotonic(), full)
     if full.get("error") and not full.get("meta", {}).get("db_exists", True):
         raise TaminotError(str(full["error"]), 503)
+    return full
+
+
+def read(company_dir: Path, section: str, lang: str, budget: Optional[float] = None) -> Dict[str, Any]:
+    if section not in SECTIONS:
+        raise TaminotError("not found", 404)
+    full = engine_answer(company_dir, lang, budget)
     found = {part: full.get(part) for part in SECTIONS[section]}
     if section == "summary":                                            # only the totals of the supplier debts
         debts = full.get("dolgi") or {}

@@ -1,11 +1,11 @@
 /* City Pharm's brand over the design system (branding/BRAND.md): the ONE place the company's colours and faces live.
    tokens.css imports it, so wherever the tokens go these go too; the doubled :root wins over the tokens' own blocks
-   whatever the order, so every page and component reads the same names and none writes a hex of its own. Flat colours only: no gradients, no glow. Green is the brand and the action colour;
+   whatever the order, so every page and component reads the same names and none writes a hex of its own. Green is the brand and the action colour (the monitor's glass, pages/monitor/glass.css, builds its gradients from it);
    red is the logo's second colour, kept for the logo and a few quiet accents, never instead of a status colour. */
 :root:root {
   --brand-green: #0b8f43; --brand-red: #e21d24;
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-display: var(--font-sans);   /* one family for words and numbers alike, as the glass pages */
 
   --bg: #f8f9fa; --nav: #ffffff; --panel: #ffffff; --raised: #ffffff; --sunk: #f4f6f5;
   --ink: #212529; --ink-2: #343a40; --muted: #5c636a; --faint: #98a2b3;
@@ -38,13 +38,6 @@
 .mark.logo, .auth-brand .mark.logo { background: none; box-shadow: none; }
 .auth-brand .mark.logo img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
-/* the sign-in page's picture side: one flat brand green, white words, no wash behind it */
-/* (.auth-split before it: the page's own login.css comes later and would win at the same weight) */
-.auth-split .auth-art { background: var(--brand-green); color: #ffffff; border-right: 0; justify-content: space-between; }
-.auth-split .auth-art .auth-art-copy h2 { color: #ffffff; }
-.auth-split .auth-art .auth-art-copy ul { color: rgba(255, 255, 255, .9); }
-.auth-split .auth-art .auth-art-copy li::before { background: #ffffff; }
-.auth-split .auth-art .auth-ambient,
-.auth-split .auth-art .auth-art-pic { display: none; }   /* the coloured diagram: the logo and the words say it plainer */
-.auth-split .auth-art-logo { display: block; width: 240px; height: auto; }
-
+/* the sign-in page's picture side: the full logo over the glass (pages/login/login.css), no coloured diagram */
+.auth-split .auth-art .auth-art-pic { display: none; }
+.auth-split .auth-art-logo { display: block; width: 240px; height: auto; position: relative; }

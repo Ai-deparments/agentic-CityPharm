@@ -1,10 +1,12 @@
 /* The procurement (Taʼminot) pages inside the monitor (#taminot, #taminot-order, #taminot-abc, #taminot-dead,
    #taminot-suppliers): the procurement engine's numbers (taminot/, read by services/taminot.py), already counted and
-   formatted there; this side only lays them out. The engine speaks uz and ru: the page asks in uz, else in ru. */
+   formatted there; this side only lays them out. The engine speaks uz and ru: the page asks in uz, else in ru.
+   Every number, row and day column opens what lies under it (Drill.tsx): a product, a supplier, a branch, a day. */
 import { useMemo, useState, type ReactNode } from "react";
 import { LoadingPanel } from "../bits";
 import { useMonitor, type ViewProps } from "../context";
 import { useSales } from "../marketing/logic";
+import { CellLink, openDrill, type Target } from "./Drill";
 import { tmTexts, type TmTexts } from "./texts";
 
 interface M { raw: number | null; fmt: string }
@@ -59,13 +61,42 @@ function Source({ data, t }: { data: Page; t: TmTexts }) {
   );
 }
 
-export function Kpi({ label, value, sub, tone }: { label: string; value: string; sub?: string; tone?: "bad" | "good" }) {
+export function Kpi({ label, value, sub, tone, open }: { label: string; value: string; sub?: string; tone?: "bad" | "good"; open?: Target }) {
+  const cls = tone ? `tm-kpi ${tone}` : "tm-kpi";
+  const inner = (
+    <>
+      <span className="tm-kpi-label">{label}</span>
+      <span className="tm-kpi-value">{value}</span>
+      {sub && <span className="tm-kpi-sub">{sub}</span>}
+    </>
+  );
+  return open
+    ? <button type="button" className={cls} onClick={() => openDrill(open)}>{inner}</button>
+    : <div className={cls}>{inner}</div>;
+}
+
+/** "What to do today": each line opens the rows behind it (a plan kind → the number it is about). */
+const PLAN_OPEN: Record<string, string> = { order: "ending", price: "price", dead: "dead", debt: "debt", owed: "owed", check: "debt" };
+export function Plan({ rows: plan }: { rows: Row[] }) {
   return (
-    <div className={tone ? `tm-kpi ${tone}` : "tm-kpi"}>
-      <div className="tm-kpi-label">{label}</div>
-      <div className="tm-kpi-value">{value}</div>
-      {sub && <div className="tm-kpi-sub">{sub}</div>}
-    </div>
+    <ol className="tm-plan">
+      {plan.map((r, i) => {
+        const to = PLAN_OPEN[String(r.kind)];
+        const inner = (
+          <>
+            <i aria-hidden="true" />
+            <b>{String(r.title)}</b>
+            <span>{String(r.detail ?? "")}</span>
+            {r.sum ? <em>{fmt(r.sum)}</em> : null}
+          </>
+        );
+        return (
+          <li key={i} className={`u-${String(r.urgency ?? "low")}`}>
+            {to ? <button type="button" onClick={() => openDrill({ kind: "kpi", key: to })}>{inner}</button> : <div>{inner}</div>}
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -78,9 +109,18 @@ export function Card({ title, note, children, id }: { title: string; note?: stri
   );
 }
 
-interface Col { key: string; label: string; num?: boolean; render?: (r: Row) => ReactNode }
+export interface Col { key: string; label: string; num?: boolean; render?: (r: Row) => ReactNode }
 
-function Table({ cols, data, limit = 50, empty }: { cols: Col[]; data: Row[]; limit?: number; empty: string }) {
+/** A column whose cell opens its own sheet (a supplier in a product's row). */
+export const linkCol = (c: Col, kind: Target["kind"]): Col => ({
+  ...c, render: (r) => (r[c.key] ? <CellLink to={{ kind, key: String(r[c.key]) }}>{String(r[c.key])}</CellLink> : "—"),
+});
+/** Each row opens the product by its name. */
+export const byName = (r: Row): Target | null => (r.name ? { kind: "item", key: String(r.name) } : null);
+
+export function Table({ cols, data, limit = 50, empty, open, inside }: {
+  cols: Col[]; data: Row[]; limit?: number; empty: string; open?: (r: Row) => Target | null; inside?: boolean;
+}) {
   const [all, setAll] = useState(false);
   const { lang } = useMonitor();
   const t = tmTexts[lang === "uz" ? "uz" : "ru"];
@@ -89,11 +129,19 @@ function Table({ cols, data, limit = 50, empty }: { cols: Col[]; data: Row[]; li
   return (
     <div className="tm-table-wrap">
       <table className="tm-table">
-        <thead><tr>{cols.map((c) => <th key={c.key} className={c.num ? "num" : undefined}>{c.label}</th>)}</tr></thead>
+        <thead><tr>{cols.map((c) => <th key={c.key} className={c.num ? "num" : undefined}>{c.label}</th>)}{open && <th className="go" aria-hidden="true" />}</tr></thead>
         <tbody>
-          {shown.map((r, i) => (
-            <tr key={i}>{cols.map((c) => <td key={c.key} className={c.num ? "num" : undefined}>{c.render ? c.render(r) : fmt(r[c.key])}</td>)}</tr>
-          ))}
+          {shown.map((r, i) => {
+            const to = open ? open(r) : null;
+            const go = to ? () => openDrill(to, inside) : undefined;
+            return (
+              <tr key={i} className={to ? "open" : undefined} tabIndex={to ? 0 : undefined} onClick={go}
+                  onKeyDown={go ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } } : undefined}>
+                {cols.map((c) => <td key={c.key} className={c.num ? "num" : undefined}>{c.render ? c.render(r) : fmt(r[c.key])}</td>)}
+                {open && <td className="go" aria-hidden="true">{to ? "›" : ""}</td>}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
       {data.length > limit && (
@@ -106,7 +154,7 @@ function Table({ cols, data, limit = 50, empty }: { cols: Col[]; data: Row[]; li
 }
 
 /** Columns: one bar a day (or a point), the last `days`; the axis says the first, middle and last day. */
-export function DayBars({ points, days = 60, label }: { points: Row[]; days?: number; label: string }) {
+export function DayBars({ points, days = 60, label, onPick }: { points: Row[]; days?: number; label: string; onPick?: (p: Row) => void }) {
   const shown = points.slice(-days);
   if (!shown.length) return null;
   const top = Math.max(...shown.map((p) => raw(p.revenue)), 1);
@@ -117,7 +165,14 @@ export function DayBars({ points, days = 60, label }: { points: Row[]; days?: nu
         {[0.25, 0.5, 0.75, 1].map((g) => <line key={g} x1="0" x2={w} y1={h - h * g} y2={h - h * g} className="grid" />)}
         {shown.map((p, i) => {
           const v = raw(p.revenue), bh = Math.max(2, (v / top) * (h - 8));
-          return <rect key={i} x={i * (bw + gap)} y={h - bh} width={bw} height={bh} rx="2" className="tm-bar"><title>{`${p.date}: ${fmt(p.revenue)}`}</title></rect>;
+          const pick = p.iso ? () => (onPick ? onPick(p) : openDrill({ kind: "day", key: String(p.iso) })) : undefined;
+          return (
+            <rect key={i} x={i * (bw + gap)} y={h - bh} width={bw} height={bh} rx="3" className={pick ? "tm-bar open" : "tm-bar"}
+                  role={pick ? "button" : undefined} tabIndex={pick ? 0 : undefined} aria-label={`${p.date}: ${fmt(p.revenue)}`} onClick={pick}
+                  onKeyDown={pick ? (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } } : undefined}>
+              <title>{`${p.date}: ${fmt(p.revenue)}`}</title>
+            </rect>
+          );
         })}
       </svg>
       <div className="tm-axis"><span>{String(shown[0].date)}</span><span>{String(shown[Math.floor(shown.length / 2)].date)}</span><span>{String(shown[shown.length - 1].date)}</span></div>
@@ -164,25 +219,15 @@ export function TaminotHome({ active, visit }: ViewProps) {
       return (
         <>
           <div className="tm-kpis">
-            <Kpi label={t.runOut} value={String(now.count ?? 0)} sub={`${t.orderFor} ${fmt(now.total)}`} tone="bad" />
-            <Kpi label={t.lost} value={fmt(now.lost)} sub={t.lostSub} tone="bad" />
-            <Kpi label={t.soon} value={String(soon.count ?? 0)} sub={t.soonSub} />
-            {kpi.slice(0, 3).map((k) => <Kpi key={String(k.id)} label={String(k.label)} value={fmt(k.v)} sub={String(k.hint ?? "")} />)}
+            <Kpi label={t.runOut} value={String(now.count ?? 0)} sub={`${t.orderFor} ${fmt(now.total)}`} tone="bad" open={{ kind: "kpi", key: "runout" }} />
+            <Kpi label={t.lost} value={fmt(now.lost)} sub={t.lostSub} tone="bad" open={{ kind: "kpi", key: "lost" }} />
+            <Kpi label={t.soon} value={String(soon.count ?? 0)} sub={t.soonSub} open={{ kind: "kpi", key: "soon" }} />
+            {kpi.slice(0, 3).map((k) => <Kpi key={String(k.id)} label={String(k.label)} value={fmt(k.v)} sub={String(k.hint ?? "")} open={{ kind: "kpi", key: String(k.id) }} />)}
           </div>
           <div className="tm-grid2">
-            <Card title={t.plan} id="tm-plan">
-              <ol className="tm-plan">
-                {rows(data.plan).map((r, i) => (
-                  <li key={i} className={`u-${String(r.urgency ?? "low")}`}>
-                    <b>{String(r.title)}</b>
-                    <span>{String(r.detail ?? "")}</span>
-                    {r.sum ? <em>{fmt(r.sum)}</em> : null}
-                  </li>
-                ))}
-              </ol>
-            </Card>
+            <Card title={t.plan} id="tm-plan"><Plan rows={rows(data.plan)} /></Card>
             <Card title={t.orderToday} note={`${now.count ?? 0} · ${fmt(now.total)}`} id="tm-now">
-              <Table empty={t.none} limit={8} data={rows(now)} cols={[
+              <Table empty={t.none} limit={8} data={rows(now)} open={byName} cols={[
                 { key: "name", label: t.product },
                 { key: "days_left", label: t.daysLeft, num: true },
                 { key: "qty", label: t.qty, num: true },
@@ -194,7 +239,7 @@ export function TaminotHome({ active, visit }: ViewProps) {
             <DayBars points={(Array.isArray(data.sales_daily) ? data.sales_daily : []) as Row[]} label={t.revenue} />
           </Card>
           <Card title={t.branchesTitle} id="tm-branches">
-            <Table empty={t.none} data={rows(data.filialy)} cols={[
+            <Table empty={t.none} data={rows(data.filialy)} open={(r) => ({ kind: "branch", key: String(r.id) })} cols={[
               { key: "name", label: t.branch },
               { key: "ostatok_sum", label: t.stockSum, num: true },
               { key: "vyruchka", label: t.revenue30, num: true },
@@ -230,7 +275,7 @@ export function TaminotOrder({ active, visit }: ViewProps) {
               {asked && <button type="button" className="btn" onClick={() => { setAsked(""); setBudget(""); }}>{t.clear}</button>}
             </form>
             <p className="tm-rule">{t.rule(String(order.lead_days ?? "—"), String(order.safety_days ?? "—"), String(order.cover_after_days ?? "—"))}</p>
-            <Table empty={t.none} data={rows(order)} cols={[
+            <Table empty={t.none} data={rows(order)} open={byName} cols={[
               { key: "name", label: t.product },
               { key: "stock", label: t.stock, num: true },
               { key: "daily", label: t.daily, num: true },
@@ -242,7 +287,7 @@ export function TaminotOrder({ active, visit }: ViewProps) {
             ]} />
           </Card>
           <Card title={t.soonTitle} id="tm-soon">
-            <Table empty={t.none} limit={15} data={rows(soon)} cols={[
+            <Table empty={t.none} limit={15} data={rows(soon)} open={byName} cols={[
               { key: "name", label: t.product },
               { key: "days_left", label: t.daysLeft, num: true },
               { key: "order_by", label: t.orderBy },
@@ -281,7 +326,7 @@ export function TaminotAbc({ active, visit }: ViewProps) {
                 </button>
               ))}
             </div>
-            <Table empty={t.none} data={shown} cols={[
+            <Table empty={t.none} data={shown} open={byName} cols={[
               { key: "cls", label: t.cls, render: (r) => <span className={`tm-cls c-${String(r.cls).toLowerCase()}`}>{String(r.cls)}</span> },
               { key: "name", label: t.product },
               { key: "qty", label: t.sold30, num: true },
@@ -305,18 +350,18 @@ export function TaminotDead({ active, visit }: ViewProps) {
       return (
         <>
           <div className="tm-kpis">
-            <Kpi label={t.idleMoney} value={fmt(dead.total)} tone="bad" />
-            <Kpi label={t.idleItems} value={String(dead.total_rows ?? 0)} />
+            <Kpi label={t.idleMoney} value={fmt(dead.total)} tone="bad" open={{ kind: "kpi", key: "dead" }} />
+            <Kpi label={t.idleItems} value={String(dead.total_rows ?? 0)} open={{ kind: "kpi", key: "dead" }} />
           </div>
           <Card title={t.deadTitle} id="tm-dead">
             <Lead text={dead.text} max={1} />
             <Shares parts={cats.map((c, i) => ({ label: `${c.name} (${c.n})`, value: raw(c.money), text: fmt(c.money), tone: ["a", "b", "c", "d"][i % 4] }))} />
           </Card>
           <Card title={t.deadList} id="tm-dead-list">
-            <Table empty={t.none} data={rows(dead)} cols={[
+            <Table empty={t.none} data={rows(dead)} open={byName} cols={[
               { key: "name", label: t.product },
               { key: "cat", label: t.category },
-              { key: "supplier", label: t.supplier },
+              linkCol({ key: "supplier", label: t.supplier }, "supplier"),
               { key: "qty", label: t.qty, num: true },
               { key: "money", label: t.sum, num: true },
               { key: "arrived", label: t.arrived },
@@ -342,12 +387,12 @@ export function TaminotSuppliers({ active, visit }: ViewProps) {
       return (
         <>
           <div className="tm-kpis">
-            <Kpi label={t.weOwe} value={fmt(dolgi.unpaid_total)} sub={`${dolgi.we_n ?? 0} ${t.suppliersN.toLowerCase()}`} tone="bad" />
-            <Kpi label={t.theyOwe} value={fmt(dolgi.owed_total)} sub={`${dolgi.owed_n ?? 0} ${t.suppliersN.toLowerCase()}`} tone="good" />
-            {groups.slice(0, 2).map((g) => <Kpi key={String(g.key)} label={String(g.title)} value={fmt(g.sum)} sub={`${rows(g).length} ${t.docs}`} />)}
+            <Kpi label={t.weOwe} value={fmt(dolgi.unpaid_total)} sub={`${dolgi.we_n ?? 0} ${t.suppliersN.toLowerCase()}`} tone="bad" open={{ kind: "kpi", key: "debt" }} />
+            <Kpi label={t.theyOwe} value={fmt(dolgi.owed_total)} sub={`${dolgi.owed_n ?? 0} ${t.suppliersN.toLowerCase()}`} tone="good" open={{ kind: "kpi", key: "owed" }} />
+            {groups.slice(0, 2).map((g) => <Kpi key={String(g.key)} label={String(g.title)} value={fmt(g.sum)} sub={`${rows(g).length} ${t.docs}`} open={{ kind: "kpi", key: `pay-${String(g.key)}` }} />)}
           </div>
           <Card title={t.suppliersTitle} id="tm-suppliers">
-            <Table empty={t.none} data={rows(data.postavshiki)} cols={[
+            <Table empty={t.none} data={rows(data.postavshiki)} open={(r) => ({ kind: "supplier", key: String(r.name) })} cols={[
               { key: "name", label: t.supplier },
               { key: "bought", label: t.bought, num: true },
               { key: "share", label: t.share, num: true },
@@ -358,7 +403,7 @@ export function TaminotSuppliers({ active, visit }: ViewProps) {
           </Card>
           {groups.map((g) => (
             <Card key={String(g.key)} title={`${t.pay}: ${String(g.title)}`} note={fmt(g.sum)} id={`tm-pay-${String(g.key)}`}>
-              <Table empty={t.none} limit={10} data={rows(g)} cols={[
+              <Table empty={t.none} limit={10} data={rows(g)} open={(r) => ({ kind: "supplier", key: String(r.supplier) })} cols={[
                 { key: "date", label: t.date },
                 { key: "supplier", label: t.supplier },
                 { key: "doc", label: t.doc },
@@ -368,9 +413,9 @@ export function TaminotSuppliers({ active, visit }: ViewProps) {
           ))}
           <Card title={t.dearer} id="tm-dearer">
             <Lead text={qimmat.text} max={0} />
-            <Table empty={t.none} limit={15} data={rows(qimmat)} cols={[
+            <Table empty={t.none} limit={15} data={rows(qimmat)} open={byName} cols={[
               { key: "name", label: t.product },
-              { key: "supplier", label: t.supplier },
+              linkCol({ key: "supplier", label: t.supplier }, "supplier"),
               { key: "prev", label: t.prevPrice, num: true },
               { key: "last", label: t.lastPrice, num: true },
               { key: "pct", label: "%", num: true },

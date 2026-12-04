@@ -92,7 +92,7 @@ def build(db_path: str, lang: str, m, n, D, order, cfg: Dict,
               for d in w["drafts"]]
 
     out["bugun"] = {
-        "now": now, "soon": {"count": len(soon_rows), "rows": soon_rows[:8], "horizon": 7},
+        "now": now, "soon": {"count": len(soon_rows), "rows": soon_rows[:8], "all": soon_rows, "horizon": 7},
         "risk": {"count": len(risk_rows), "rows": risk_rows, "drafts": drafts,
                  "open": len(w["orders"])},
         "pay": {"overdue": m(p["sum_overdue"]), "soon": m(p["sum_soon"]), "nodate": m(p["sum_nodate"]),
